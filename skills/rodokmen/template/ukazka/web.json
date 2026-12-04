@@ -41,5 +41,80 @@
    "nadpis": "Svatba na poslední chvíli",
    "text": "Babička Marie Králová se narodila 114 dní po svatbě rodičů."
   }
- ]
+ ],
+ "sourozenci": {
+  "nadpis": "Petr a Eva",
+  "text": "Rodokmen dvou sourozenců.",
+  "osoby": [
+   1,
+   "eva"
+  ]
+ },
+ "hosting": "cloudflare",
+ "mapa": {
+  "kraje": {
+   "B": "Pardubicko",
+   "D": "Chrudimsko",
+   "B_v": "na Pardubicku"
+  },
+  "obce": {
+   "holice": {
+    "kraj": "B"
+   },
+   "dolni-roven": {
+    "kraj": "B"
+   },
+   "horni-roven": {
+    "kraj": "B"
+   },
+   "ostretin": {
+    "kraj": "B"
+   },
+   "horni-redice": {
+    "kraj": "B"
+   },
+   "byst": {
+    "kraj": "B"
+   },
+   "sezemice": {
+    "kraj": "B"
+   },
+   "moravany": {
+    "kraj": "B"
+   },
+   "dasice": {
+    "kraj": "B"
+   },
+   "pardubice": {
+    "kraj": "B"
+   },
+   "chrudim": {
+    "kraj": "D"
+   },
+   "slatinany": {
+    "kraj": "D"
+   },
+   "nasavrky": {
+    "kraj": "D"
+   },
+   "hermanuv-mestec": {
+    "kraj": "D"
+   },
+   "luze": {
+    "kraj": "D"
+   },
+   "hlinsko": {
+    "kraj": "D"
+   },
+   "skutec": {
+    "kraj": "D"
+   },
+   "tremosnice": {
+    "kraj": "D"
+   },
+   "prosec": {
+    "kraj": "D"
+   }
+  }
+ }
 }

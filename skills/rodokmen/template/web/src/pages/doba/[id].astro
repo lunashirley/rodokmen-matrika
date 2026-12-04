@@ -1,0 +1,8 @@
+---
+import DobaView from '../../views/DobaView.astro';
+import { ERAS } from '../../lib/eras';
+
+export const getStaticPaths = () => ERAS.map((era) => ({ params: { id: era.id }, props: { era } }));
+const { era } = Astro.props;
+---
+<DobaView lang="cs" era={era} />

@@ -1,0 +1,17 @@
+{
+ "bounds": {
+  "west": 12.09,
+  "east": 18.86,
+  "south": 48.55,
+  "north": 51.06
+ },
+ "width": 2400,
+ "height": 1379,
+ "projection": "equirectangular, x = lon * cos(49.8 deg), y = lat",
+ "latC": 49.8,
+ "kmPerPxX": 0.2026835033869176,
+ "kmPerPxY": 0.20130964467005116,
+ "file": "/mista/relief.webp",
+ "bytes": 198466,
+ "source": "AWS Terrain Tiles (Terrarium), z10; hillshade az 315, alt 42, exaggeration 1.8"
+}

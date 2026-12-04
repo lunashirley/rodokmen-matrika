@@ -1,7 +1,21 @@
 ---
+// Not found: one page for both languages (Astro serves a single 404), so Czech first and English as its own quiet line.
 import Base from '../layouts/Base.astro';
+import { href, useT } from '../i18n';
+const t = useT('cs');
+const en = useT('en');
 ---
-<Base title="Nenalezeno">
-  <h1>Tahle stránka v rodokmenu není</h1>
-  <p><a href="/">Zpět na úvod</a> nebo <a href="/hledat/">hledat</a>.</p>
+<Base lang="cs" path="/" title={t('notfound.title')}>
+  <section class="wrap nf">
+    <h1>{t('notfound.title')}</h1>
+    <p class="lead">{t('notfound.text')} <a href={href('cs', '/')}>{t('nav.home')}</a></p>
+    <p class="nf-en" lang="en">{en('notfound.title')}. <a href={href('en', '/')}>{en('nav.home')}</a></p>
+  </section>
 </Base>
+
+<style>
+  .nf { padding-block: var(--sp-8) var(--sp-7); }
+  .nf h1 { margin-bottom: var(--sp-4); }
+  .nf-en { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: 1px solid var(--rule); max-width: 40em;
+    font: 400 var(--fs-small)/1.5 var(--font-sans); color: var(--ink-3); }
+</style>

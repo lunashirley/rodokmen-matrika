@@ -1,0 +1,94 @@
+---
+// The content of one register entry: in the record drawer (RecordTemplate) and on its own page /zapis/<key>/
+//. Order: what and when, who is in it,
+// the crop with the red box (Detail | Celý zápis), the Czech reading, then the transcription and the archive
+// citation folded away. Archive signatures never enter the reading flow.
+import Pencil from './Pencil.astro';
+import { fullImg, img, link } from '../../lib/links';
+import { who } from '../../lib/people';
+import { dateWords } from '../../lib/dates';
+import { plainHtml } from '../../lib/plain';
+import type { RecordEntry } from '../../lib/site';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { entry: RecordEntry; lang: Lang; page?: boolean }
+const { entry, lang, page = false } = Astro.props;
+const Say = page ? 'h2' : 'h3'; // own page: H1 title, then H2 (no skipped level); in the drawer it stays H3
+const t = useT(lang);
+const people = entry.people.map((s) => who(s)).filter((w) => !!w);
+const when = entry.when ? dateWords(entry.when, lang) : entry.y ? String(entry.y) : '';
+const guessLang = (s: string) =>
+  /\b(Sohn|Tochter|geboren|des|der|und|Ehweib|Witwe|katholisch)\b/.test(s) ? 'de'
+  : /\b(filius|filia|natus|nata|copulati|testes|legitimus)\b/i.test(s) ? 'la' : 'cs';
+// The transcription keeps the register's columns as "[Column] text" lines; shown as a two-column list.
+const rows = (entry.orig ?? '').split('\n').map((l) => l.match(/^\[([^\]]+)\]\s*(.*)$/)).filter((m): m is RegExpMatchArray => !!m);
+const src = entry.source ?? {};
+// The parish field also holds an index book and working notes ("str. ≈ 2 × sn − 2"): show only the parish, and the
+// index books on their own line. MZA records name the register book itself in source.book.
+const parts = (src.parish ?? '').split(';').map((x) => x.trim()).filter(Boolean);
+const parish = parts[0] && /fara/i.test(parts[0]) && !/^index/i.test(parts[0]) ? parts[0].replace(/^římskokatolická\s+/i, '') : '';
+const parishName = parish.replace(/^fara\s+/i, '');
+const indexBooks = [...new Set([...(src.parish ?? '').matchAll(/kniha\s+(\d{4,6})/g)].map((m) => m[1]))];
+const volume = src.book
+  ? [t('rec.book_no', { n: src.book }), src.volume, parish].filter(Boolean).join(', ')
+  : [src.volume, parish].filter(Boolean).join(', ');
+const sign = [src.sign && `sign. ${src.sign}`, src.inv && `inv. č. ${src.inv}`].filter(Boolean).join(', ');
+const archive = [src.archive, src.fond].filter(Boolean).join(', ');
+const cite = src.book
+  ? `${archive}, ${lang === 'cs' ? 'kniha' : 'book'} ${src.book}${parishName ? ` (${parishName})` : ''}${src.frame ? ', ' + t('rec.cite_frame', { n: src.frame }) : ''}.`
+  : '';
+const H = page ? 'h1' : 'h2';
+---
+  <div class="drawer-in">
+    <div class="drawer-top">
+      <div>
+        <p class="eyebrow">{t(`rec.kind_${entry.kind}` as Key)}{when && ` · ${when}`}</p>
+        <H id={page ? undefined : 'drawer-title'} set:html={plainHtml(entry.title, lang)} lang={lang === 'cs' ? undefined : 'cs'} />
+      </div>
+      {!page && <button type="button" class="x-btn" data-close aria-label={t('picker.close')}>×</button>}
+    </div>
+    {people.length > 0 && (
+      <div class="who">{people.map((w) => <a href={link.person(lang, w!.slug)}>{w!.name}</a>)}</div>
+    )}
+    <div class="scan-stage" data-view="detail">
+      <div class="scan-scroll">
+        <figure class="scan-fig" data-key={entry.key} data-box={JSON.stringify(entry.boxes[0] ?? [0, 0, 1, 1])}>
+          <img src={img(entry.key)} alt={t('rec.crop_alt', { title: entry.title })} data-ar />
+          <Pencil boxes={entry.boxes} class="pending" />
+        </figure>
+      </div>
+    </div>
+    <div class="scan-tools">
+      <span class="seg" role="group" aria-label={t('rec.view')}>
+        <button type="button" data-view="detail" aria-pressed="true">{t('rec.detail')}</button>
+        <button type="button" data-view="whole" aria-pressed="false">{t('rec.whole')}</button>
+      </span>
+    </div>
+    <div class="rec-read">
+      <Say>{t('rec.says')}</Say>
+      <p class="rec-cs" lang="cs" set:html={plainHtml(entry.cs || entry.summary || '', 'cs')} />
+      {rows.length > 0 && (
+        <details class="fold">
+          <summary>{t('rec.orig')}</summary>
+          <div class="fold-in"><dl class="orig">
+            {rows.map(([, k, v]) => (<Fragment><dt>{k}</dt><dd lang={guessLang(v)}>{v || '…'}</dd></Fragment>))}
+          </dl></div>
+        </details>
+      )}
+      <details class="fold">
+        <summary>{t('rec.research')}</summary>
+        <div class="fold-in"><dl class="cite">
+          {archive && <Fragment><dt>{t('rec.archive')}</dt><dd>{archive}</dd></Fragment>}
+          {volume && <Fragment><dt>{t('rec.volume')}</dt><dd>{volume}</dd></Fragment>}
+          {indexBooks.length > 0 && <Fragment><dt>{t('rec.index')}</dt><dd>{indexBooks.map((n) => t('rec.index_val', { n })).join(', ')}</dd></Fragment>}
+          {sign && <Fragment><dt>{t('rec.sign')}</dt><dd>{sign}</dd></Fragment>}
+          {src.folio && <Fragment><dt>{t('rec.folio')}</dt><dd>{src.folio}</dd></Fragment>}
+          {src.frame && <Fragment><dt>{t('rec.frame')}</dt><dd>{src.frame}</dd></Fragment>}
+          {src.read && <Fragment><dt>{t('rec.read')}</dt><dd>{t(`rec.read_${src.read}` as Key)}</dd></Fragment>}
+          {src.url && <Fragment><dt>{t('rec.online')}</dt><dd><a href={src.url} rel="noopener" target="_blank">{src.portal || t('rec.portal')} ↗</a></dd></Fragment>}
+          {entry.full && <Fragment><dt></dt><dd><a href={fullImg(entry.key)} target="_blank" rel="noopener">{t('rec.full')} ↗</a></dd></Fragment>}
+        </dl>
+        {cite && <p class="muted cite-line">{cite}</p>}</div>
+      </details>
+    </div>
+  </div>

@@ -1,0 +1,68 @@
+---
+// The card under the fan: the person page shortened, built from the person page's own sections
+// (same components, same data), never a copy of its own. Kept: header with the portrait, summary, memories, life
+// rows, family, photos with the "Původní fotka | Oživená (AI)" switch, the "Otevřít stránku" button (OpenPage). Left to the page:
+// Lived through, mentions, open questions, "Jak to víme", next steps. Built once per person as a partial page
+// (src/pages/strom/karta/) and fetched when the fan re-roots; it carries its own record templates for the drawer and
+// its relationship words per viewer (.card-rel), which strom.ts applies. src/lib/card-parity.test.ts checks every card
+// against its person page on the built site.
+import PersonHead from '../person/PersonHead.astro';
+import LivingHead from '../person/LivingHead.astro';
+import PersonSummary from '../person/PersonSummary.astro';
+import Memories from '../person/Memories.astro';
+import LifeList from '../person/LifeList.astro';
+import FamilyBlock from '../person/FamilyBlock.astro';
+import PhotoPrints from '../person/PhotoPrints.astro';
+import PersonRow from '../person/PersonRow.astro';
+import RecordTemplate from '../person/RecordTemplate.astro';
+import OpenPage from '../OpenPage.astro';
+import { site } from '../../lib/site';
+import { familyOf, familySlugs, lineVars, personRelJson, templateRecords, who } from '../../lib/people';
+import { link } from '../../lib/links';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const p = site.people[slug];
+const w = who(slug)!;
+
+/* living parents: LivingView's header, memories, photos and close family */
+const fam = w.living ? familyOf(slug) : null;
+const { spouses, kids } = familySlugs(p);
+const relJson = w.living
+  ? personRelJson(slug, [...fam!.parents, ...fam!.spouses, ...fam!.children], lang)
+  : personRelJson(slug, [...spouses, ...kids, p.father, p.mother], lang);
+const templates = w.living ? [] : templateRecords(p, false);
+---
+{w.living ? (
+  <article class="pcard pcard--living" data-card={slug} data-preview={link.person(lang, slug)} aria-label={w.name}>
+    <LivingHead lang={lang} slug={slug} card />
+    <Memories lang={lang} slug={slug} />
+    <PhotoPrints lang={lang} slug={slug} />
+    <section class="sec">
+      <div class="sec-h"><h2>{t('person.family')}</h2></div>
+      <div class="fam-grid">
+        {fam!.parents.length > 0 && <div class="fam-col"><h3 class="eyebrow">{t('person.parents')}</h3><div class="fam-list">{fam!.parents.map((s) => <PersonRow slug={s} lang={lang} dir="past" />)}</div></div>}
+        {fam!.children.length > 0 && <div class="fam-col"><h3 class="eyebrow">{t('living.children')}</h3><div class="fam-list">{fam!.children.map((s) => <PersonRow slug={s} lang={lang} dir="present" />)}</div></div>}
+      </div>
+    </section>
+    <OpenPage href={link.person(lang, slug)} label={t('strom.open')} name={w.name} dir="past" />
+    <script type="application/json" class="card-rel" set:html={relJson} />
+  </article>
+) : (
+  <article class="pcard" data-card={slug} data-preview={link.person(lang, slug)} style={lineVars(p.line)} aria-label={w.name}>
+    <PersonHead lang={lang} slug={slug} card>
+      <PersonSummary lang={lang} slug={slug} />
+    </PersonHead>
+    <Memories lang={lang} slug={slug} />
+    <div class="pcard-cols">
+      <LifeList lang={lang} slug={slug} />
+      <FamilyBlock lang={lang} slug={slug} card />
+    </div>
+    <PhotoPrints lang={lang} slug={slug} />
+    <OpenPage href={link.person(lang, slug)} label={t('strom.open')} name={w.name} dir="past" />
+    <script type="application/json" class="card-rel" set:html={relJson} />
+    {templates.map((r) => <RecordTemplate entry={r} lang={lang} />)}
+  </article>
+)}

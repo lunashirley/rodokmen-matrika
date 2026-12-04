@@ -1,0 +1,14 @@
+---
+// The oval portrait in a person's header (PersonHead, LivingHead; page and Strom card alike), from people.ts
+// portraitOf: the person's own studio photo, or its clip's cover frame. Nothing when there is no such photo.
+import { portraitOf, who } from '../../lib/people';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string; source?: boolean }   // source: in a preview, the photo glides into the page
+const { lang, slug, source } = Astro.props;
+const t = useT(lang);
+const portrait = portraitOf(slug);
+---
+{portrait && (
+  <figure class="ph-portrait"><span class="cameo ph-cameo" data-vt-target="person-photo" data-vt={source ? 'person-photo' : undefined}><img src={portrait.src} srcset={portrait.srcset} sizes="(max-width: 767px) 60vw, 280px" alt={t('person.portrait_alt', { name: who(slug)!.name })} data-portrait={portrait.img} /></span></figure>
+)}

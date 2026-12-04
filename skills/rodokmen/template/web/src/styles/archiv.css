@@ -1,0 +1,165 @@
+/* archiv.css: Archiv hub, records index with the year strip, a record's own page, photos, Co hledáme. Day mode only, tokens only. */
+
+/* ================================================================ hub doors */
+.ar-doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+.ar-door { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--sp-2); padding: var(--sp-5); background: var(--surface); border: 1px solid var(--rule);
+  border-radius: var(--r-2); color: var(--ink); text-decoration: none; }
+.ar-k { font: 500 var(--fs-h3)/1.2 var(--font-serif); }
+.ar-n { font: 600 var(--fs-small)/1.2 var(--font-sans); color: var(--accent); }
+.ar-door .arrow { justify-self: end; color: var(--accent); }
+.ar-shots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-3); }
+.ar-shots .print { display: grid; place-items: center; aspect-ratio: 1; padding: var(--sp-3); background: var(--sunk); border-radius: var(--r-2); }
+.ar-shots .print.nv-clip { position: relative; }   /* play mark (.print-play, components.css) on Co přibylo */
+.nv-clipcard { display: grid; align-content: start; gap: var(--sp-2); margin: 0; }   /* clip + everyone in it, each linked */
+.nv-clipcard figcaption { font-size: var(--fs-meta); line-height: 1.35; color: var(--ink-3); }
+/* inside the figure the square has no definite height for max-height: 100%, so the photo is centred absolutely */
+.nv-clipcard .print img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--sp-3)); max-height: calc(100% - 2 * var(--sp-3)); }
+.ar-shots img { max-height: 100%; width: auto; object-fit: contain; border: 5px solid var(--print-edge); box-shadow: var(--e-1); }
+@media (max-width: 1023.98px) { .ar-doors { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ar-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 479.98px) { .ar-doors { grid-template-columns: 1fr; gap: var(--sp-3); } }
+
+/* ================================================================ records index */
+.rec-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.rec-index > li[hidden] { display: none; }
+.ri { display: grid; grid-template-columns: 4rem 6rem minmax(0, 1fr) auto; grid-template-areas: "y k t img" "y k m img"; column-gap: var(--sp-4); align-items: baseline;
+  padding: var(--sp-3) var(--sp-3); border-bottom: 1px solid var(--rule); color: var(--ink); text-decoration: none; transition: background var(--dur-hover); }
+.ri:hover { background: color-mix(in srgb, var(--sunk) 60%, transparent); color: var(--ink); }
+.ri:hover .ri-t { text-decoration: underline; text-decoration-color: var(--accent-line); }
+.ri-y { grid-area: y; font: 600 1.0625rem/1.4 var(--font-sans); color: var(--ink-2); }
+.ri-k { grid-area: k; font: 600 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ri-t { grid-area: t; font: 500 1.0625rem/1.4 var(--font-serif); }
+.ri-m { grid-area: m; font: 400 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); }
+.ri-img { grid-area: img; align-self: center; font: 600 var(--fs-meta)/1 var(--font-sans); color: var(--evidence-text); border: 1.5px solid var(--evidence); border-radius: 2px; padding: 3px 6px; }
+.ri-add { grid-area: img; align-self: center; font: 400 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); white-space: nowrap; }
+.rec-lead { max-width: var(--measure); margin: var(--sp-3) 0 0; scroll-margin-top: var(--sp-6); }
+@media (max-width: 767.98px) {
+  .ri { grid-template-columns: 3.25rem minmax(0, 1fr); grid-template-areas: "y k" "y t" "y m"; column-gap: var(--sp-3); }
+  .ri.has-add { grid-template-areas: "y k" "y t" "y m" "y img"; }
+  .ri-img { display: none; }
+}
+
+/* ================================================================ Co přibylo: one fold per day */
+.nv-day > summary { flex-wrap: wrap; column-gap: var(--sp-4); row-gap: 0; padding-block: var(--sp-3); }
+.nv-day > summary h2 { margin: 0; font: 500 var(--fs-h3)/1.25 var(--font-serif); color: var(--ink); }
+.nv-n { flex-basis: 100%; padding-left: calc(8px + var(--sp-3)); font: 400 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); }
+.nv-note { margin: 0 0 var(--sp-4); max-width: 62ch; }
+.nv-g + .nv-g { margin-top: var(--sp-5); }
+.nv-g h3 { margin: 0 0 var(--sp-3); font: 600 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.nv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.nv-y { display: inline-block; min-width: 5.5rem; color: var(--ink-3); }
+/* memories as quotes (person-page .mem), text clamped to three lines */
+.nv-mem { margin: 0 0 var(--sp-5); }
+.nv-mem .mem-q p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.nv-more { margin-top: var(--sp-3); }
+.nv-more .fold-in { padding-top: var(--sp-3); }
+.nv-solved .nv-m { display: block; margin-left: 0; }
+.nv-m { margin-left: var(--sp-3); font-size: var(--fs-meta); color: var(--ink-3); }
+@media (max-width: 767.98px) { .nv-day .fold-in { padding-left: 0; } .nv-m { display: block; margin-left: 0; } }
+
+/* The year strip ("Pásek zápisů"): circle = baptism, diamond = marriage, square = death; colour = line.
+   HTML marks positioned in % (an SVG stretched to the width would squash the shapes on a phone). */
+.ystrip { position: relative; margin: 0 0 var(--sp-5); padding: var(--sp-3) var(--sp-4) var(--sp-2); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); }
+.ys-plot { position: relative; height: calc(var(--rows, 8) * 8px + 26px); cursor: crosshair; touch-action: none; user-select: none; }
+.ys-plot .m { position: absolute; width: 7px; height: 7px; margin-left: -3.5px; bottom: calc(22px + var(--lv) * 8px); background: var(--c); border-radius: 50%; transition: opacity var(--dur-hover); }
+.ys-plot .m.k-O { border-radius: 0; rotate: 45deg; width: 6px; height: 6px; margin-left: -3px; }
+.ys-plot .m.k-Z { border-radius: 0; background: none; box-shadow: inset 0 0 0 1.6px var(--c); }
+.ys-plot .m.k-G { border-radius: 0; width: 9px; height: 4px; margin-left: -4.5px; }   /* land book: a flat bar */
+.ys-plot .m.off { opacity: .14; }
+.ys-plot .tk { position: absolute; bottom: 0; translate: -50% 0; font: 600 var(--fs-meta)/1 var(--font-sans); color: var(--ink-3); padding-top: 6px; border-top: 1px solid var(--rule-strong); }
+.ys-plot::after { content: ""; position: absolute; left: 0; right: 0; bottom: 17px; border-top: 1px solid var(--rule); }
+.ys-brush { position: absolute; top: 0; bottom: 17px; background: var(--accent-wash); border-inline: 2px solid var(--evidence); pointer-events: none; mix-blend-mode: multiply; }
+.ys-brush::after { content: attr(data-label); position: absolute; top: 2px; left: 50%; translate: -50% 0; font: 600 var(--fs-meta)/1 var(--font-sans); color: var(--evidence-text); white-space: nowrap; background: var(--surface); padding: 1px 4px; }
+.ystrip figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-5); margin-top: var(--sp-2); font: 400 var(--fs-meta)/1.3 var(--font-sans); color: var(--ink-3); }
+.ys-leg i { display: inline-block; width: 9px; height: 9px; margin: 0 5px 0 10px; background: var(--ink-3); }
+.ys-leg i:first-child { margin-left: 0; }
+.ys-leg .k-N { border-radius: 50%; } .ys-leg .k-O { rotate: 45deg; } .ys-leg .k-Z { background: none; box-shadow: inset 0 0 0 1.6px var(--ink-3); }
+.ys-leg .k-G { width: 11px; height: 5px; vertical-align: 2px; }
+.ys-clear { margin-left: auto; min-height: 32px; }
+.ys-clear[hidden] { display: none; }
+@media (max-width: 767.98px) { .ys-hint { display: none; } .ys-plot .m { width: 5px; height: 5px; margin-left: -2.5px; bottom: calc(22px + var(--lv) * 6px); } .ys-plot { height: calc(var(--rows, 8) * 6px + 26px); } }
+
+/* ================================================================ a record's own page */
+.rec-wrap { padding-top: var(--head-top); }
+.rec-wrap > .crumb { min-height: var(--head-row); margin-bottom: var(--sp-3); }
+.rec-page .drawer-in { padding: 0; }
+.rec-page .drawer-top h1 { font-size: var(--fs-h1); line-height: var(--lh-title); font-weight: var(--w-display); letter-spacing: -.01em; }
+.rec-page .scan-fig { --scan-h: 460px; }
+@media (max-width: 767.98px) { .rec-page .scan-stage { margin-inline: calc(-1 * var(--gutter)); border-radius: 0; } .rec-page .scan-fig { --scan-h: 220px; } }
+
+/* ================================================================ photos */
+.ph-prints > [hidden] { display: none; }
+
+/* ================================================================ Co hledáme: coverage grid */
+.cov-sec { container-type: inline-size; }
+.ft-cov { margin: 0; color: var(--ink);
+  /* wide: names 150 px, 8 gaps of 16, parents and grandparents 76 px, generations 3 to 5 at least 104 px (header
+     text), then 8 + 16 + 16 squares */
+  --labw: 150px; --cgap: 16px; --pitch: clamp(6px, calc((100cqw - 742px) / 40), 20px); --sq: calc(var(--pitch) - 3px);
+  --tpl: 76px 76px max(104px, var(--pitch)) max(104px, calc(2 * var(--pitch))) max(104px, calc(4 * var(--pitch))) calc(8 * var(--pitch)) calc(16 * var(--pitch)) calc(16 * var(--pitch)); }
+.ftc-grid { display: grid; grid-template-columns: var(--labw) var(--tpl); grid-template-rows: auto repeat(8, auto) auto; gap: 10px var(--cgap); align-items: center; }
+.ftc-h { align-self: end; font: 400 var(--fs-meta)/1.25 var(--font-sans); color: var(--ink-3); hyphens: auto; overflow-wrap: break-word; min-width: 0; }
+.ftc-h .g-short, .ft-cov .g-note { display: none; }
+.ftc-lab { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--ink); text-decoration: none; font: 600 1rem/1.2 var(--font-sans); white-space: nowrap; overflow: hidden; }
+.ftc-lab span { overflow: hidden; text-overflow: ellipsis; }
+.ftc-lab:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ftc-cell { display: grid; grid-template-columns: repeat(var(--cols, 8), var(--sq)); gap: calc(var(--pitch) - var(--sq)); align-content: center; }
+/* parents and grandparents: one square in the middle of the lines they lead to, joined to them by a bracket */
+.ftc-cell.span { align-self: stretch; align-content: center; position: relative; padding-left: 8px; }
+.ftc-cell.span::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border: 1px solid var(--rule-strong); border-right: 0; border-radius: 2px 0 0 2px; }
+.ftc-sq { display: block; width: var(--sq); height: var(--sq); border-radius: 2px; position: relative; }
+.ftc-sq.k { background: var(--lc); }
+.ftc-sq.p { background: color-mix(in oklab, var(--lc) 42%, var(--paper)); box-shadow: inset 0 0 0 1px var(--lc); }
+.ftc-sq.u { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--rule-strong) 70%, transparent); }
+.ftc-sq.c { background: var(--rule); opacity: .55; }
+a.ftc-sq:hover, a.ftc-sq:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.ftc-foot { padding-top: 6px; border-top: 1px solid var(--rule); align-self: stretch; color: var(--ink-3); font: 400 .9375rem/1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ftc-foot b { color: var(--ink); font-weight: 600; }
+.ft-cov figcaption { margin-top: var(--sp-4); color: var(--ink-3); font: 400 var(--fs-meta)/1.45 var(--font-sans); max-width: 70ch; }
+.ftc-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding: 0; list-style: none; }
+.ftc-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.ftc-legend .ftc-sq { --lc: var(--line-5); width: 12px; height: 12px; }
+/* narrow: short names, generation numbers as headers (named under the grid), at most 8 squares per row */
+@container (max-width: 1059.98px) {
+  .ft-cov { --labw: 74px; --cgap: 5px; --pitch: clamp(5px, calc((100cqw - 114px) / 33), 20px); --sq: calc(var(--pitch) * .82);
+    --tpl: repeat(3, var(--pitch)) calc(2 * var(--pitch)) calc(4 * var(--pitch)) repeat(3, calc(8 * var(--pitch))); }
+  .ftc-grid { row-gap: 8px; }
+  .ftc-h .g-long { display: none; }
+  .ftc-h .g-short, .ft-cov .g-note { display: inline; }
+  .ftc-h { text-align: center; font-size: var(--fs-meta); }
+  .ftc-lab { font-size: var(--fs-meta); gap: 4px; }
+  .ftc-lab .lm { width: 10px; }
+  .ftc-cell { grid-template-columns: repeat(var(--ncols, 8), var(--sq)); }
+  .ftc-cell.span { padding-left: 0; justify-content: center; }
+  .ftc-cell.span::before { display: none; }
+  .ftc-foot { font-size: var(--fs-meta); text-align: center; }
+  .ftc-foot b { display: block; }
+  .ft-cov .g-note { display: block; margin-top: var(--sp-2); }
+}
+
+/* open questions */
+.oq-list { list-style: none; margin: 0; padding: 0; counter-reset: oq; }
+.oq { counter-increment: oq; position: relative; padding: var(--sp-5) 0 var(--sp-5) 3rem; border-top: 1px solid var(--rule); scroll-margin-top: var(--sp-6); }
+.oq::before { content: counter(oq); position: absolute; left: 0; top: var(--sp-5); font: 600 var(--fs-small)/1.6 var(--font-sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.oq h3 { font-size: var(--fs-h3); margin-bottom: var(--sp-2); }
+.oq p { max-width: var(--measure); color: var(--ink-2); }
+.oq:target { background: var(--accent-wash); box-shadow: -12px 0 0 var(--accent-wash), 12px 0 0 var(--accent-wash); }
+@media (max-width: 767.98px) { .oq { padding-left: 2rem; } }
+.oq-more { margin-top: var(--sp-2); }
+.oq-more > summary { cursor: pointer; width: fit-content; min-height: var(--target); display: flex; align-items: center; font: 400 var(--fs-small)/1.4 var(--font-sans); color: var(--ink-3); }
+.oq-more > summary:hover { color: var(--ink); }
+.oq-more p { margin: var(--sp-1) 0 0; }
+.oq-solved { margin-top: var(--sp-6); }
+.oq-solved > summary { font: 600 var(--fs-h3)/1.3 var(--font-serif); }
+.oq-solved > summary .muted { margin-left: auto; font: 400 var(--fs-small)/1.6 var(--font-sans); }
+.oq-solved .oq { padding-left: 0; }
+.oq-solved .oq::before { content: none; }
+.oq-solved .oq h3 { font-size: var(--fs-body); }
+.oq-solved .oq-date { margin-bottom: var(--sp-1); font-size: var(--fs-small); }
+
+/* ================================================================ glossary list (Jména) */
+.gl { display: grid; grid-template-columns: 14rem 1fr; gap: var(--sp-3) var(--sp-5); margin: 0; max-width: 60rem; }
+.gl dt { font: 600 1.0625rem/1.4 var(--font-serif); color: var(--ink); }
+.gl dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 767.98px) {
+  .gl { grid-template-columns: 1fr; gap: 2px; } .gl dd { margin-bottom: var(--sp-3); }
+}

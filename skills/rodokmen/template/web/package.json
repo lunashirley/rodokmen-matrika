@@ -3,27 +3,31 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "engines": {
-    "node": ">=22.12.0"
-  },
   "scripts": {
     "data": "node scripts/data.mjs",
-    "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
-    "preview": "astro preview",
-    "nahled": "npm run data && npm run build && astro preview --ignore-lock",
-    "nasadit": "npm run data -- --nasazeni && npm run build && npx -y netlify-cli@latest deploy --prod --dir=dist && node scripts/overit.mjs",
+    "dev": "astro dev --host 127.0.0.1 --port 4340",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node --test \"src/**/*.test.ts\" \"brana/*.test.mjs\"",
+    "nahled": "npm run data && npm run build && npm run preview",
+    "preklady": "node scripts/preklady.mjs",
+    "brana-otisk": "node scripts/brana-otisk.mjs",
+    "brana-odkaz": "node scripts/brana-odkaz.mjs",
+    "doplneni": "node scripts/doplneni.mjs",
     "nasadit-cloudflare": "npm run data -- --nasazeni && npm run build && node scripts/nasadit_cloudflare.mjs",
-    "overit": "node scripts/overit.mjs",
+    "nasadit": "npm run data -- --nasazeni && npm run build && npx -y netlify-cli@latest deploy --prod --dir=dist && node scripts/overit.mjs",
     "pripravit-apache": "npm run data -- --nasazeni && npm run build && node scripts/apache.mjs",
+    "overit": "node scripts/overit.mjs",
     "pack": "tar -czf ../rodokmen-web.tar.gz --exclude=node_modules --exclude=dist --exclude=.astro .",
     "deploy-caprover": "npm run data -- --nasazeni && npm run pack && caprover deploy -t ../rodokmen-web.tar.gz"
   },
   "dependencies": {
-    "astro": "^7.3.8",
-    "leaflet": "^1.9.4"
+    "@fontsource-variable/literata": "5.3.0",
+    "@fontsource-variable/source-sans-3": "5.3.1",
+    "astro": "7.3.8",
+    "leaflet": "1.9.4"
   },
   "devDependencies": {
-    "pagefind": "^1.5.2"
+    "pagefind": "1.5.2"
   }
 }

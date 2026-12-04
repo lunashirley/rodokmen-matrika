@@ -1,0 +1,139 @@
+---
+// A village's houses on a live map, then and now (/misto/<slug>/mapa/): the 1830s cadastral sketch crops placed by
+// their control points (data/domy.json mapa.georef) on the 2nd military survey (src/data/stara_mapa.json, made by
+// tools/stara_mapa.py), over today's ČÚZK tiles, with a divider to drag. Only villages
+// with at least one georeferenced house get this page. The map itself is src/scripts/mapa.ts (Leaflet).
+// Visitors' browsers load the tiles from ČÚZK (ags.cuzk.gov.cz); RUNBOOK "Village map" says what to do when ČÚZK
+// moves them.
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import { site } from '../lib/site';
+import { link } from '../lib/links';
+import { who } from '../lib/people';
+import { houseFamily } from '../lib/house-family';
+import { useT, type Lang } from '../i18n';
+import dnes from '../data/dnes_domy.json';
+import stara from '../data/stara_mapa.json';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const place = site.places.find((p) => p.slug === slug)!;
+
+type Bod = { px: number[]; lat: number; lon: number; co: string };
+type House = { id: string; cp: number; doba?: string; people?: string[];
+  mapa?: { obrazek?: string; georef?: { dnes?: string; presnost_m?: number; body: Bod[] } } };
+const corner = (body: Bod[], co: string) => body.find((b) => b.co === co)!;
+const houses = (site.houses.domy as House[]).filter((h) => (h as { place?: string }).place === slug && h.mapa?.obrazek && h.mapa.georef)
+  .map((h) => {
+    const g = h.mapa!.georef!;
+    const tl = corner(g.body, 'levý horní roh'), tr = corner(g.body, 'pravý horní roh'), bl = corner(g.body, 'levý dolní roh');
+    const dum = g.body.find((b) => b.co.startsWith('dům'));
+    const names = (h.people ?? []).map((s) => who(s)?.name).filter((n): n is string => !!n);
+    return {
+      cp: h.cp, family: houseFamily(names), doba: h.doba ?? '', dnes: g.dnes?.split(' (')[0] ?? '',
+      approx: (g.presnost_m ?? 0) > 20 ? g.presnost_m : null, img: h.mapa!.obrazek!, w: tr.px[0], h: bl.px[1],
+      tl: [tl.lat, tl.lon], tr: [tr.lat, tr.lon], bl: [bl.lat, bl.lon],
+      // the house: today's address point, or the middle of the crop when it has none
+      dum: dum ? [dum.lat, dum.lon] : [(tr.lat + bl.lat) / 2, (tr.lon + bl.lon) / 2],
+      href: link.house(lang, slug, h.cp),
+    };
+  });
+
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+const old = (stara.obce as Record<string, { img: string; w: number; h: number; tl: number[]; tr: number[]; bl: number[] }>)[slug];
+const data = {
+  houses,
+  old: old ? { img: old.img, w: old.w, h: old.h, tl: old.tl, tr: old.tr, bl: old.bl } : null,
+  s: {
+    then: t('misto.tn_then'), now: t('misto.tn_now'), handle: t('misto.tn_label'), today: t('mapa.today', { addr: '{addr}' }),
+    approx: t('mapa.approx', { m: '{m}' }), toHouse: t('mapa.to_house'), close: t('picker.close'), no: t('mapa.no', { cp: '{cp}' }),
+    attr: `${cap(t('misto.tn_now'))}: <a href="https://www.cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx">${dnes.zdroj}</a> (CC BY 4.0) · ${t('mapa.attr')}${old ? ` · ${t('mapa.attr_old')}` : ''}`,
+  },
+};
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<Base lang={lang} path={`/misto/${slug}/mapa/`} nav="places" title={t('mapa.title', { place: place.name })}>
+  <div class="wrap mapa-in">
+    <Crumb lang={lang} items={[{ label: t('nav.places'), href: link.places(lang) }, { label: place.name, href: link.place(lang, slug) }]} />
+    <header class="mapa-head">
+      <h1>{t('mapa.title', { place: place.name })}</h1>
+      <div class="mapa-seg" role="group" aria-label={t('mapa.base')}>
+        <button type="button" data-base="foto" aria-pressed="true">{t('mapa.photo')}</button>
+        <button type="button" data-base="mapa" aria-pressed="false">{t('mapa.map')}</button>
+      </div>
+    </header>
+    <div class="mapa-stage">
+      <div id="mapa" aria-label={t('mapa.region')}></div>
+      <section class="mapa-card" id="mapa-card" hidden aria-live="polite"></section>
+    </div>
+    <p class="mapa-note">{t('mapa.note')}</p>
+    <nav class="mapa-houses" id="mapa-houses" aria-label={t('mapa.houses')}>
+      {houses.length > 1 && <button type="button" class="all" data-cp="">{t('mapa.all')}</button>}
+      {houses.map((h) => (
+        <button type="button" data-cp={h.cp} aria-pressed="false">{h.family ?? ''}<small>{t('mapa.no', { cp: h.cp })}</small></button>
+      ))}
+    </nav>
+  </div>
+  <script type="application/json" id="mapa-data" set:html={json} />
+</Base>
+
+<script>
+  import '../scripts/mapa.ts';
+</script>
+
+<style is:global>
+  .mapa-in { padding-block: var(--sp-4) var(--sp-5); }
+  .mapa-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+  .mapa-head h1 { font-size: var(--fs-h2); font-weight: var(--w-display); line-height: var(--lh-tight); margin: 0; }
+  .mapa-seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 999px; overflow: hidden; }
+  .mapa-seg button { border: 0; background: transparent; padding: 6px 14px; min-height: 36px; font: inherit; font-size: var(--fs-meta); color: var(--ink); cursor: pointer; }
+  .mapa-seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .mapa-stage { position: relative; height: clamp(26rem, calc(100dvh - var(--header-h) - 12rem), 48rem);
+    border: 1px solid var(--rule); border-radius: var(--r-2); overflow: hidden; background: var(--sunk); }
+  @media (max-width: 767.98px) { .mapa-stage { height: clamp(24rem, calc(100dvh - var(--header-h) - var(--tabbar-h) - 11rem), 40rem); } }
+  #mapa { position: absolute; inset: 0; background: var(--sunk); font-family: var(--font-sans); }
+
+  /* the 1830s side: paper (a huge block in the clipped pane), the military survey on it, the sketch crops on top */
+  .leaflet-staryT-pane::before { content: ""; position: absolute; left: -100000px; top: -100000px; width: 200000px; height: 200000px; background: var(--sunk); }
+  .mapa-crop { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; }
+  /* The 1836 military map sits in the paper palette; the cadastral crops above it are evidence and stay untouched */
+  .leaflet-staryT-pane .mapa-crop { filter: sepia(.3) saturate(.55) brightness(1.04); }
+  .mapa-split { position: absolute; top: 0; bottom: 0; width: 44px; margin-left: -22px; z-index: 700; cursor: ew-resize; touch-action: none; }
+  .mapa-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: var(--surface); box-shadow: 0 0 0 1px rgb(0 0 0 / .25); }
+  .mapa-handle { position: absolute; top: 72%; left: 2px; width: 40px; height: 40px; margin-top: -20px; padding: 0; border: 2px solid var(--surface);
+    border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 1px 4px rgb(0 0 0 / .35); cursor: ew-resize; font-size: 1rem; line-height: 1; touch-action: none; }
+  .mapa-tag { position: absolute; top: 10px; padding: 1px 7px; border-radius: 4px; background: var(--surface); color: var(--ink);
+    font: 600 var(--fs-meta)/1.45 var(--font-sans); box-shadow: 0 1px 3px rgb(0 0 0 / .25); white-space: nowrap; pointer-events: none; }
+  .mapa-tag.l { right: 30px; } .mapa-tag.r { left: 30px; }
+  .mapa-pin { width: 0 !important; height: 0 !important; }
+  .mapa-pin .dot { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent);
+    border: 2px solid var(--surface); box-shadow: 0 0 0 1px rgb(0 0 0 / .3); }
+  .mapa-pin .lab { position: absolute; top: -12px; left: 10px; white-space: nowrap; padding: 1px 7px; border-radius: 4px; background: rgb(255 253 248 / .94);
+    color: var(--accent); font: 600 var(--fs-meta)/1.45 var(--font-sans); text-decoration: underline; text-decoration-color: var(--accent-line);
+    text-underline-offset: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / .25); cursor: pointer; }
+  .mapa-pin .lab small { font-weight: 400; color: var(--ink-2); margin-left: 4px; font-size: var(--fs-meta); }
+  .mapa-pin.left .lab { left: auto; right: 10px; }
+  .mapa-pin.below .lab { top: 6px; }
+  .mapa-pin.above .lab { top: -30px; }
+  .mapa-pin.on .lab { background: var(--accent); color: var(--on-accent); }
+  .mapa-pin.on .lab small { color: var(--on-accent); }
+  .mapa-edge { stroke: var(--surface); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+  .mapa-card { position: absolute; left: var(--sp-3); bottom: calc(var(--sp-3) + 18px); z-index: 800; width: min(22rem, calc(100% - 2 * var(--sp-3)));
+    padding: var(--sp-3) 44px var(--sp-3) var(--sp-4); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); box-shadow: var(--e-1); }
+  .mapa-card h2 { margin: 0 0 2px; font: 400 var(--fs-h3)/1.25 var(--font-serif); }
+  .mapa-card h2 span { color: var(--ink-3); font-size: var(--fs-small); font-family: var(--font-sans); }
+  .mapa-card p { margin: 0 0 var(--sp-1); font-size: var(--fs-small); color: var(--ink-2); }
+  .mapa-card a { color: var(--accent); font-weight: 600; }
+  .mapa-card .x { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 1.25rem; color: var(--ink-3); cursor: pointer; }
+  .mapa-note { margin: var(--sp-2) 0 0; font-size: var(--fs-small); color: var(--ink-3); }
+  .mapa-houses { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .mapa-houses button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--rule-strong); border-radius: 999px; background: var(--surface);
+    font: inherit; font-size: var(--fs-meta); color: var(--ink); cursor: pointer; }
+  .mapa-houses button small { color: var(--ink-3); margin-left: 4px; font-size: var(--fs-meta); }
+  .mapa-houses button[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
+  .mapa-houses .all { font-weight: 600; }
+  #mapa .leaflet-control-attribution { max-width: calc(100% - 16px); white-space: normal; font-size: var(--fs-meta); line-height: 1.35; }
+  #mapa .leaflet-control-attribution a { color: var(--accent); }
+  #mapa .leaflet-bar a, #mapa .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+</style>

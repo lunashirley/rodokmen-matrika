@@ -1,0 +1,16 @@
+---
+// Line icons drawn inline. Decorative: the text label beside them
+// carries the meaning, so they are hidden from screen readers.
+interface Props { name: 'home' | 'tree' | 'stories' | 'places' | 'archive'; class?: string }
+const { name, class: cls } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+  tree: '<circle cx="12" cy="19" r="2"/><circle cx="6" cy="5.5" r="2"/><circle cx="18" cy="5.5" r="2"/><path d="M12 17v-4.5M6 7.5v5h12v-5"/>',
+  stories: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V19"/>',
+  places: '<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
+  archive: '<rect x="3.5" y="4" width="17" height="5" rx="1"/><path d="M5 9v10.5h14V9M10 13h4"/>',
+};
+---
+<svg class:list={['icon', cls]} viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+  stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+  set:html={paths[name]} />

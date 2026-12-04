@@ -1,0 +1,56 @@
+---
+// Archiv hub (/archiv/): four doors in the order of the sub-nav (Co přibylo, Co hledáme, Zápisy, Fotky a dokumenty)
+// with a live line each, the summary of the latest day's additions and a row of photos. The hub has no chip row of
+// its own: the doors are the navigation.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import '../styles/archiv.css';
+import { PHOTOS, REC_ROWS } from '../lib/archive';
+import { DAYS, dayCounts, dayWords, dayShort } from '../lib/novinky';
+import { link } from '../lib/links';
+import { printSrc } from '../lib/clips';
+import { site } from '../lib/site';
+import { isResolved } from '../lib/issues';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const last = DAYS[0];
+const doors = [
+  { href: link.news(lang), k: t('sub.archive_news'), n: last ? t('archive.last', { date: dayShort(last.date, lang) }) : '' },
+  { href: link.open(lang), k: t('sub.archive_open'), n: t.n('n.questions', site.issues.filter((q) => !isResolved(q)).length) },
+  { href: link.records(lang), k: t('sub.archive_records'), n: t.n('n.records', REC_ROWS.length) },
+  { href: link.photos(lang), k: t('sub.archive_photos'), n: t.n('n.docs', PHOTOS.length) },
+];
+const shots = PHOTOS.filter((p) => p.kind === 'foto').slice(0, 6);
+---
+<Base lang={lang} path="/archiv/" nav="archive" title={t('nav.archive')}>
+  <div class="wrap">
+    <PageHead lang={lang} title={t('nav.archive')}></PageHead>
+    <div class="ar-doors">
+      {doors.map((d) => (
+        <a class="ar-door tap" href={d.href}>
+          <span class="ar-k">{d.k}</span>
+          {d.n && <span class="ar-n num">{d.n}</span>}
+          <span class="arrow" aria-hidden="true"></span>
+        </a>
+      ))}
+    </div>
+
+    {last && (
+      <section class="sec">
+        <div class="sec-h"><h2>{t('archive.day', { date: dayWords(last.date, lang) })}</h2><a class="more" href={link.news(lang, last.date)}>{t('sub.archive_news')} <span class="arrow" aria-hidden="true"></span></a></div>
+        <p class="muted">{dayCounts(last, t)}</p>
+      </section>
+    )}
+
+    {shots.length > 0 && (
+      <section class="sec">
+        <div class="sec-h"><h2>{t('sub.archive_photos')}</h2><a class="more" href={link.photos(lang)}>{t('archive.all_photos')} <span class="arrow" aria-hidden="true"></span></a></div>
+        <div class="ar-shots">{shots.map((p) => <a href={link.photos(lang)} class="print"><img src={printSrc(p.img)} alt={p.caption} lang={cz} loading="lazy" /></a>)}</div>
+      </section>
+    )}
+  </div>
+</Base>

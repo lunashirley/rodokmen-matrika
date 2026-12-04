@@ -1,0 +1,19 @@
+---
+// The red pencil: the vermilion box drawn around the spot on a register crop.
+// boxes are fractions of the crop [x0, y0, x1, y1]; each rect has pathLength 100 so CSS can draw it.
+interface Props { boxes: [number, number, number, number][]; class?: string }
+const { boxes, class: cls } = Astro.props;
+const rects = boxes.map(([x0, y0, x1, y1]) => {
+  const pad = 6;
+  const x = Math.max(2, x0 * 1000 - pad), y = Math.max(2, y0 * 1000 - pad);
+  return { x, y, w: Math.min(996 - x, (x1 - x0) * 1000 + 2 * pad), h: Math.min(996 - y, (y1 - y0) * 1000 + 2 * pad) };
+});
+---
+<svg class:list={['pencil', cls]} viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  {rects.map((r) => (
+    <Fragment>
+      <rect class="halo" x={r.x} y={r.y} width={r.w} height={r.h} rx="4" pathLength="100" />
+      <rect class="ink" x={r.x} y={r.y} width={r.w} height={r.h} rx="4" pathLength="100" />
+    </Fragment>
+  ))}
+</svg>

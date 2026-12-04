@@ -1,0 +1,41 @@
+---
+// Phone tab bar (< 768 px): the five destinations with icon and an always-visible label, fixed at the bottom and
+// never hidden on scroll (older relatives lose a bar that hides).
+import Icon from './Icon.astro';
+import { NAV, type NavId } from '../lib/nav';
+import { href, useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; nav?: NavId }
+const { lang, nav } = Astro.props;
+const t = useT(lang);
+---
+<nav class="tabbar" aria-label={t('nav.label')}>
+  {NAV.map((item) => (
+    <a href={href(lang, item.path)} aria-current={item.id === nav ? 'page' : undefined}>
+      {item.id === nav && <span class="tab-mark" aria-hidden="true"></span>}
+      <Icon name={item.id} />
+      <span>{t(item.label)}</span>
+    </a>
+  ))}
+</nav>
+
+<style>
+  .tabbar { display: none; }
+  @media (max-width: 767.98px) {
+    .tabbar {
+      view-transition-name: tabbar;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      position: fixed; inset: auto 0 0 0; z-index: 50;
+      height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface); border-top: 1px solid var(--rule); box-shadow: 0 -6px 18px var(--shadow-bar);
+    }
+    .tabbar a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      min-height: var(--target); color: var(--ink-3); text-decoration: none; font: 600 var(--fs-meta)/1.1 var(--font-sans); }
+    .tabbar a:hover { color: var(--ink); }
+    .tabbar a:focus-visible { outline-offset: -3px; }
+    .tabbar a[aria-current="page"] { color: var(--accent); }
+    .tabbar :global(.icon) { width: 22px; height: 22px; }
+    .tab-mark { position: absolute; top: 0; left: 28%; right: 28%; height: 2px; background: var(--accent);
+      border-radius: 0 0 2px 2px; view-transition-name: tab-mark; }
+  }
+</style>

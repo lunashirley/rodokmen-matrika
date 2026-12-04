@@ -1,0 +1,84 @@
+{
+ "nadpis": "Jména a kraje",
+ "uvod": [
+  "Ukázka: vymyšlená rodina. Ve skutečném projektu patří každý údaj ke zdroji."
+ ],
+ "jak_cist": "Odkud příjmení pochází a kde žije dnes.",
+ "zdroje": [],
+ "regiony": [
+  {
+   "id": "pardubicko",
+   "nazev": "Pardubicko",
+   "podtitul": "Holice a okolí",
+   "obce": [
+    "Holice",
+    "Ostřetín",
+    "Dolní Roveň"
+   ],
+   "facety": [
+    {
+     "titulek": "Jak žili",
+     "text": "Řemeslníci a sedláci na panství Pardubice."
+    }
+   ]
+  },
+  {
+   "id": "chrudimsko",
+   "nazev": "Chrudimsko",
+   "podtitul": "Chrudim, Slatiňany, Luže",
+   "obce": [
+    "Chrudim",
+    "Slatiňany",
+    "Luže"
+   ],
+   "facety": [
+    {
+     "titulek": "Jak žili",
+     "text": "Tkalci, mlynáři a hrnčíři."
+    }
+   ]
+  }
+ ],
+ "prijmeni": [
+  {
+   "id": "novak",
+   "jmeno": "Novák",
+   "region": "pardubicko",
+   "obec": "Ostřetín",
+   "typ": "puvod",
+   "vyznam": "Nový člověk v obci, přistěhovalec.",
+   "dnes": "Nejčastější české příjmení.",
+   "nejstarsi": {
+    "k": 1024,
+    "text": "kovář v Ostřetíně, asi 1665"
+   }
+  },
+  {
+   "id": "kucera",
+   "jmeno": "Kučera",
+   "region": "chrudimsko",
+   "obec": "Slatiňany",
+   "typ": "prezdivka",
+   "vyznam": "Podle kudrnatých vlasů.",
+   "nejstarsi": {
+    "k": 26,
+    "text": "mlynář ve Slatiňanech"
+   },
+   "kompakt": true
+  }
+ ],
+ "slovnik": {
+  "titulek": "Slovníček",
+  "uvod": "Staré výrazy z matrik.",
+  "slova": [
+   [
+    "podruh",
+    "nájemník bez vlastního domu"
+   ],
+   [
+    "domkář",
+    "majitel chalupy bez polí"
+   ]
+  ]
+ }
+}

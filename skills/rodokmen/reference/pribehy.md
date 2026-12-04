@@ -72,3 +72,25 @@ jde později doplnit. `kontrola.py` na to upozorní. Uživateli to nabídni, i k
 - Poctivě: co nevíme, napiš jako otázku nebo domněnku („nejspíš“, „podle rodiny“). Nic nevymýšlej kvůli plynulosti.
 - Na konci kapitola o dnešku: jen jména a vztahy žijících, bez podrobností.
 - Ostatní rody dostanou svůj prostor na stránkách rodů (popis v `LINES`, `HYPOTEZY`) a v zajímavostech.
+
+## Hlas a pravidla psaní (příběhy, zajímavosti, texty webu)
+Naučeno na velkém projektu po několika revizích; první verze byly „cítit Claudem“.
+- **Hlas uživatele, ne výzkumný deník.** Příběh vypráví uživatel („já“, „můj pradědeček“), střídmě a vřele. Žádné
+  vyznávání citů a dojemné tečky na konci odstavců; ptej se, jak moc citově chce psát. „Nevíme“ osmnáctkrát za sebou
+  nepiš: nejistota patří do poznámky nebo do „Co hledáme“, v textu stačí jednou a krátce.
+- **Každý fakt jednou.** Co říká karta časové osy, neopakuje úvod obce; co je v příběhu jednoho rodu, nevysvětluj znovu
+  u druhého.
+- **Nejistota tak, jak je v datech.** Roky a data piš, jak jsou uložená („asi 1845“, „mezi 1881 a 1907“, „(?)“), nikdy
+  z nich nedělej falešné rozpětí („1838–1907“). Na webu je nejisté slovo podtržené tečkami s vysvětlením.
+- **Označení odpovídá dokladu.** „Doloženo matrikou“ jen tam, kde matrika opravdu je; údaj od rodiny označ jako od rodiny.
+- **Generace kontroluj proti číslům předků** (prapradědeček × praprapradědeček se snadno spletou) a jedno jméno piš
+  všude stejně (Rozálie × Rosalie).
+- **Čeština podle pádů.** Šablona, která vloží jméno v 1. pádě do věty („zápis o smrti Josef Novák“), čtenáře urazí.
+  Přeformuluj tak, aby jméno stálo v 1. pádě, nebo jméno skloňuj.
+- **Typografie:** bez dlouhých pomlček (větná pomlčka → čárka nebo tečka, krátká pomlčka jen v rozsazích 1850–1910),
+  nezlomitelná mezera po jednopísmenných předložkách, v datech a po „čp.“, české uvozovky. „čp.“ vysvětli jednou.
+- **Angličtina jen jako záloha**, když rodina čte česky: koncepty označené „koncept“, revizi nevyžaduj.
+- **Válečné údaje** s pochybným datem („nezvěstný od“ dříve než vyhlášení války) piš i na webu jako „uveden jako
+  nezvěstný, datum nejisté“.
+- Hotový text před ukázáním projdi jednou s ohledem na typické znaky textu z AI (přehnané obraty, trojice, prázdná
+  shrnutí) a po větší úpravě nech uživatele přečíst celý.

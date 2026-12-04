@@ -1,0 +1,44 @@
+{
+ "_info": "Ověřené pozadí obcí, řemesel a událostí. Ukázka: vymyšlená rodina. Ve skutečném projektu patří každý údaj ke zdroji.",
+ "mista": {
+  "Holice": {
+   "text": "Město na Pardubicku na silnici z Pardubic do Vysokého Mýta.",
+   "zdroje": [
+    {
+     "nazev": "Ukázka"
+    }
+   ]
+  }
+ },
+ "povolani": {
+  "kovar": {
+   "nazev": "kovář",
+   "vzor": "^kovář",
+   "text": "Kovář koval koně a opravoval nářadí; kovárna byla na vsi jedním z mála řemesel s vlastní dílnou.",
+   "zdroje": [
+    {
+     "nazev": "Ukázka"
+    }
+   ]
+  }
+ },
+ "udalosti": {
+  "valka-1866": {
+   "datum": "1866-07-03",
+   "karta": "1866-07-03",
+   "vek": [
+    3,
+    90
+   ],
+   "vaha": 3,
+   "skupina": "valka",
+   "text_m": "Bylo mu {vek}, když východními Čechy táhla vojska prusko-rakouské války.",
+   "text_z": "Bylo jí {vek}, když východními Čechy táhla vojska prusko-rakouské války.",
+   "zdroje": [
+    {
+     "nazev": "Obecné dějiny"
+    }
+   ]
+  }
+ }
+}

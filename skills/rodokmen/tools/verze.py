@@ -26,7 +26,9 @@ for _s in (sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = os.environ.get("RODOKMEN_VERZE_URL", "https://api.github.com/repos/sarsonj/rodokmen-skill/releases/latest")
+# Repozitář, ze kterého se tento fork instaluje (upstream: sarsonj/rodokmen-skill).
+REPO = "lunashirley/rodokmen-matrika"
+URL = os.environ.get("RODOKMEN_VERZE_URL", f"https://api.github.com/repos/{REPO}/releases/latest")
 CACHE = os.path.join(os.environ.get("RODOKMEN_CACHE") or os.environ.get("LOCALAPPDATA")
                      or os.path.join(os.path.expanduser("~"), ".cache"), "rodokmen_verze.json")
 DEN = 24 * 3600
@@ -79,7 +81,7 @@ def nainstalovany(projekt_dir):
     projekt = os.path.realpath(projekt_dir) if projekt_dir else None
     try:
         with open(os.path.join(cfg, "plugins", "installed_plugins.json"), encoding="utf-8") as f:
-            zaznamy = json.load(f).get("plugins", {}).get("rodokmen@rodokmen-skill", [])
+            zaznamy = json.load(f).get("plugins", {}).get("rodokmen@rodokmen-matrika", [])
     except (OSError, ValueError, AttributeError):
         zaznamy = []
     poradi = []
@@ -140,11 +142,11 @@ def main():
     s, p, g = cislo(skill), cislo(projekt), cislo(gh)
     if g and s and g > s:
         if os.sep + "plugins" + os.sep in SKILL:   # nainstalovaný jako plugin (…/.claude/plugins/…)
-            jak = ("jako plugin: `claude plugin marketplace update rodokmen-skill` a `claude plugin update\n"
-                   "  rodokmen@rodokmen-skill`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
+            jak = ("jako plugin: `claude plugin marketplace update rodokmen-matrika` a `claude plugin update\n"
+                   "  rodokmen@rodokmen-matrika`, pak restart Claude Code (natrvalo: v /plugin zapnout automatické aktualizace;\n"
                    "  když příkaz `claude` nejde spustit, stejné příkazy jdou v Claude Code přes /plugin)")
         else:                                       # nakopírovaný ručně (~/.claude/skills/rodokmen …)
-            jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/sarsonj/rodokmen-skill\n"
+            jak = (f"ručně nakopírovaný skill ({SKILL}): stáhnout novou verzi z https://github.com/{REPO}\n"
                    "  (Code → Download ZIP), složkou skills/rodokmen nahradit tu stávající a restartovat Claude")
         print(f"→ NOVA_VERZE_SKILLU: vyšla verze {gh}, nainstalovaný skill je {skill}. Řekni to uživateli jednou větou a poraď,\n"
               f"  jak skill aktualizovat – {jak}. Projekt aktualizuj až z nového skillu.")

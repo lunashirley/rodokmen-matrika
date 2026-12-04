@@ -414,7 +414,21 @@ def main():
     stary = not os.path.isdir(os.path.join(dst, SABLONA))   # projekt ze starší verze (nebo nový)
     cek = nacti_cekajici(dst)
     sablona_webu = os.path.join(SKILL, "template", "web")
-    aktualizuj(sablona_webu, dst, "web", sorted(soubory(sablona_webu)), zaloha, vysl, stary, cek)
+    web = os.path.join(dst, "web")
+    novy_web = None
+    if os.path.isfile(os.path.join(web, "package.json")) and not os.path.exists(os.path.join(web, "brana", "worker.js")):
+        # Web ze starší šablony: nový web je jiný celý, slučovat soubory nemá smysl. Starý jde celý do zálohy
+        # (i s vlastními úpravami), nový se nakopíruje čistý. Data v data/ zůstávají, web si je vezme sám.
+        novy_web = os.path.join(zaloha, "web_stary")
+        os.makedirs(zaloha, exist_ok=True)
+        shutil.move(web, novy_web)
+        shutil.rmtree(os.path.join(dst, SABLONA, "web"), ignore_errors=True)
+    aktualizuj(sablona_webu, dst, "web", sorted(soubory(sablona_webu)), zaloha, vysl, stary and not novy_web, cek)
+    if novy_web:
+        print("Web: nový rodinný web (Strom, Příběhy, Místa, Archiv, Kdo jsi?, Doplnit) nahradil starý. Starý web i s vlastními\n"
+              f"  úpravami je v {novy_web}; vlastní úpravy vzhledu je potřeba udělat znovu (reference/web.md). Data zůstala.\n"
+              "  Ve web/ spusť npm install, pak npm run nahled. Nasazení: reference/web.md (Cloudflare má novou bránu;\n"
+              "  na Netlify web znovu propoj: npx netlify-cli link).")
     tools = os.path.join(dst, "tools")
     os.makedirs(tools, exist_ok=True)
     nastroje = sorted(f for f in os.listdir(os.path.join(SKILL, "tools"))

@@ -1,0 +1,71 @@
+---
+// Co hledáme (/archiv/hledame/): a research page. Every open question (#<id>, linked from person pages) with its
+// title and the people it is about; the research text sits in a closed fold "Podrobnosti". Titles and texts go
+// through familyText() (no round numbers or Kekulé numbers). Below, the coverage grid "Kolik předků známe", then
+// the resolved questions (answer "Vyřešeno D. M. RRRR: …") in a folded part, newest first, with date and answer.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import Coverage from '../components/archiv/Coverage.astro';
+import '../styles/archiv.css';
+import { site } from '../lib/site';
+import { lineVars, who } from '../lib/people';
+import { plainHtml } from '../lib/plain';
+import { familyText } from '../lib/clean';
+import { link } from '../lib/links';
+import { isResolved, resolution } from '../lib/issues';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const { ancestors, documented } = site.stats;
+const withPeople = (q: (typeof site.issues)[number]) => ({ ...q, ppl: (q.people ?? []).map((s) => who(s)).filter((w) => w && !w.living) });
+const issues = site.issues.filter((q) => !isResolved(q)).map(withPeople);
+const solved = site.issues.filter(isResolved).map((q) => ({ ...withPeople(q), ...resolution(q.text) })).sort((a, b) => b.sort - a.sort);
+---
+<Base lang={lang} path="/archiv/hledame/" nav="archive" title={t('sub.archive_open')}>
+  <div class="wrap">
+    <PageHead lang={lang} crumb={[{ label: t('nav.archive'), href: link.archive(lang) }]} title={t('open.title')}></PageHead>
+    <SubNav lang={lang} section="archive" current="open" />
+
+    <section class="sec" aria-labelledby="h-q" data-pagefind-body data-pagefind-meta="typ:question">
+      <div class="sec-h"><h2 id="h-q">{t('open.questions')}</h2></div>
+      <ol class="oq-list">
+        {issues.map((q) => (
+          <li class="oq">
+            <h3 lang={cz} id={q.id} style="scroll-margin-top: var(--sp-6)" set:html={plainHtml(familyText(q.title), lang)} />
+            {q.ppl.length > 0 && <div class="chips" data-pagefind-ignore>{q.ppl.map((w) => <a class="chip-p" href={link.person(lang, w!.slug)} style={lineVars(w!.line)}><span class="line-dot" aria-hidden="true"></span>{w!.name}</a>)}</div>}
+            <details class="oq-more">
+              <summary>{t('open.details')}</summary>
+              <p lang={cz} set:html={plainHtml(familyText(q.text), lang)} />
+            </details>
+          </li>
+        ))}
+      </ol>
+      {solved.length > 0 && (
+        <details class="fold oq-solved" id="vyreseno">
+          <summary><span>{t('open.solved')}</span><span class="muted">{t.num(solved.length)}</span></summary>
+          <div class="fold-in">
+            <ul class="oq-list">
+              {solved.map((q) => (
+                <li class="oq">
+                  <h3 lang={cz} id={q.id} style="scroll-margin-top: var(--sp-6)" set:html={plainHtml(familyText(q.title), lang)} />
+                  {q.date && <p class="oq-date muted" lang={cz} set:html={plainHtml(q.date, lang)} />}
+                  <p lang={cz} set:html={plainHtml(familyText(q.answer), lang)} />
+                  {q.ppl.length > 0 && <div class="chips" data-pagefind-ignore>{q.ppl.map((w) => <a class="chip-p" href={link.person(lang, w!.slug)} style={lineVars(w!.line)}><span class="line-dot" aria-hidden="true"></span>{w!.name}</a>)}</div>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      )}
+    </section>
+
+    <section class="sec cov-sec" aria-labelledby="h-cov">
+      <div class="sec-h"><h2 id="h-cov">{t('cov.title')}</h2><span class="muted">{t('cov.documented', { d: t.num(documented), n: t.num(ancestors) })}</span></div>
+      <Coverage lang={lang} />
+    </section>
+  </div>
+</Base>

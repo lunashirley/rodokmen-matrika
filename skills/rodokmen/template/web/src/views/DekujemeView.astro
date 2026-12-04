@@ -1,0 +1,31 @@
+---
+// /doplnit/dekujeme/: where the gate sends a Doplnit submission once it is stored (brana/worker.js). ?zpet= is the
+// page the form was on; the button goes back there (home without JS or with an odd value).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { link } from '../lib/links';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<Base lang={lang} path="/doplnit/dekujeme/" title={t('thanks.title')}>
+  <div class="wrap dop-thanks">
+    <PageHead lang={lang} title={t('thanks.title')} />
+    <p>{t('thanks.text')}</p>
+    <a class="btn" id="dop-back" href={link.home(lang)}>{t('thanks.back')}</a>
+  </div>
+</Base>
+
+<script>
+  const back = new URLSearchParams(location.search).get('zpet');
+  const a = document.getElementById('dop-back') as HTMLAnchorElement | null;
+  if (a && back && /^\/(?![/\\])[^\s\\]*$/.test(back)) a.href = back;
+</script>
+
+<style>
+  .dop-thanks { padding-bottom: var(--sp-6); }
+  .dop-thanks > :not(.page-head) { max-width: 34rem; }
+  .dop-thanks p { margin-bottom: var(--sp-5); }
+</style>

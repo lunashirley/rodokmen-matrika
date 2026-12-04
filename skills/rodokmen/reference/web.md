@@ -1,9 +1,15 @@
 # Rodinný web – stavba, nastavení, zveřejnění
 
-Web je statický (Astro + vyhledávání Pagefind), data bere z `data/` přes `tools/export_web.py`.
-Stránky: úvod (lákadlo, statistiky, zajímavosti, mapa, rody, vějíř), příběh, zajímavosti, rody, stránka rodu,
-mapa (OpenStreetMap), vějíř přes celou obrazovku s hledáním, seznam předků, zápisy (s výřezem, rámečkem, přepisem
-a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hledání.
+Web je statický (Astro, vyhledávání Pagefind), česky a s anglickou verzí `/en/`. Data bere z `data/` přes
+`tools/export_web.py` (`npm run data`). Pět částí: **Domů** (kdo jsme, odkud, dveře do stromu, příběhů, míst a doby,
+výročí dne, vzpomínka dne), **Strom** (vějíř předků, na telefonu žebřík; karta osoby pod vějířem), **Příběhy** (rodové
+příběhy, Vzpomínky, Doby a události, Zajímavosti, Jména), **Místa** (mapa obcí s rody a sňatky, stránka obce s domy
+na starých mapách a posuvníkem tehdy/dnes) a **Archiv** (Co přibylo, Co hledáme s přehledem pokrytí, Zápisy, Fotky).
+Stránka osoby: shrnutí, vzpomínky, co prožila, životní cesta se zdroji, fotky, rodina, „Jak to víme“ se zápisy.
+**Kdo jsi?** (výběr v hlavičce): návštěvník si vybere sebe a příbuzenská slova se přepočítají z jeho pohledu
+(`OSLOVENI` v `data.md`). **Doplnit** (+): rodina pošle vzpomínku, opravu nebo fotky (jen na Cloudflare, `rodina.md`).
+Volitelná data (vzpomínky, domy, časová osa, kořeny, kontext) web ukáže, jakmile jsou; bez nich se části skryjí.
+Vzhled, pravidla a co kde je: `web/RUNBOOK.md` (anglicky, pro Clauda).
 
 ## Příkazy (ve složce `web/`)
 | příkaz | co dělá |
@@ -11,8 +17,12 @@ a překladem), stránka osoby, rodiny, „Co hledáme“, výzkumný deník, hle
 | `npm install` | jednou na začátku (stáhne knihovny, ~1 minuta) |
 | `npm run data` | převede data do webu (vždy po změně dat; `scripts/data.mjs` si sám najde funkční Python 3) |
 | `npm run build` | sestaví web do `dist/` |
-| `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí) |
-| `npm run dev` | vývojový režim při úpravách vzhledu |
+| `npm run nahled` | data + build + náhled na http://localhost:4321 (Ctrl+C ukončí; hledání funguje jen tady) |
+| `npm run dev` | vývojový režim při úpravách vzhledu (http://127.0.0.1:4340) |
+| `npm test` | testy webu (vztahy, karty, brána, Doplnit); po `npm run data && npm run build` |
+| `npm run doplneni` | stáhne nové příspěvky ze schránky Doplnit do `dokumenty/<datum>_doplneni/` (`-- --zpracovano <id>` po zapracování) |
+| `npm run brana-odkaz` | vytvoří odkaz pro rodinu, který přihlásí bez otázky (jen Cloudflare; postup v `web/RUNBOOK.md`) |
+| `npm run preklady` | přehled anglických textů (koncept / schváleno / zastaralé) |
 | `npm run nasadit-cloudflare` | data + build + nahrání na Cloudflare (výchozí) + kontrola |
 | `npm run nasadit` | data + build + nahrání na Netlify + kontrola |
 | `npm run pripravit-apache` | data + build + brána `dist/.htaccess` pro běžný hosting s Apache (nahrání přes FTP dělá uživatel) |
@@ -27,7 +37,13 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "popis": "Popis pro vyhledávače a sdílení (web je ale noindex).",
  "zapati": "Dohledáno v digitalizovaných matrikách SOA Zámrsk (portál ARON)",
  "kontakt": {"jmeno": "Petrovi", "email": "petr@example.cz"},
- "prihlaseni": {"uvod": "Tenhle web je jen pro rodinu.", "otazka": "Jak se jmenoval pes u babičky v Holicích?", "odpoved": "Alík"},
+ "prihlaseni": {"uvod": "Tenhle web je jen pro rodinu.", "otazka": "Jak se jmenoval pes u babičky v Holicích?", "odpoved": ["Alík", "Alíček"]},
+ "hosting": "cloudflare",
+ "cloudflare": {"nazev": "novakovi", "web": "rodokmen"},
+ "sourozenci": {"nadpis": "Petr, Eva a Jan", "text": "…", "osoby": [1, "eva", "jan"]},
+ "obrazek_uvod": "holice_1905",
+ "mapa": {"kraje": {"B": "Východní Čechy", "D": "Vysočina", "B_v": "ve východních Čechách"},
+          "obce": {"holice": {"kraj": "B", "popisek": [14, 4]}, "pardubice": {"kraj": "B", "popisek": [-13, -5], "kratce": "Pardubice"}}},
  "uvod": {"nadpis": "Lákavý nadpis", "odstavce": ["2–3 věty, které chytí"], "foto": "klic_obrazku_ve_vyrezech", "foto_popis": "…"},
  "pribeh": {"menu": "Příběh Nováků", "rod": 8, "tlacitko": "Přečíst příběh Nováků"},
  "zajimavosti_na_uvodu": [{"nadpis": "Nejstarší předek", "text": "Kovář Jan, asi 1825."}]
@@ -42,6 +58,19 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   skončí chybou; otevřený web jen výslovně přes `"otevreny": true` v `prihlaseni`.
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes `vyrez.py`).
+- `odpoved` může být seznam (víc správných odpovědí, třeba pro různé větve rodiny).
+- `hosting`: `cloudflare` (výchozí), `netlify`, `server` (Docker/CapRover) nebo `apache`. Schránka Doplnit a odkaz pro
+  rodinu potřebují bránu Cloudflare; jinde se tlačítko Doplnit skryje.
+- `sourozenci`: když je rodokmen pro víc sourozenců (výchozí osoba 1 a její sourozenci ze `ZIJICI`), web mluví za ně
+  („jedna z nás tří“). Bez něj je kořenem jen výchozí osoba.
+- `obrazek_uvod`: klíč obrázku v `web/src/data/doby.json` → `obrazky` (stará pohlednice nebo fotka obce, soubor ve
+  `web/public/doby/`, s autorem a licencí). Bez něj je úvod bez obrázku. Stejný obrázek zmenšený na 798 × 498 px jako
+  `web/public/dvere/pohlednice.webp` ukáže i přihlašovací stránka.
+- `mapa`: dva kraje pro přepínač na mapě (B = hlavní, D = druhý; ostatní obce „Další místa“), u obcí kraj, posun popisku
+  v pixelech a krátký název. Bez `mapa` je jedna mapa všech obcí a úvod neříká kraj. Reliéf pod mapou: jednou
+  `python3 -I web/tools/build_relief.py` (potřebuje `numpy` a `Pillow`; meze v souboru nastav kolem obcí z `mista.json`).
+- **Doby** (`web/src/data/doby.json`): obecná sada dob českých zemí. Doplň texty o svých obcích, obrázky (Wikimedia
+  Commons s licencí) a případně vlastní doby; začátek doby je `od` (den zlomu) nebo první rok v `roky`.
 - `pribeh`: `menu` a `tlacitko` pojmenuj podle hlavního rodu („Příběh Novákových“), `rod` = číslo rodu (8–15).
   Bez vyplněného `uvod` ukáže úvodní stránka aspoň název a `lead` příběhu. Viz `pribehy.md`.
 - Šablona `web.json` je prázdná – název nastav hned, jak znáš příjmení výchozí osoby (`kontrola.py` hlásí zbytky ukázky).
@@ -79,8 +108,11 @@ Nasazování i přenos jsou zdarma bez limitu; brána běží před každým sou
    router by si zapamatoval, že neexistuje, a až 30 minut by ji neviděl (jinde, třeba v telefonu na mobilních datech,
    web už jede). Řekni to uživateli, ať se nelekne.
 5. Ověř i sám v anonymním okně: rodinná otázka, po správné odpovědi web.
-   Bránu (`web/cloudflare/worker.js`) a `web/wrangler.jsonc` vyrábí export – ručně neupravovat. Brána musí běžet
-   před každým souborem (`run_worker_first`), jinak by šly stránky a fotky stáhnout bez přihlášení.
+   Brána je `web/brana/worker.js` (otázka, odkaz pro rodinu, schránka Doplnit; testy `npm test`). Nasazení samo doplní
+   do `web/wrangler.jsonc` název webu a založí úložiště pro Doplnit (KV), po nahrání nastaví tajné hodnoty brány
+   (otázku, otisky odpovědí, klíč; odpověď sama se nikam neukládá). Bez nich brána odpovídá 503 a web zůstane zavřený.
+   Brána musí běžet před každým souborem (`run_worker_first`), jinak by šly stránky a fotky stáhnout bez přihlášení.
+   Otevřený web bez otázky na Cloudflare není. Nový klíč (`npx -y wrangler@4 secret put RODINA_KLIC`) odhlásí všechny.
 Další aktualizace = jen `npm run nasadit-cloudflare`.
 
 **Pasti:**
@@ -93,6 +125,8 @@ Další aktualizace = jen `npm run nasadit-cloudflare`.
 - V cloudovém prostředí (claude.ai), kde se přihlášení přes prohlížeč nevrátí do terminálu, použij Netlify (`login --request`).
 
 ## Zveřejnění na Netlify (druhá možnost)
+Na Netlify, vlastním serveru i hostingu s Apache chrání web starší brána (otisk odpovědi v cookie, přihlašovací stránka
+`prihlaseni.html` z exportu). Schránka Doplnit a odkaz pro rodinu tam nejsou: nastav `"hosting"` ve `web.json`.
 Pro uživatele, kteří už web na Netlify mají. Bezplatný účet vystačí jen na asi 20 nasazení měsíčně (viz kredity níže).
 1. Uživatel si založí účet na netlify.com (stačí přihlášení přes Google/GitHub) – udělá sám.
 2. Přihlášení CLI (otevře prohlížeč) – dej uživateli: `! cd web && npx -y netlify-cli@latest login`.
@@ -153,9 +187,12 @@ zkus v `launch.json` `"runtimeExecutable": "node"` a `"runtimeArgs": ["web/node_
 - CapRover: `npm run deploy-caprover` (vyžaduje nainstalovaný a přihlášený `caprover` CLI).
 
 ## Úpravy vzhledu
-Styly `web/src/styles/global.css` (barvy v `:root`), rozložení `web/src/layouts/Base.astro`, stránky `web/src/pages/`.
-Barvy rodů jsou v `tools/export_web.py` (`LINE_COLORS`) a `tools/fan_chart.py` (`BASE`). Upravuj jen na přání uživatele
-a po úpravě zkontroluj web na mobilu i počítači.
+Barvy, písma a rozměry jsou jen v `web/src/styles/tokens.css` (komponenty berou tokeny, nikdy přímé barvy); osm barev
+rodů `--line-1..8` patří rodům 8–15 (strana otce otce, otce matky…). Stránky jsou `web/src/views/` (soubory v `pages/` je
+jen obalují), texty rozhraní `web/src/i18n/cs.ts` a `en.ts` (stejné klíče). Zásady, které držel původní projekt: písmo
+nejméně 14 px všude (i ve vějíři a na mapě), dotykové cíle 44 px, řádky textu do ~65 znaků, rámeček jen u toho, na co
+se klepe, jedna barva (`--evidence`) vyhrazená pro doklady, s omezeným pohybem bez animací. Upravuj jen na přání
+uživatele, po úpravě `npm test` a kontrola na mobilu i počítači. Co kde je: `web/RUNBOOK.md`.
 
 ## Vějíř jako plakát
 `python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.

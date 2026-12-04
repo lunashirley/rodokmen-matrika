@@ -1,0 +1,18 @@
+---
+// A person in a list (family, side relatives): name, years, relationship to the viewer, line colour.
+// The name carries data-vt="person-name" so it glides into the heading of the page it opens.
+import { link } from '../../lib/links';
+import { lineVars, portraitOf, relationText, who, yearsOf } from '../../lib/people';
+import type { Lang } from '../../i18n';
+
+interface Props { slug: string; lang: Lang; dir?: 'past' | 'present' }
+const { slug, lang, dir } = Astro.props;
+const w = who(slug)!;
+const rel = relationText('nobody', slug, lang);
+const portrait = portraitOf(slug);
+---
+<a class="prow tap" href={link.person(lang, slug)} data-dir={dir} style={lineVars(w.line)}>
+  {portrait ? <span class="cameo" style="width:36px" data-vt="person-photo"><img src={portrait.src} alt="" loading="lazy" /></span> : <span></span>}
+  <span><span class="pr-name" data-vt="person-name">{w.name}</span><span class="pr-meta">{yearsOf(w, lang)}</span></span>
+  <span class="pr-rel" data-rel={slug} title={rel && rel[1] !== rel[0] ? rel[1] : undefined} hidden={!rel}>{rel?.[0]}</span>
+</a>

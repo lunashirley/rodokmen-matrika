@@ -1,0 +1,32 @@
+---
+// "Bylo mu 21, když v roce 1848 skončila robota.": the big events a life went through (lib/lived-core.ts matches
+// data/kontext.json "udalosti" to the person's own dates and places), each linking to its card on the era page.
+// Rendered inside PersonSummary, so the person page and the tree card show the same lines.
+import { livedLines } from '../../lib/context';
+import { esc } from '../../lib/plain';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const { lines, sources } = livedLines(slug, lang);
+const src = sources.map((s) => (s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.label)}</a>` : esc(s.label))).join(' · ');
+---
+{lines.length > 0 && (
+  <div class="lived-ev measure">
+    {lines.map((l) => (
+      <p class="lived-ev-l" lang={l.cz && lang !== 'cs' ? 'cs' : undefined}>{l.before}{l.link && <a href={l.href}>{l.link}</a>}{l.after}</p>
+    ))}
+    <p class="lived-ev-src"><span>{t(sources.length > 1 ? 'ctx.sources' : 'ctx.source')}:</span> <Fragment set:html={src} /></p>
+  </div>
+)}
+
+<style>
+  .lived-ev { margin-top: var(--sp-3); }   /* plain body: the left rule belongs to memories only */
+  .lived-ev-l { margin: 0; font: 400 var(--fs-body, 1rem)/1.55 var(--font-serif); color: var(--ink-2); }
+  .lived-ev-l + .lived-ev-l { margin-top: var(--sp-1); }
+  .lived-ev-l a { color: inherit; text-decoration-color: var(--accent-line); }
+  .lived-ev-l a:hover { color: var(--accent); }
+  .lived-ev-src { margin: var(--sp-1) 0 0; font: 400 var(--fs-meta)/1.45 var(--font-sans); color: var(--ink-3); }
+  .lived-ev-src a { color: inherit; text-decoration-color: var(--rule); }
+</style>

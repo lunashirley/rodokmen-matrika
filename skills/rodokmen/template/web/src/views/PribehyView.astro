@@ -1,0 +1,111 @@
+---
+// Příběhy hub: sub-nav Rodové příběhy · Vzpomínky · Doby · Zajímavosti · Jména;
+// the lineage stories as cards, then a taste of each other section with a way in: three zajímavosti, the surname
+// regions, three family memories with a link to all of them, and the ten eras of
+// the Doby timeline.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import FactCard from '../components/pribehy/FactCard.astro';
+import '../styles/person.css';
+import '../styles/pribehy.css';
+import { site } from '../lib/site';
+import { STORIES, STORY_IMAGES, story } from '../lib/stories';
+import { dobyImage, erasIn } from '../lib/eras';
+import { factIn } from '../lib/facts';
+import { localized, pageNote } from '../lib/translations';
+import TrNote from '../components/TrNote.astro';
+import { FACTS } from '../lib/facts';
+import { featuredFact } from '../lib/home-data';
+import { lineOf, lineVars, who } from '../lib/people';
+import { link } from '../lib/links';
+import { memoryQuote, plainText } from '../lib/plain';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const stories = STORIES.map((k) => {
+  const s = story(k, lang);
+  const im = dobyImage((STORY_IMAGES[k.key] ?? [])[0]?.[1] ?? '');
+  return { s, im, line: lineOf(s.rod) };
+});
+// Three zajímavosti: the home page's pick, then two from other centuries.
+const first = featuredFact();
+const picks = [FACTS.find((f) => f.id === first?.id) ?? FACTS[0]];
+for (const f of FACTS) if (picks.length < 3 && !picks.some((p) => p.century === f.century || p.id === f.id)) picks.push(f);
+const names = site.names;
+const ERAS = erasIn(lang);
+const ic = (x: { cz: boolean }) => (x.cz ? 'cs' : undefined);
+// Three quotes for the memories band: short ones, each about a different person, tree order.
+const order = (sl: string) => site.people[sl]?.k ?? 1e6;
+const memAll = (site.memories ?? []).filter((m) => m.people.some((sl) => who(sl)));
+const memLoc = (m: (typeof memAll)[number]) => localized(`memory:${m.id}`, { text: m.text, verbatim: m.verbatim }, lang);
+const memPick: { m: (typeof memAll)[number]; slug: string; loc: ReturnType<typeof memLoc> }[] = [];
+for (const m of [...memAll].sort((a, b) => order(a.people[0]) - order(b.people[0]))) {
+  const slug = m.people.find((sl) => who(sl))!;
+  if (m.text.length > 320 || memPick.some((x) => x.slug === slug)) continue;
+  memPick.push({ m, slug, loc: memLoc(m) });
+  if (memPick.length === 3) break;
+}
+const quote = (text: string, verbatim: boolean, l: Lang) => memoryQuote(text, verbatim, l, lang);
+const notes = pageNote([...memPick.map((x) => x.loc), ...stories.map((x) => x.s), ...picks.map((f) => factIn(f, lang)), ...ERAS]);
+---
+<Base lang={lang} path="/pribehy/" nav="stories" title={t('nav.stories')}>
+  <div class="wrap">
+    <PageHead lang={lang} title={t('nav.stories')}>
+      <TrNote lang={lang} notes={notes} />
+    </PageHead>
+    <SubNav lang={lang} section="stories" current="lines" />
+
+    <section aria-labelledby="h-lines">
+      <h2 class="sr" id="h-lines">{t('sub.stories_lines')}</h2>
+      <div class="ph-stories">
+        {stories.map(({ s, im, line }) => (
+          <a class="ph-story tap" href={link.story(lang, s.key)} style={lineVars(s.rod)}>
+            {im ? <img src={`/doby/${im.soubor}`} alt="" loading="lazy" /> : <span></span>}
+            <div class="ph-story-in">
+              <p class="eyebrow">{t('story.eyebrow')}{line && <Fragment> · <span lang={cz}>{line.name}</span></Fragment>}</p>
+              <h2 lang={ic(s)}>{s.title}</h2>
+              {s.lead && <p lang={ic(s)}>{s.lead}</p>}
+              <ol class="ph-chaps" lang={ic(s)}>{s.chapters.filter((c) => !c.tail).slice(0, 6).map((c) => <li>{c.title}</li>)}</ol>
+              <p class="st-meta"><span class="num">{t.n('n.chapters', s.chapters.filter((c) => !c.sources).length)}</span><span class="num">{t('story.minutes', { n: String(Math.max(1, Math.round(s.words / 200))) })}</span></p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>{t('sub.stories_facts')}</h2><a class="more" href={link.facts(lang)}>{t('stories.all_facts', { n: t.n('n.facts', FACTS.length) })} <span class="arrow" aria-hidden="true"></span></a></div>
+      <div class="fx-grid compact">{picks.map((f) => <FactCard f={f} lang={lang} compact heading="h3" />)}</div>
+    </section>
+
+    {memPick.length > 0 && (
+      <section class="sec">
+        <div class="sec-h"><h2>{t('person.memories')}</h2><a class="more" href={link.memories(lang)}>{t('stories.all_memories')} <span class="arrow" aria-hidden="true"></span></a></div>
+        <div class="ph-mems">
+          {memPick.map(({ m, slug, loc }) => (
+            <figure class="mem ph-mem">
+              <blockquote class="mem-q" lang={loc.cz ? 'cs' : undefined}><p set:html={quote(loc.text, loc.verbatim, loc.cz ? 'cs' : lang)} /></blockquote>
+              <figcaption class="mem-by"><a href={`${link.memories(lang)}#${slug}`}>{who(slug)!.name}</a></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="sec">
+      <div class="sec-h"><h2>{t('sub.stories_names')}</h2><a class="more" href={link.names(lang)}>{t('stories.all_names', { n: String(names.prijmeni.length) })} <span class="arrow" aria-hidden="true"></span></a></div>
+      <div class="chips">
+        {names.prijmeni.slice().sort((a, b) => a.jmeno.localeCompare(b.jmeno, 'cs')).map((n) => <a class="chip-p" href={link.names(lang, n.id)}>{plainText(n.jmeno)}</a>)}
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-h"><h2>{t('sub.stories_times')}</h2><a class="more" href={link.era(lang)}>{t('stories.doby')} <span class="arrow" aria-hidden="true"></span></a></div>
+      <div class="ph-eras">{ERAS.map((e) => <a class="chip-p" href={link.era(lang, e.id)}><span class="num muted">{e.roky}</span> <span lang={ic(e)}>{e.name}</span></a>)}</div>
+    </section>
+  </div>
+</Base>

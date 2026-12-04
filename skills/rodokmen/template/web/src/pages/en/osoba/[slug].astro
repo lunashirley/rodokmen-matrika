@@ -1,0 +1,14 @@
+---
+// One page per person: ancestors get the full page, living relatives and late partners (osoby.py PARTNERI) LivingView.
+import PersonView from '../../../views/PersonView.astro';
+import LivingView from '../../../views/LivingView.astro';
+import { allSlugs, who } from '../../../lib/people';
+
+export function getStaticPaths() {
+  return allSlugs().map((slug) => ({ params: { slug } }));
+}
+const { slug } = Astro.params;
+const w = who(slug)!;
+const full = !!w.person && !w.living;   // an ancestor who has died
+---
+{full ? <PersonView lang="en" slug={slug} /> : <LivingView lang="en" slug={slug} />}

@@ -1,14 +1,14 @@
 {
-  "name": "rodokmen-skill",
-  "description": "Skill pro Claude Code: rodokmen z českých matrik a rodinný web.",
+  "name": "rodokmen-matrika",
+  "description": "Skill pro Claude Code: rodokmen z českých matrik a rodinný web Matrika.",
   "owner": {
-    "name": "Jindřich Šaršon"
+    "name": "Luna Shirley"
   },
   "plugins": [
     {
       "name": "rodokmen",
       "source": "./",
-      "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky)."
+      "description": "Rodokmen z českých matrik a rodinný web Matrika (rozšířená verze, česky)."
     }
   ]
 }

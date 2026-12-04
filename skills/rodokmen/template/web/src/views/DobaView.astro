@@ -1,0 +1,124 @@
+---
+// An era page. Person-page era markers and mentions
+// link here (link.era picks the era from the date). Text, images and sources come from doby.json, events from the
+// timeline export, ages from time-core.ts. On English pages the era text comes from preklady/doby.en.json when translated; events stay Czech.
+import { eraPicture } from '../lib/thumbs';
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Plate from '../components/Plate.astro';
+import '../styles/doby.css';
+import EventCard from '../components/doby/EventCard.astro';
+import { ERAS, eraIn, eventsOf, type Era } from '../lib/eras';
+import { pageNote } from '../lib/translations';
+import TrNote from '../components/TrNote.astro';
+import { PLANS, refHtml } from '../lib/time-data';
+import { alive } from '../lib/time-core';
+import { link } from '../lib/links';
+import { href, useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; era: Era }
+const { lang } = Astro.props;
+const era = eraIn(Astro.props.era, lang);
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const prev = ERAS[era.i - 1] && eraIn(ERAS[era.i - 1], lang), next = ERAS[era.i + 1] && eraIn(ERAS[era.i + 1], lang);
+const tx = era.cz ? 'cs' : undefined;   // era text: Czech original or the page's language
+const ic = (im: { cz: boolean }) => (im.cz ? 'cs' : undefined);
+const evs = eventsOf(era.id);
+const r = alive(PLANS, era.y, Math.floor(era.a) - 3, Math.ceil(era.b) + 3);
+const dot = (c: number) => `--c:${c === 9 ? 'var(--accent)' : `var(--line-${c})`}`;
+const [hero, ...more] = era.images;
+const credit = (im: Era['images'][number]) => [im.autor, im.datum, im.licence].filter(Boolean).join(', ');
+// "U nás" names people as {k} or {slug}; the age is counted for the era's year.
+const misto = era.misto ? refHtml(era.misto.replace(/\{(\w[\w-]*)\}/g, '{$1@}'), lang, { y: era.y }) : '';
+---
+<Base lang={lang} path={`/doba/${era.id}/`} nav="stories" title={era.name}>
+  <article class="doby doba wrap" style="--pad: var(--sp-5)" data-pagefind-body data-pagefind-meta="typ:story">
+    <PageHead lang={lang} crumb={[{ label: t('nav.stories'), href: link.stories(lang) }, { label: t('doby.title'), href: link.era(lang) }]} title={era.name} titleLang={tx} class="doba-head">
+      <p slot="eyebrow" class="eyebrow">{era.roky}</p>
+      <p class="lead perex" lang={tx}>{era.perex}</p>
+      <p class="doba-meta">{t.n('doba.events_n', evs.length)} · <a href={link.timeline(lang, era.y)}>{t('doba.on_timeline')} →</a></p>
+      <TrNote lang={lang} notes={pageNote([era, ...era.images, { cz: evs.length > 0, draft: false }])} />
+      {hero && <Plate slot="figure" src={`/doby/${hero.soubor}`} alt={hero.popis} caption={hero.popis} credit={credit(hero)} lang={ic(hero)} />}
+    </PageHead>
+
+    <div class="doba-grid">
+      <div class="doba-main">
+        <div class="doba-text" lang={tx}>{era.text.map((p) => <p>{p}</p>)}</div>
+        {misto && (
+          <section aria-labelledby="h-home">
+            <h2 class="sec-t" id="h-home">{t('doby.at_home')}</h2>
+            <p class="doba-home" lang={tx} set:html={misto} />
+          </section>
+        )}
+        <section aria-labelledby="h-ev">
+          <h2 class="sec-t" id="h-ev">{t('doby.happened')}</h2>
+          <ul class="tm-evs doba-evs">{evs.map((e) => <EventCard e={e} lang={lang} open={evs.length <= 4} />)}</ul>
+        </section>
+        {more.length > 0 && (
+          <section aria-labelledby="h-img">
+            <h2 class="sec-t" id="h-img">{t('doba.images')}</h2>
+            <div class="doba-imgs">{more.map((im) => <figure><img {...eraPicture(`/doby/${im.soubor}`)} sizes="(max-width: 767px) 100vw, 480px" alt={im.popis} loading="lazy" lang={ic(im)} /><figcaption lang={ic(im)}>{im.popis} <span>{credit(im)}</span></figcaption></figure>)}</div>
+          </section>
+        )}
+        {era.sources.length > 0 && (
+          <section aria-labelledby="h-src">
+            <h2 class="sec-t" id="h-src">{t('doba.sources')}</h2>
+            <ul class="doba-src" lang={cz}>{era.sources.map((x) => <li>{x.url ? <a href={x.url.startsWith('/') ? href(lang, x.url) : x.url} rel="noopener noreferrer">{x.t}</a> : x.t}{x.typ && <span> · {x.typ}</span>}</li>)}</ul>
+          </section>
+        )}
+      </div>
+
+      <aside class="doba-side" aria-labelledby="h-alive">
+        <h2 class="sec-t" id="h-alive">{t('doby.who_lived')} <small>({era.y})</small></h2>
+        {!r.aged.length && !r.seen.length && <p class="muted">{t('doby.no_one')}</p>}
+        <ul class="alive">{r.aged.map(({ i, age, approx, nod }) => {
+          const p = PLANS[i].p;
+          return <li><i class="ldot" style={dot(p.c)} aria-hidden="true"></i><a class="plink" href={link.person(lang, p.slug)}>{p.name}</a><span class="v">{approx ? t('doby.about', { n: age }) : age}{nod && <small>{t('doby.death_unknown')}</small>}</span></li>;
+        })}</ul>
+        {r.seen.length > 0 && <>
+          <h3 class="sub-h">{t('doby.attested')}</h3>
+          <ul class="alive seen">{r.seen.map((i) => <li><i class="ldot" style={dot(PLANS[i].p.c)} aria-hidden="true"></i><a class="plink" href={link.person(lang, PLANS[i].p.slug)}>{PLANS[i].p.name}</a></li>)}</ul>
+        </>}
+        <p class="muted note">{t('doby.age_note')}</p>
+      </aside>
+    </div>
+
+    <nav class="doba-nav" aria-label={t('doby.title')}>
+      {prev ? <a href={link.era(lang, prev.id)}><span class="k">← {t('doby.prev')}</span><span class="t" lang={ic(prev)}>{prev.name}</span></a> : <span></span>}
+      {next && <a class="nx" href={link.era(lang, next.id)}><span class="k">{t('doby.next')} →</span><span class="t" lang={ic(next)}>{next.name}</span></a>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .doba { padding-bottom: var(--sp-7); }
+  .doba-head .perex { font-family: var(--font-serif); font-size: var(--fs-lead); line-height: var(--lh-snug); color: var(--ink-2); margin: 0; }
+  .doba-meta { font-size: var(--fs-small); color: var(--ink-3); margin: var(--sp-3) 0 0; }
+  .doba-meta a { color: var(--accent); }
+  .doba-grid { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--sp-7); align-items: start; }
+  .doba-main > * + * { margin-top: var(--sp-6); }
+  figcaption { font-size: var(--fs-meta); color: var(--ink-3); line-height: var(--lh-ui); margin-top: var(--sp-2); }
+  figcaption span { display: block; }
+  .doba-text { max-width: var(--measure); font-family: var(--font-serif); font-size: var(--fs-body); line-height: var(--lh-body); }
+  .doba-text p { margin: 0 0 var(--sp-4); }
+  .doba-home { max-width: var(--measure); font-family: var(--font-serif); line-height: var(--lh-body); margin: 0; }
+  .doba-home :global(a) { color: var(--accent); }
+  .sec-t { font: 700 var(--fs-meta)/1.2 var(--font-sans); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3); margin: 0 0 var(--sp-3); }
+  .doba-evs { list-style: none; margin: 0; padding: 0; }
+  .doba-imgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--sp-4); }
+  .doba-imgs figure { margin: 0; }
+  .doba-imgs img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border: 1px solid var(--rule); background: var(--sunk); }
+  .doba-src { margin: 0; padding-left: 1.1em; font-size: var(--fs-small); line-height: var(--lh-ui); color: var(--ink-2); }
+  .doba-src a { color: var(--accent); }
+  .doba-side { position: sticky; top: calc(var(--header-h) + var(--sp-4)); max-height: calc(100vh - var(--header-h) - var(--sp-6)); overflow-y: auto; }
+  .doba-nav { display: flex; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-7); border-top: 1px solid var(--rule); padding-top: var(--sp-4); }
+  .doba-nav a { display: grid; gap: var(--sp-1); text-decoration: none; color: var(--ink); }
+  .doba-nav .nx { text-align: right; }
+  .doba-nav .k { font: 600 var(--fs-meta)/1 var(--font-sans); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3); }
+  .doba-nav .t { font: 500 1.125rem/1.3 var(--font-serif); color: var(--accent); }
+  @media (max-width: 899.98px) {
+    .doba-grid { grid-template-columns: 1fr; gap: var(--sp-6); }
+    .doba-side { position: static; max-height: none; }
+  }
+</style>

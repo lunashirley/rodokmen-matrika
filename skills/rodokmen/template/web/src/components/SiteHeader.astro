@@ -1,0 +1,139 @@
+---
+// Site header. Desktop: one 64 px row with wordmark, the five
+// destinations, viewer chip and language. Phone (< 768 px): 52 px bar with wordmark and the two utilities; the
+// destinations move to the bottom tab bar (TabBar.astro). Search is the first utility: a link to /hledat/ that
+// src/scripts/search.ts turns into the search dialog (Base.astro).
+// No night mode toggle: the site has one (day) theme.
+// The (+) next to the viewer chip opens the Doplnit form (/doplnit/); on a person or village page it carries that
+// page (?o=), so the form starts about them.
+import { NAV, type NavId } from '../lib/nav';
+import { href, otherLang, useT, type Lang } from '../i18n';
+import { link } from '../lib/links';
+import { DOPLNIT, SITE_NAME } from '../lib/site';
+
+interface Props { lang: Lang; path: string; nav?: NavId }
+const { lang, path, nav } = Astro.props;
+const t = useT(lang);
+const other = otherLang(lang);
+const addHref = link.add(lang, path);
+---
+<header class="site-header">
+  <a class="wordmark" href={href(lang, '/')}><span class="wm-mark" aria-hidden="true"></span><span class="wm-name">{SITE_NAME}</span></a>
+  <nav class="topnav" aria-label={t('nav.label')}>
+    {NAV.map((item) => (
+      <a href={href(lang, item.path)} aria-current={item.id === nav ? 'page' : undefined}>
+        {t(item.label)}{item.id === nav && <span class="nav-mark" aria-hidden="true"></span>}
+      </a>
+    ))}
+  </nav>
+  <div class="utils">
+    <a class="search-btn" id="search-btn" href={link.search(lang)} aria-haspopup="dialog" aria-controls="search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4.5 4.5" /></svg><span class="sb-label">{t('search.button')}</span>
+    </a>
+    {DOPLNIT && <a class="add-btn" href={addHref} aria-label={t('dop.open')} title={t('dop.open')} aria-current={path === '/doplnit/' ? 'page' : undefined}>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+    </a>}
+    <button class="viewer-chip" type="button" id="viewer-btn" aria-haspopup="dialog" aria-controls="picker"
+      data-me={t('viewer.me')} data-none={t('viewer.none')}>
+      <span class="vc-dot" aria-hidden="true">?</span><span class="vc-label">{t('viewer.none')}</span>
+    </button>
+    <a class="lang" href={href(other, path)} hreflang={other} lang={other} aria-label={t('lang.other_label')}>{t('lang.other_code')}</a>
+  </div>
+  <!-- Runs before the header is painted, so the chip shows "Jsem Jana" at once instead of flashing "Kdo jsi?".
+       html[data-viewer] was set in the head (Base.astro); names come from the picker dialog above. The same logic
+       runs again in src/scripts/shell.ts after a change. -->
+  <script is:inline>
+    (function () {
+      var d = document.documentElement, c = document.getElementById('viewer-btn'), id = d.dataset.viewer;
+      var b = id && /^[a-z0-9-]+$/.test(id) && document.querySelector('#picker [data-viewer="' + id + '"]');
+      if (b && c) {
+        c.querySelector('.vc-dot').textContent = b.dataset.initial;
+        c.querySelector('.vc-label').textContent = c.dataset.me.replace('{name}', b.dataset.name);
+      } else if (id) { delete d.dataset.viewer; }
+    })();
+  </script>
+</header>
+
+<style>
+  .site-header {
+    view-transition-name: site-header;
+    position: relative;
+    display: flex; align-items: center; gap: var(--sp-6);
+    height: var(--header-h); padding-inline: var(--gutter);
+    background: var(--surface); border-bottom: 1px solid var(--rule);
+  }
+  .wordmark { display: inline-flex; align-items: center; gap: var(--sp-3); flex: none;
+    font: 500 1.375rem/1 var(--font-serif); color: var(--accent); text-decoration: none; letter-spacing: -.005em; }
+  .wordmark:hover { color: var(--accent); }
+  /* The mark: a small ruled register entry in a box; oxblood, as vermilion stays reserved for evidence on scans */
+  .wm-mark { position: relative; width: 22px; height: 16px; border: 2px solid var(--accent); border-radius: 2px; flex: none;
+    background: linear-gradient(var(--ink-3), var(--ink-3)) 3px 4px / 12px 1.5px no-repeat,
+                linear-gradient(var(--ink-3), var(--ink-3)) 3px 8.5px / 8px 1.5px no-repeat; }
+
+  .topnav { display: flex; align-items: stretch; gap: var(--sp-1); height: 100%; }
+  .topnav a { position: relative; display: flex; align-items: center; padding-inline: var(--sp-3);
+    font: 500 var(--fs-ui)/1 var(--font-sans); color: var(--ink-2); text-decoration: none; }
+  .topnav a:hover { color: var(--ink); }
+  .topnav a[aria-current="page"] { color: var(--ink); }
+  .topnav a:focus-visible { outline-offset: -4px; }
+  /* Active bar: a real element (pseudo-elements cannot carry a transition name), so it slides between items */
+  .nav-mark { position: absolute; left: var(--sp-3); right: var(--sp-3); bottom: -1px; height: 2px;
+    background: var(--accent); view-transition-name: nav-mark; }
+
+  .utils { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
+  .viewer-chip, .lang, .search-btn, .add-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); height: var(--target);
+    padding: 0 var(--sp-3); background: transparent; border: 1px solid var(--rule); border-radius: var(--r-pill);
+    color: var(--ink-2); font: 600 var(--fs-small)/1 var(--font-sans); white-space: nowrap; text-decoration: none;
+    transition: border-color var(--dur-hover), background var(--dur-hover), color var(--dur-hover);
+  }
+  .viewer-chip:hover, .lang:hover, .search-btn:hover, .add-btn:hover { border-color: var(--rule-strong); background: var(--paper); color: var(--ink); }
+  /* one bordered control, the search field; the others are quiet buttons (art review: four pills read as clutter) */
+  .viewer-chip, .lang, .add-btn { border-color: transparent; }
+  .viewer-chip:hover, .lang:hover, .add-btn:hover { border-color: transparent; background: var(--sunk); }
+  .add-btn { width: var(--target); padding: 0; color: var(--accent); }
+  .add-btn:hover { color: var(--accent); }
+  .add-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .add-btn[aria-current="page"] { background: var(--accent-wash); }
+  .vc-dot { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border-radius: 50%;
+    background: var(--accent); color: var(--on-accent); font: 600 var(--fs-meta)/1 var(--font-sans); }
+  .lang { min-width: var(--target); letter-spacing: .04em; }
+  .search-btn { min-width: 12rem; justify-content: flex-start; color: var(--ink-3); font-weight: 500; }
+  .search-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
+
+  @media (max-width: 1099.98px) {
+    .site-header { gap: var(--sp-4); }
+    .topnav a { padding-inline: var(--sp-2); }
+    .nav-mark { left: var(--sp-2); right: var(--sp-2); }
+  }
+  /* Narrow: the chip keeps only its initial; the name stays for screen readers */
+  @media (max-width: 1199.98px) { .search-btn { min-width: 0; } }
+  @media (max-width: 1023.98px) { .search-btn { padding: 0 11px; border-color: transparent; } .sb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+  @media (max-width: 919.98px) {
+    .viewer-chip { padding: 0 7px; gap: 0; }
+    .viewer-chip .vc-dot { margin: 0; }
+    .vc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* Nobody picked yet: say "Kdo jsi?" in words instead of a bare "?" circle */
+    :global(html:not([data-viewer])) .viewer-chip { padding: 0 var(--sp-3) 0 7px; gap: var(--sp-2); }
+    :global(html:not([data-viewer])) .vc-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  }
+  @media (max-width: 767.98px) {
+    .site-header { gap: var(--sp-3); padding-inline: var(--sp-4); }
+    .wordmark { font-size: 1.125rem; gap: var(--sp-2); }
+    .topnav { display: none; }
+    .utils { gap: var(--sp-1); }
+  }
+  /* Phone: five round buttons (search, +, viewer, language) need the room. The wordmark drops its icon and may
+     shorten with an ellipsis; while nobody is picked, "Kdo jsi?" in words takes the wordmark's place and the
+     wordmark shows only its icon (the name stays for screen readers). */
+  @media (max-width: 479.98px) {
+    .utils { gap: 2px; }
+    .wordmark { flex: 0 1 auto; min-width: 0; font-size: 1rem; }
+    .wm-mark { display: none; }
+    .wm-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
+    :global(html:not([data-viewer])) .viewer-chip { padding-inline: var(--sp-3); gap: 0; }
+    :global(html:not([data-viewer])) .viewer-chip .vc-dot { display: none; }
+    :global(html:not([data-viewer])) .wm-mark { display: block; }
+    :global(html:not([data-viewer])) .wm-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  }
+</style>

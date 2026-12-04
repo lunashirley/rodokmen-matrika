@@ -1,0 +1,58 @@
+---
+// "Vzpomínky": what the family remembers about this person (data/vzpominky.json, export field memories[]), as
+// quotes with who told it (linked to their page) and when. On English pages the translation from preklady/vzpominky.en.json, with the
+// Czech original under a fold. Zajímavosti that retell the memories get one link each under the quotes instead of
+// a second copy. The credit depends on who looks: the teller sees "Tvoje vzpomínka, 2026" (CSS on html[data-viewer]),
+// everyone else "Vypráví matka Jana, 2026", the relation word swapped per viewer through data-rel (rel-map).
+import TrNote from '../TrNote.astro';
+import { site } from '../../lib/site';
+import { link } from '../../lib/links';
+import { memoryQuote } from '../../lib/plain';
+import { memoryCredit } from '../../lib/memories';
+import { localized, pageNote } from '../../lib/translations';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const quote = (text: string, verbatim: boolean, l: Lang) => memoryQuote(text, verbatim, l, lang);
+const viewerOf = (slug?: string) => site.viewers.find((v) => v.slug === slug)?.id;
+const items = (site.memories ?? []).filter((m) => m.people.includes(slug)).map((m) => ({
+  ...m, loc: localized(`memory:${m.id}`, { text: m.text, verbatim: m.verbatim }, lang), by: t('memory.by', { who: memoryCredit(m.teller, lang) }), year: m.told.slice(0, 4), tv: viewerOf(m.teller.slug),
+}));
+const tellerViewers = [...new Set(items.map((m) => m.tv).filter((x): x is string => !!x))];
+const viewerCss = tellerViewers.map((v) => `html[data-viewer="${v}"] .mem[data-tv="${v}"] .mem-by-me{display:block}html[data-viewer="${v}"] .mem[data-tv="${v}"] .mem-by-else{display:none}`).join('');
+const facts = [...new Set(items.map((m) => m.fact))]
+  .map((id) => site.zajimavosti.find((z) => z.id === id))
+  .filter((z): z is NonNullable<typeof z> => !!z)
+  .map((z) => ({ href: link.facts(lang, z.id), ...localized(`fact:${z.id}`, { title: z.title }, lang) }));
+---
+{items.length > 0 && (
+  <section class="sec" id="vzpominky">
+    <div class="sec-h"><h2>{t('person.memories')}</h2></div>
+    <TrNote lang={lang} notes={pageNote(items.map((m) => m.loc))} />
+    {viewerCss && <style is:inline set:html={viewerCss} />}
+    <div class="memories">
+      {items.map((m) => (
+        <figure class="mem" data-tv={m.tv}>
+          <blockquote class="mem-q" lang={m.loc.cz ? 'cs' : undefined}>
+            <p set:html={quote(m.loc.text, m.loc.verbatim, m.loc.cz ? 'cs' : lang)} />
+          </blockquote>
+          <figcaption class="mem-by" data-pagefind-ignore>
+            <span class="mem-by-else" set:html={`${m.by}, <span class="num">${m.year}</span>`} />
+            {m.tv && <span class="mem-by-me" set:html={t('memory.mine', { year: `<span class="num">${m.year}</span>` })} />}
+          </figcaption>
+          {lang !== 'cs' && !m.loc.cz && (
+            <details class="mem-cz">
+              <summary>{t('memory.cz_original')}</summary>
+              <p lang="cs" set:html={quote(m.text, m.verbatim, 'cs')} />
+            </details>
+          )}
+        </figure>
+      ))}
+    </div>
+    {facts.map((f) => (
+      <p class="mem-fact"><span class="mem-k">{t('mention.fact')}</span> <a href={f.href} lang={f.cz ? 'cs' : undefined}>{f.title}</a></p>
+    ))}
+  </section>
+)}

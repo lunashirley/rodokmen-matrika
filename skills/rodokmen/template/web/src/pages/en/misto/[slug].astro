@@ -1,0 +1,8 @@
+---
+import MistoView from '../../../views/MistoView.astro';
+import { site } from '../../../lib/site';
+
+export const getStaticPaths = () => site.places.map((p) => ({ params: { slug: p.slug } }));
+const { slug } = Astro.params;
+---
+<MistoView lang="en" slug={slug!} />

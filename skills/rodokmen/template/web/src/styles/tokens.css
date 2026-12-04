@@ -1,0 +1,152 @@
+/* tokens.css: design tokens for "Matrika". Components use these custom properties, never raw hex.
+
+   One theme only: day (paper), whatever the computer prefers. No night mode and no toggle.
+
+   Family lines: 4 hue families x 2 tones, slot = line k - 7.
+     1 rod 8       2 rod 9      father's father's side   amber
+     3 rod 10      4 rod 11     father's mother's side   brick
+     5 rod 12      6 rod 13     mother's father's side   blue
+     7 rod 14      8 rod 15     mother's mother's side   teal
+   Per slot: --line-N (mark), --line-N-on (label on the mark), --line-N-tint (fill under ink text).
+   Vermilion (--evidence) is reserved for evidence and never used for lines. */
+
+@layer tokens {
+:root {
+  color-scheme: light;
+
+  /* ---------- ground and ink ---------- */
+  --paper: #F6F2E9;          /* page ground */
+  --surface: #FFFDF8;        /* raised: header, cards, dialogs */
+  --sunk: #ECE6DA;           /* wells: scan stage, photo tiles, hover rows */
+  --rule: #D8CFBF;           /* hairlines, decorative */
+  --rule-strong: #8C8173;    /* control borders, 3.4:1 */
+  --ink: #1D1A17;            /* body 15.5:1 */
+  --ink-2: #4B443C;          /* secondary 8.6:1 */
+  --ink-3: #6A6157;          /* meta, captions 5.4:1 (4.9:1 on sunk) */
+  --accent: #4A0404;         /* oxblood ink: links, primary actions, wordmark 14.3:1 */
+  --accent-hover: #7A1A12;
+  --accent-line: rgb(74 4 4 / .35);   /* resting link underline */
+  --accent-wash: rgb(74 4 4 / .07);   /* selected ground */
+  --on-accent: #F6F2E9;
+  --evidence: #C23B22;       /* vermilion: boxes on scans, evidence glyphs. Nothing else. */
+  --evidence-text: #A3301A;  /* evidence labels 6.3:1 */
+  --evidence-halo: #FFFDF8;  /* 1.5 px halo outside every box on a scan */
+  --evidence-wash: rgb(194 59 34 / .10);
+  --focus: #16233F;          /* navy focus ring 14:1 */
+  --scrim: rgb(18 16 14 / .94);       /* lightbox ground */
+  --scrim-soft: rgb(18 16 14 / .45);  /* sheets and drawers */
+  --on-scrim: #ECE5D8;       /* text on the photo lightbox */
+  --on-scrim-2: #CFC7B8;
+  --on-scrim-3: #9C9486;
+  --on-scrim-link: #E2C27A;  /* antique gold reads on the dark scrim */
+  --on-scrim-edge: #F4EFE4;  /* print border of the enlarged photo */
+  --scrim-line: rgb(255 255 255 / .1);
+  --scrim-btn: rgb(0 0 0 / .35);
+  --scrim-btn-hover: rgb(0 0 0 / .6);
+  --scrim-btn-line: rgb(255 255 255 / .25);
+  --print-edge: #FFFDF8;     /* white border of photographic prints */
+  --unknown: #ECE6DA;        /* unknown ancestor slot fill */
+  --hatch: rgb(29 26 23 / .22);       /* probable: 45 deg hatch stroke */
+  --shadow-bar: rgb(0 0 0 / .06);     /* phone tab bar lift */
+
+  /* ---------- family lines ---------- */
+  --line-1: #704E09;  --line-1-on: #F6F2E9;  --line-1-tint: #EADBC2;   /* amber deep */
+  --line-2: #A47F43;  --line-2-on: #1D1A17;  --line-2-tint: #F7E5CB;   /* amber light */
+  --line-3: #7C4241;  --line-3-on: #F6F2E9;  --line-3-tint: #EDD3D1;   /* brick deep */
+  --line-4: #AE7573;  --line-4-on: #1D1A17;  --line-4-tint: #FDE0DE;   /* brick light */
+  --line-5: #2151A1;  --line-5-on: #F6F2E9;  --line-5-tint: #D3E0F8;   /* blue deep */
+  --line-6: #5886D1;  --line-6-on: #1D1A17;  --line-6-tint: #DBE9FF;   /* blue light */
+  --line-7: #156165;  --line-7-on: #F6F2E9;  --line-7-tint: #CBE5E5;   /* teal deep */
+  --line-8: #33969B;  --line-8-on: #1D1A17;  --line-8-tint: #CAF1F2;   /* teal light */
+  --line-0: #756B60;  --line-0-on: #F6F2E9;  --line-0-tint: #ECE6DA;   /* not in a line: neutral */
+
+  /* ---------- type ---------- */
+  /* --font-literata and --font-source-sans come from Astro's Fonts API (astro.config.mjs): self-hosted files
+     plus metric-matched fallbacks. The names after them only matter if that variable is missing. */
+  --font-serif: var(--font-literata, "Literata"), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-source-sans, "Source Sans 3"), "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: var(--font-serif);
+  --font-title: var(--font-literata-title, "Literata"), var(--font-serif);   /* page titles: Literata's display cut */
+  --fs-meta: .875rem;                                     /* 14 px floor for any text */
+  --fs-small: .9375rem;                                   /* 15 */
+  --fs-ui: 1rem;                                          /* 16 */
+  --fs-body: clamp(1.0625rem, 1rem + .25vw, 1.1875rem);   /* 17 to 19 */
+  --fs-lead: clamp(1.1875rem, 1.1rem + .45vw, 1.375rem);
+  --fs-h3: clamp(1.25rem, 1.15rem + .5vw, 1.5rem);
+  --fs-h2: clamp(1.625rem, 1.4rem + 1.1vw, 2.25rem);
+  --fs-h1: clamp(2.125rem, 1.6rem + 2.6vw, 3.5rem);       /* person name */
+  --fs-hero: clamp(2.5rem, 1.6rem + 4.5vw, 5rem);
+  --lh-tight: 1.08;  --lh-snug: 1.25;  --lh-ui: 1.4;  --lh-body: 1.6;
+  --lh-title: 1.12;   /* two-line Czech titles: a caron must not meet a descender above it */
+  --w-display: 480;  --w-heading: 500;
+  --track-caps: .07em;
+  --measure: 64ch;
+
+  /* ---------- space and layout ---------- */
+  --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem;
+  --sp-6: 2rem;   --sp-7: 3rem;  --sp-8: 4rem;   --sp-9: 6rem;
+  --gutter: clamp(1rem, .5rem + 2.5vw, 2.5rem);
+  --page: 75rem;
+  --target: 44px;
+  --header-h: 64px;
+  --head-top: var(--sp-7);      /* page head (PageHead): space above the top row */
+  --head-bottom: var(--sp-6);
+  --head-row: 1.25rem;          /* the top row (crumb, path) is reserved even when empty */
+  --tabbar-h: 60px;
+
+  /* ---------- shape and depth ---------- */
+  --r-0: 0;        /* scans, tables: archival objects keep square corners */
+  --r-1: 3px;      /* badges, chips, inputs, evidence boxes */
+  --r-2: 6px;      /* cards, dialogs */
+  --r-sheet: 14px; /* top corners of phone bottom sheets */
+  --r-pill: 999px; /* viewer chip, relation chips */
+  --r-cameo: 50%;  /* oval portraits, always 4:5 */
+  --e-1: 0 1px 2px rgb(29 26 23 / .08), 0 0 0 1px rgb(29 26 23 / .04);
+  --e-2: 0 2px 6px rgb(29 26 23 / .08), 0 10px 28px rgb(29 26 23 / .10);
+  --e-3: 0 24px 64px rgb(0 0 0 / .30);
+  --focus-w: 2px;
+  --focus-gap: 2px;
+
+  /* ---------- motion ---------- */
+  --dur-press: 100ms;
+  --dur-hover: 160ms;
+  --dur-fade: 200ms;
+  --dur-disclose: 240ms;
+  --dur-overlay: 320ms;
+  --dur-morph: 520ms;
+  --dur-draw: 560ms;
+  --dur-zoom: 720ms;
+  --dur-chart: 650ms;
+  --dur-chart-enter: 480ms;
+  --dur-chart-exit: 200ms;
+  --dur-quick: 120ms;
+  --dur-page: 420ms;   /* the new page glides in over the old one */
+  --dur-photo: 420ms;  /* a print grows into the viewer; original and clip crossfade */
+  --dur-exit: 220ms;   /* a drawer or sheet leaves */
+  --dur-swap: 240ms;   /* "Kdo jsi?": the lines the pick changes crossfade */
+  --dur-unfold: 900ms; --delay-unfold: 160ms; --ease-unfold: cubic-bezier(.22, 1, .36, 1);   /* the fan opens */
+  --stagger: 40ms;
+  --stagger-chart: 30ms;
+  --ease-enter: cubic-bezier(.16, 1, .3, 1);   /* ~ d3.easeExpOut */
+  --ease-exit: cubic-bezier(.7, 0, .84, 0);    /* ~ d3.easeExpIn */
+  --ease-move: cubic-bezier(.65, 0, .35, 1);   /* ~ d3.easeCubicInOut */
+  --travel-s: 4px;
+  --travel-m: 12px;
+  --travel-l: 24px;
+  --rise-page: 8px;
+}
+
+@media (max-width: 767.98px) {
+  :root { --head-top: var(--sp-5); --head-bottom: var(--sp-5); }
+}
+
+/* ---------- reduced motion: travel, morph, zoom and drawing go to zero; fades stay short ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-morph: 0ms; --dur-draw: 0ms; --dur-zoom: 0ms;
+    --dur-chart: 0ms; --dur-chart-enter: 120ms; --dur-chart-exit: 0ms;
+    --stagger: 0ms; --stagger-chart: 0ms;
+    --travel-s: 0px; --travel-m: 0px; --travel-l: 0px; --rise-page: 0px;
+  }
+}
+}

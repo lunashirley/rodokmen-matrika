@@ -1,0 +1,57 @@
+---
+// "Životní cesta": every life row with its source (badge and scan thumb opening the record drawer).
+import Badge from './Badge.astro';
+import ScanThumb from './ScanThumb.astro';
+import { type RecordEntry } from '../../lib/site';
+import { lifeOf } from '../../lib/people';
+import { lifeRows, type Row } from '../../lib/events';
+import { dateWords } from '../../lib/dates';
+import { familyText } from '../../lib/clean';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const p = lifeOf(slug)!;   // an ancestor, or a late partner (LivingView)
+const unsure = lang === 'cs' ? 'nejisté čtení' : 'hard to read';
+const rows: Row[] = lifeRows(p, lang);
+const KICON: Record<string, string> = {
+  birth: '<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16"/>',
+  marriage: '<circle cx="7" cy="10" r="4"/><circle cx="11" cy="10" r="4"/>',
+  death: '<path d="M4 15h10M6 15V7.5a3 3 0 0 1 6 0V15"/>',
+  occupation: '<path d="M4.5 15l6-6"/><path d="M8.5 3.5l6 6-2 2-6-6z"/>',
+  home: '<path d="M3 15h12M5 15V8l4-4 4 4v7"/>',
+  other: '<circle cx="9" cy="9" r="2.5"/>',
+};
+const ALIAS: Record<string, string> = { baptism: 'birth', burial: 'death', residence: 'home', origin: 'home' };
+const icon = (k: string) => KICON[ALIAS[k] ?? k] ?? KICON.other;
+const kindWord = (r: RecordEntry) => t(`rec.kind_${r.kind}` as Key);
+const recSrc = (r: RecordEntry) => [kindWord(r), r.when ? dateWords(r.when, lang) : r.y].filter(Boolean).join(', ') + (r.vdesc ? `. ${r.vdesc}` : '');
+---
+<section class="sec">
+  <div class="sec-h"><h2>{t('person.life')}</h2></div>
+  <ol class="events">
+    {rows.length === 0 && <li class="ev"><span></span><span class="ev-text muted">{t('person.no_dates')}</span><span></span></li>}
+    {rows.map((r) => (
+      <li class:list={['ev', { era: r.kind === 'era' }]}>
+        <span class:list={['ev-date', { approx: r.approx }]}>
+          {r.kind !== 'era' && <svg class="ev-k" viewBox="0 0 18 18" aria-hidden="true" set:html={icon(r.kind)} />}
+          <span>{r.uncertain ? <abbr class="unsure" tabindex="0" role="button" title={unsure} data-tip={unsure}>{r.date}</abbr> : r.date}</span>
+        </span>
+        <span class="ev-text" lang={r.textLang}>
+          <Fragment set:html={r.main} />
+          {r.sub && <span class="ev-sub" set:html={familyText(r.sub)} />}
+        </span>
+        <span class="ev-src">
+          {r.source?.record && (
+            <Fragment>
+              <Badge kind={r.source.kind} lang={lang} entry={r.source.record} src={recSrc(r.source.record)} note={r.source.note} />
+              <ScanThumb entry={r.source.record} lang={lang} />
+            </Fragment>
+          )}
+          {r.source && !r.source.record && <Badge kind={r.source.kind} lang={lang} note={r.source.note} />}
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>

@@ -1,9 +1,9 @@
 {
   "name": "rodokmen",
-  "version": "0.12.1",
-  "description": "Rodokmen z českých matrik a rodinný web – průvodce pro začátečníky (česky).",
+  "version": "1.0.0",
+  "description": "Rodokmen z českých matrik a rodinný web Matrika – rozšířená verze skillu Jindřicha Šaršona (česky).",
   "author": {
-    "name": "Jindřich Šaršon"
+    "name": "Luna Shirley (rozšíření), Jindřich Šaršon (původní skill)"
   },
   "license": "MIT"
 }

@@ -7,8 +7,10 @@ import { npxSync } from "./npx.mjs";
 import { existsSync, readFileSync } from "node:fs";
 
 const BRANA = /document\.cookie\s*=\s*'rodokmen=/;   // přihlašovací stránka (prihlaseni.html z tools/export_web.py)
+// brána Cloudflare Worker (brana/worker.js): přihlašovací stránka s otázkou, stav 401
+const BRANA_WORKER = /name="odpoved"/;
 // export vyrobí bránu Netlify jen s otázkou v nastavení; bránu Cloudflare vždy, u otevřeného webu s OTEVRENY = true
-const maBranu = existsSync("netlify/edge-functions/brana.js") ||
+const maBranu = existsSync("netlify/edge-functions/brana.js") || existsSync("brana/worker.js") ||
   (existsSync("cloudflare/worker.js") && !/OTEVRENY = true/.test(readFileSync("cloudflare/worker.js", "utf8")));
 const a = process.argv.slice(2);
 let url = a[a.indexOf("--url") + 1] && a.includes("--url") ? a[a.indexOf("--url") + 1] : null;
@@ -102,7 +104,7 @@ for (let pokus = 0; pokus < 3; pokus++) {   // hned po nasazení může web pár
 }
 
 const kam = res.headers.get("location") || "";
-if (BRANA.test(text)) {
+if (BRANA.test(text) || (res.status === 401 && BRANA_WORKER.test(text))) {
   konec(0, `V pořádku: ${url} bez přihlášení ukáže rodinnou otázku.`);
 }
 if ((res.status >= 300 && res.status < 400 && /netlify\.com/.test(kam)) ||

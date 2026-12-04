@@ -1,0 +1,37 @@
+---
+// Header of a living relative or a late partner (osoby.py PARTNERI): relation chip, name, birth surname, birth year
+// (or life years for a late partner), portrait. Used by LivingView (h1, morph target) and by the Strom card for a
+// living parent (card: h2, no tree link), the way PersonHead serves ancestors.
+import Portrait from './Portrait.astro';
+import PageHead from '../PageHead.astro';
+import { lifeOf, portraitOf, relationText, who, yearsOf } from '../../lib/people';
+import { ageAtDeath, yearsShort } from '../../lib/dates';
+import { link } from '../../lib/links';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string; card?: boolean }
+const { lang, slug, card = false } = Astro.props;
+const t = useT(lang);
+const w = who(slug)!;
+const died = !!w.liv?.died;
+const born = died ? null : w.person?.birth?.date.y ?? w.liv?.years.match(/\d{4}/)?.[0] ?? null;
+const rel = relationText('nobody', slug, lang);
+// A late partner with dated facts reads like an ancestor: "1927–2010 · dožil se 82 let" (PersonHead).
+const life = died ? lifeOf(slug) : null;
+const b = life?.birth?.date, d = life?.death?.date;
+const age = ageAtDeath(b, d);
+const lifeText = b && d ? yearsShort(b, d, null, lang) : yearsOf(w, lang);
+const ageText = age ? t.g(age.approx ? 'person.lived_approx' : 'person.lived', w.sex, { age: t.n('n.age', age.age) }) : '';
+---
+<PageHead lang={lang} title={w.name} as={card ? 'h2' : 'h1'} titleId={card ? undefined : 'person-head'} vt={card ? undefined : 'person-name'} figPhone="first" compact={card} open={card ? { href: link.person(lang, slug), dir: 'past', vt: 'person-name' } : undefined} class="ph">
+  {!card && <Fragment slot="top"><slot name="top" /></Fragment>}
+    <p slot="eyebrow" class="ph-eyebrow">
+      <span class="rel-chip" data-rel={slug} hidden={!rel}>{rel?.[0]}</span>
+      {!card && w.person && <a class="tree-link" href={link.tree(lang, slug)} data-dir="past">{t('person.in_tree')} <span class="arrow" aria-hidden="true"></span></a>}
+    </p>
+    {w.liv?.birthSurname && <p class="ph-alt">{lang === 'cs' ? (w.sex === 'F' ? 'rozená' : 'rozený') : 'née'} {w.liv.birthSurname}</p>}
+    {born && <p class="ph-life num">{t.g('person.born', w.sex, { y: born })}</p>}
+    {died && <p class="ph-life num">{lifeText}{ageText && <span class="ph-age">, {ageText}</span>}</p>}
+  <slot />
+  {portraitOf(slug) && <Portrait slot="figure" lang={lang} slug={slug} source={card} />}
+</PageHead>

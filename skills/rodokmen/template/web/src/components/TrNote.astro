@@ -1,0 +1,11 @@
+---
+// The note on English pages about the long texts: a draft translation, still Czech only, or partly Czech
+// (src/lib/translations.ts pageNote). Renders nothing on Czech pages or when every text is checked English.
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; notes: ('draft' | 'cz' | 'some')[]; czKey?: 'lang.cz_only' | 'story.cz_only' }
+const { lang, notes, czKey = 'lang.cz_only' } = Astro.props;
+const t = useT(lang);
+const KEYS = { draft: 'lang.draft', cz: czKey, some: 'lang.cz_some' } as const;
+---
+{lang !== 'cs' && notes.length > 0 && <p class="tr-note" data-pagefind-ignore>{notes.map((n) => t(KEYS[n])).join(' ')}</p>}

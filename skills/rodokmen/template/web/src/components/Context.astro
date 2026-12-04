@@ -1,0 +1,32 @@
+---
+// One background paragraph with its sources (lib/context.ts): the village lead on a place page ("lead") and the
+// occupation note under a person's summary ("note", same on the person page and the tree card).
+import { esc, sentences } from '../lib/plain';
+import type { ShownContext } from '../lib/context';
+import { useT, type Lang } from '../i18n';
+
+interface Props { c: ShownContext; lang: Lang; variant: 'lead' | 'note' }
+const { c, lang, variant } = Astro.props;
+const t = useT(lang);
+// A lead stays a lead: two sentences in lead type, the rest as body text under it.
+const parts = variant === 'lead' ? sentences(c.text) : [c.text];
+const head = parts.slice(0, 2).join(' '), more = parts.slice(2).join(' ');
+const src = c.sources.map((s) => (s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer">${esc(s.label)}</a>` : esc(s.label))).join(' · ');
+---
+<div class:list={['ctx', 'measure', `ctx--${variant}`]}>
+  <p class="ctx-text" lang={c.cz && lang !== 'cs' ? 'cs' : undefined}>{head}</p>
+  {more && <p class="ctx-more" lang={c.cz && lang !== 'cs' ? 'cs' : undefined}>{more}</p>}
+  {c.sources.length > 0 && <p class="ctx-src"><span>{t(c.sources.length > 1 ? 'ctx.sources' : 'ctx.source')}:</span> <Fragment set:html={src} /></p>}
+</div>
+
+<style>
+  .ctx-text { margin: 0; }
+  .ctx-src { margin: var(--sp-1) 0 0; font: 400 var(--fs-meta)/1.45 var(--font-sans); color: var(--ink-3); }
+  .ctx-src a { color: inherit; text-decoration-color: var(--rule); }
+  .ctx-src a:hover { color: var(--accent); }
+  .ctx--lead { margin-top: var(--sp-4); }
+  .ctx--lead .ctx-text { font: 400 var(--fs-lead)/1.55 var(--font-serif); color: var(--ink-2); }
+  .ctx-more { margin: var(--sp-3) 0 0; font: 400 var(--fs-body)/var(--lh-body) var(--font-serif); color: var(--ink); }
+  .ctx--note { margin-top: var(--sp-3); }   /* plain body: the left rule belongs to memories only */
+  .ctx--note .ctx-text { font: 400 var(--fs-body, 1rem)/1.55 var(--font-serif); color: var(--ink-2); }
+</style>

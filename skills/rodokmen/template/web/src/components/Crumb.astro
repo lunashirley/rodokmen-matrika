@@ -1,0 +1,14 @@
+---
+// Breadcrumb trail above a page title: one component for every page that has one, so the
+// markup, the spoken label and the look are the same everywhere. Every item ends in a separator because the page
+// title (the h1 right below) is the current step; an item without href is plain text (a village's region).
+// Kept out of search results: it only repeats words from the page above it.
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; items: { label: string; href?: string }[] }
+const { lang, items } = Astro.props;
+const t = useT(lang);
+---
+<nav class="crumb" aria-label={t('crumb.label')} data-pagefind-ignore>
+  <ol>{items.map((it) => <li>{it.href ? <a href={it.href}>{it.label}</a> : <span>{it.label}</span>}</li>)}</ol>
+</nav>

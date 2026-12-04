@@ -1,0 +1,41 @@
+---
+// One register entry on its own page. The same
+// content as the record drawer (RecordBody), plus its <template> so other pages can fetch it into their drawer.
+// Search lists these pages under "Zápisy".
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import RecordBody from '../components/person/RecordBody.astro';
+import RecordTemplate from '../components/person/RecordTemplate.astro';
+import '../styles/archiv.css';
+import type { RecordEntry } from '../lib/site';
+import { who } from '../lib/people';
+import { plainText } from '../lib/plain';
+import { link } from '../lib/links';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; entry: RecordEntry }
+const { lang, entry } = Astro.props;
+const t = useT(lang);
+const people = entry.people.map((s) => who(s)).filter((w) => w && !w.living);
+---
+<Base lang={lang} path={`/zapis/${entry.key}/`} nav="archive" title={plainText(entry.title)}>
+  <div class="wrap rec-wrap">
+    <Crumb lang={lang} items={[{ label: t('nav.archive'), href: link.archive(lang) }, { label: t('sub.archive_records'), href: link.records(lang) }]} />
+    <article class="rec-page" data-pagefind-body data-pagefind-meta="typ:record">
+      <RecordBody entry={entry} lang={lang} page />
+    </article>
+    {people.length > 0 && (
+      <section class="sec">
+        <div class="sec-h"><h2>{t('person.next')}</h2></div>
+        <div class="next-steps">
+          {people.slice(0, 3).map((w) => <a href={link.person(lang, w!.slug)}><span class="k">{t('next.person')}</span><span class="t" data-vt="person-name">{w!.name}</span></a>)}
+        </div>
+      </section>
+    )}
+  </div>
+  <RecordTemplate entry={entry} lang={lang} />
+</Base>
+
+<script>
+  import '../scripts/person.ts';
+</script>

@@ -1,0 +1,135 @@
+/* base.css: reset, typography, shared utilities and the page-to-page transitions. Tokens only. Component styles live in their .astro files, outside the layers,
+   so they win over these defaults without !important. */
+
+@layer tokens, base, components;
+
+@layer base {
+/* ================================================================ reset and type */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--sp-6); }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 var(--fs-ui) / var(--lh-ui) var(--font-sans);
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+img, svg { max-width: 100%; }
+img { display: block; height: auto; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: var(--w-heading); line-height: var(--lh-snug); margin: 0; text-wrap: balance; }
+h1 { font-family: var(--font-title); font-size: var(--fs-h1); line-height: var(--lh-title); font-weight: var(--w-display); letter-spacing: -.01em; }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: var(--fs-h3); }
+p { margin: 0 0 var(--sp-4); }
+a { color: var(--accent); text-decoration-line: underline; text-decoration-color: var(--accent-line);
+    text-decoration-thickness: 1px; text-underline-offset: .18em;
+    transition: text-decoration-color var(--dur-hover) var(--ease-enter), color var(--dur-hover) var(--ease-enter); }
+a:hover { color: var(--accent-hover); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+/* Visible keyboard focus everywhere, never removed */
+:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: var(--focus-gap); border-radius: var(--r-1); }
+::selection { background: var(--accent-wash); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; }
+.measure { max-width: var(--measure); }
+.muted { color: var(--ink-3); }
+.lead { font-family: var(--font-serif); font-size: var(--fs-lead); line-height: 1.45; color: var(--ink-2); max-width: 40em; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.eyebrow { font-family: var(--font-sans); font-size: var(--fs-meta); font-weight: 600; letter-spacing: var(--track-caps);
+  text-transform: uppercase; color: var(--ink-3); margin: 0 0 var(--sp-2); }
+
+/* Skip link: first stop for the keyboard, hidden until focused */
+.skip { position: absolute; left: var(--sp-3); top: var(--sp-3); z-index: 100; padding: var(--sp-2) var(--sp-4);
+  background: var(--surface); color: var(--accent); border: 1px solid var(--rule-strong); border-radius: var(--r-1);
+  font-weight: 600; transform: translateY(-200%); }
+.skip:focus-visible { transform: none; }
+
+/* ================================================================ buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--target); padding: 0 var(--sp-5);
+  font: 600 var(--fs-ui)/1 var(--font-sans); text-decoration: none; white-space: nowrap;
+  background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); border-radius: var(--r-1);
+  transition: background var(--dur-hover) var(--ease-enter), transform var(--dur-press) var(--ease-enter);
+}
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.btn:active { transform: scale(.98); }
+.btn.ghost { background: transparent; color: var(--accent); border-color: var(--rule-strong); }
+.btn.ghost:hover { background: var(--accent-wash); border-color: var(--accent); color: var(--accent); }
+.btn.quiet { background: transparent; color: var(--ink-2); border-color: transparent; padding-inline: var(--sp-3); }
+.btn.quiet:hover { background: var(--sunk); color: var(--ink); }
+
+/* ================================================================ print: relatives will print person pages */
+@media print {
+  .site-header, .tabbar, .nudge, .btn, dialog, .skip { display: none !important; }
+  body { background: white; color: black; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+}
+}
+
+/* ================================================================ page-to-page transitions
+   Native cross-document View Transitions, no router. Header and tab bar keep their
+   own names so they stay put while the page crossfades and rises. Direction: a link with data-dir="past" or
+   "present" makes src/scripts/shell.ts add that view-transition type, which slides the new page in from the left
+   (towards ancestors) or the right. Browsers without support simply navigate. */
+@view-transition { navigation: auto; }
+
+::view-transition-group(*) { animation-duration: var(--dur-morph); animation-timing-function: var(--ease-move); }
+/* The old page stays fully visible underneath while the new one dissolves in on top: no blank dip halfway, which
+   read as a reload. */
+::view-transition-old(root) { animation: var(--dur-page) linear both vt-hold; }
+::view-transition-new(root) { animation: var(--dur-page) var(--ease-enter) both vt-in; }
+html:active-view-transition-type(past)::view-transition-old(root) { animation-name: vt-out-right; animation-duration: var(--dur-fade); }
+html:active-view-transition-type(past)::view-transition-new(root) { animation-name: vt-in-from-left; animation-duration: var(--dur-morph); }
+html:active-view-transition-type(present)::view-transition-old(root) { animation-name: vt-out-left; animation-duration: var(--dur-fade); }
+html:active-view-transition-type(present)::view-transition-new(root) { animation-name: vt-in-from-right; animation-duration: var(--dur-morph); }
+/* Sub-pages (sub-nav chips, components/SubNav.astro): a short sideways step in the order of the chips, like tabs;
+   the chip row itself stays put. */
+html:active-view-transition-type(next)::view-transition-new(root) { animation: var(--dur-overlay) var(--ease-enter) both vt-tab-next; }
+html:active-view-transition-type(prev)::view-transition-new(root) { animation: var(--dur-overlay) var(--ease-enter) both vt-tab-prev; }
+.subnav { view-transition-name: subnav; }
+::view-transition-group(subnav) { animation-duration: var(--dur-fade); }
+::view-transition-old(subnav), ::view-transition-new(subnav) { animation-duration: var(--dur-fade); }
+::view-transition-group(site-header), ::view-transition-group(tabbar) { animation-duration: var(--dur-fade); }
+::view-transition-group(nav-mark), ::view-transition-group(tab-mark) { animation-duration: var(--dur-morph); }
+/* Shared element: a person's or village's name in a list or preview becomes the H1 of their page (src/scripts/shell.ts
+   names it at click time). Text scales, never stretches; the old name fades fast, the new one arrives. */
+::view-transition-old(person-name), ::view-transition-new(person-name),
+::view-transition-old(place-name), ::view-transition-new(place-name) { height: 100%; width: auto; object-fit: contain; object-position: left center; }
+::view-transition-old(person-name), ::view-transition-old(place-name) { animation: vt-out calc(var(--dur-morph) * .45) var(--ease-exit) both; }
+::view-transition-new(person-name), ::view-transition-new(place-name) { animation: vt-fade-in calc(var(--dur-morph) * .7) var(--ease-enter) calc(var(--dur-morph) * .3) both; }
+/* Photo viewer (scripts/person.ts): the print grows into the viewer and back while the scrim fades. */
+html:active-view-transition-type(photo)::view-transition-old(root) { animation: var(--dur-photo) linear both vt-hold; }
+html:active-view-transition-type(photo)::view-transition-new(root) { animation: var(--dur-overlay) var(--ease-enter) both vt-fade-in; }
+::view-transition-group(photo) { animation-duration: var(--dur-photo); animation-timing-function: var(--ease-move); }
+/* Header and tab bar join the page picture, so the scrim covers them from the first frame. */
+html.vt-local :is(.site-header, .tabbar, .subnav, .site-header *, .tabbar *) { view-transition-name: none !important; }
+::view-transition-old(photo), ::view-transition-new(photo) { height: 100%; object-fit: contain; }
+/* A person's small photo in a list grows into the portrait on their page. */
+::view-transition-old(person-photo), ::view-transition-new(person-photo) { height: 100%; object-fit: cover; }
+
+/* "Kdo jsi?" (scripts/shell.ts): the pick crossfades the lines it changes; nothing moves */
+html:active-view-transition-type(viewer)::view-transition-group(*) { animation-duration: var(--dur-swap); }
+html:active-view-transition-type(viewer)::view-transition-old(root) { animation: var(--dur-swap) var(--ease-exit) both vt-out; }
+html:active-view-transition-type(viewer)::view-transition-new(root) { animation: var(--dur-swap) var(--ease-enter) both vt-fade-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-hold { to { opacity: 1; } }
+@keyframes vt-tab-next { from { opacity: 0; translate: var(--travel-m) 0; } }
+@keyframes vt-tab-prev { from { opacity: 0; translate: calc(-1 * var(--travel-m)) 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 var(--rise-page); } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-out-right { to { opacity: 0; translate: var(--travel-l) 0; } }
+@keyframes vt-out-left { to { opacity: 0; translate: calc(-1 * var(--travel-l)) 0; } }
+@keyframes vt-in-from-left { from { opacity: 0; translate: calc(-1 * var(--travel-l)) 0; } }
+@keyframes vt-in-from-right { from { opacity: 0; translate: var(--travel-l) 0; } }
+/* shared entrance for small marks (home "TADY" tag and others) */
+@keyframes rise-in { from { opacity: 0; translate: 0 var(--travel-s); } }
+
+/* Reduced motion: no travel, no morph; a 120 ms fade keeps the page change noticeable */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) { animation: none !important; }
+  ::view-transition-old(root) { animation: vt-out 120ms linear both !important; }
+  ::view-transition-new(root) { animation: vt-fade-in 120ms linear both !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

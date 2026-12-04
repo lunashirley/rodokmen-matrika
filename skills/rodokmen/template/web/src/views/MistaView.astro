@@ -1,0 +1,101 @@
+---
+// Místa: the relief map with one donut per village, marriage arcs and a decade scrubber;
+// desktop shows the whole strip with a side panel, phones an overview strip plus one landscape at a time and a
+// bottom sheet. All drawn at build time from src/lib/map-core.ts (first paint without JS: marks and list items
+// are links to the village pages); src/scripts/mista.ts moves the same elements for zoom, time and the panel.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import '../styles/mista.css';
+import { mapData } from '../lib/map-data';
+import { FIT, donut, fit, geometry, lineColor, placesOf, radii, svgInner } from '../lib/map-core';
+import { placeLead, placeLines, placePhoto } from '../lib/place-card';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const d = mapData(lang);
+const s = d.s;
+
+// Nominal sizes for the first paint; the island measures the real boxes at once.
+const DW = 1200, DH = 533, PW = 343, PH = 480, SH = 120;
+const rDesk = radii(d, 6, 14), rPort = radii(d, 7, 14), rStrip = radii(d, 2.4, 4.8);
+const [px, py, pm] = FIT.desk.all;
+const desk = svgInner(d, geometry(d, fit(d.places, DW, DH, px, py, pm), DW, DH, rDesk), rDesk, { interactive: true, labels: true, note: true, rMin: 6, rMax: 14 });
+// Region buttons only when both regions have villages (web.json "mapa"); otherwise one map of all villages.
+const REGIONS = placesOf(d, 'B').length > 0 && placesOf(d, 'D').length > 0;
+const B = placesOf(d, 'B').length ? placesOf(d, 'B') : d.places;
+const port = svgInner(d, geometry(d, fit(B, PW, PH, FIT.portrait[0], FIT.portrait[1], FIT.portrait[2]), PW, PH, rPort), rPort, { interactive: true, labels: true, rMin: 7, rMax: 14 });
+const strip = svgInner(d, geometry(d, fit(d.places, PW, SH, FIT.strip[0], FIT.strip[1], FIT.strip[2]), PW, SH, rStrip), rStrip, { interactive: false, arcs: false, rMin: 2.4, rMax: 4.8 });
+const list = d.places.map((p, i) => ({ p, i })).sort((a, b) => (a.p.years?.[0] ?? 9999) - (b.p.years?.[0] ?? 9999));
+const histMax = Math.max(...d.hist, 1);
+const json = JSON.stringify(d).replace(/</g, '\\u003c');
+---
+<Base lang={lang} path="/mista/" nav="places" title={t('nav.places')}>
+  <div class="mista" id="mista">
+    <section class="wrap m-root">
+      <PageHead lang={lang} title={t('nav.places')} class="m-top">
+        <p class="m-lede">{t('mista.lede', { places: t.n('n.places', d.places.length) })}</p>
+        <ul class="m-legend" aria-hidden="true">
+          <li><svg width="26" height="18" viewBox="-13 -9 26 18" set:html={donut([{ k: 14, n: 3 }, { k: 9, n: 2 }, { k: 12, n: 1 }], 8)} />{t('mista.legend_donut')}</li>
+          <li><svg width="26" height="18" viewBox="-13 -9 26 18"><circle r="7" class="lg-dash" /></svg>{t('mista.legend_dash')}</li>
+          <li><svg width="30" height="18" viewBox="0 0 30 18"><path d="M3 14Q15 -2 27 14" class="lg-arc" /></svg>{t('mista.legend_arc')}</li>
+        </ul>
+      </PageHead>
+      <div class="m-map m-desk">
+        {REGIONS && <div class="m-seg js-only" role="group" aria-label={s.view}>
+          <button type="button" data-cl="all" aria-pressed="true">{s.all}</button>
+          <button type="button" data-cl="B" aria-pressed="false">{s.B}</button>
+          <button type="button" data-cl="D" aria-pressed="false">{s.D}</button>
+        </div>}
+        <svg class="m-svg" data-map="desk" width={DW} height={DH} viewBox={`0 0 ${DW} ${DH}`} role="group" aria-label={s.map} set:html={desk} /><div class="m-zoom js-only" data-zoom-for="desk"><button type="button" data-z="in" aria-label={t('mista.zoom_in')} title={t('mista.zoom_in')}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" data-z="out" aria-label={t('mista.zoom_out')} title={t('mista.zoom_out')}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button></div>
+        <aside class="m-place" aria-labelledby="m-p-title" hidden></aside>
+      </div>
+      <div class="m-phone">
+        <div class="m-strip"><svg class="m-svg is-static" data-map="strip" viewBox={`0 0 ${PW} ${SH}`} role="img" aria-label={t('mista.overview')} set:html={strip} /></div>
+        {REGIONS && <div class="m-seg m-tabs js-only" role="group" aria-label={s.view}>
+          <button type="button" data-cl="B" aria-pressed="true">{s.B}</button>
+          <button type="button" data-cl="D" aria-pressed="false">{s.D}</button>
+        </div>}
+        <div class="m-portrait"><svg class="m-svg" data-map="port" viewBox={`0 0 ${PW} ${PH}`} role="group" aria-label={s.map} set:html={port} /><div class="m-zoom js-only" data-zoom-for="port"><button type="button" data-z="in" aria-label={t('mista.zoom_in')} title={t('mista.zoom_in')}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button><button type="button" data-z="out" aria-label={t('mista.zoom_out')} title={t('mista.zoom_out')}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10"/></svg></button></div></div>
+        <div class="m-chips js-only"></div>
+      </div>
+      <div class="m-scrub js-only" data-all="1">
+        <button type="button" class="m-play" aria-label={s.play} data-on="0"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="pl" d="M4 2.5v11l9-5.5z" /><path class="pa" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" /></svg></button>
+        <div class="m-track">
+          <div class="m-hist" aria-hidden="true">{d.hist.map((n) => <i style={`height:${Math.max(2, Math.round((n / histMax) * 100))}%`}></i>)}</div>
+          <input type="range" class="m-range" min="0" max={d.caps.length - 1} step="1" value={d.caps.length - 1} aria-label={s.decade} />
+          <div class="m-ticks" aria-hidden="true">{[1750, 1800, 1850, 1900, 1950, 2000].map((y) => <span>{y}</span>)}</div>
+        </div>
+        <button type="button" class="m-whole" aria-pressed="true">{s.whole}</button>
+        <p class="m-cap" aria-live="polite">{d.capAll}</p>
+      </div>
+      <section class="m-listwrap">
+        <h2 class="m-listh" id="m-list-h">{s.list}</h2>
+        <ul class="m-vlist">
+          {list.map(({ p, i }) => { const ph = placePhoto(p.slug), lead = placeLead(p.slug, lang), lines = placeLines(p.segs); return (
+            <li>
+              <a href={`${d.urls.place}${p.slug}/`} data-open={i}>
+                {ph && <span class:list={['m-v-ph', { 'is-map': ph.zoom }]} aria-hidden="true"><img src={ph.src} alt="" loading="lazy" decoding="async" style={ph.zoom ? `transform-origin:${(ph.zoom.x * 100).toFixed(1)}% ${(ph.zoom.y * 100).toFixed(1)}%` : undefined} /></span>}
+                <span class="m-v-body">
+                  <span class="m-v-head"><span class="m-v-name">{p.name}</span><span class="m-v-meta">{p.years ? `${p.years[0]}–${p.years[1]}` : s.hyp} · {t.n('n.people', p.n)}</span></span>
+                  <span class="m-v-bar" aria-hidden="true">{p.segs.slice().sort((a, b) => a.k - b.k).map((g) => <i style={`flex:${g.who.length};background:${lineColor(g.k)}`}></i>)}</span>
+                  {lines.length > 0 && <span class="m-v-lines">{lines.map((k) => <span><i style={`background:${lineColor(k)}`}></i>{k ? s[`line_${k}`] : s.line0}</span>)}</span>}
+                  {lead && <span class="m-v-lead" lang={lead.cz && lang !== 'cs' ? 'cs' : undefined}>{lead.text}</span>}
+                </span>
+              </a>
+            </li>
+          ); })}
+        </ul>
+      </section>
+    </section>
+    <div class="m-scrim" hidden></div>
+    <aside class="m-sheet" aria-labelledby="m-p-title" hidden><div class="m-grab" aria-hidden="true"></div><div class="m-sheet-body"></div></aside>
+  </div>
+  <script is:inline>document.getElementById('mista').classList.add('is-live');</script>
+  <script type="application/json" id="map-data" set:html={json} />
+</Base>
+
+<script>
+  import '../scripts/mista.ts';
+</script>

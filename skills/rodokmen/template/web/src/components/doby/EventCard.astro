@@ -1,0 +1,34 @@
+---
+// One event of the merged timeline as a disclosure card: date, title, kind; text with people linked, then for a
+// period source ("kus") the quote as printed, a plain retelling and the clipping or postcard with its credit; source.
+// Used by the timeline's era sections (phone, and the desktop drawer) and the era pages. Data text stays Czech.
+import type { EraEvent } from '../../lib/eras';
+import { refHtml } from '../../lib/time-data';
+import { dateWords } from '../../lib/dates';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { e: EraEvent; lang: Lang; open?: boolean; tag?: 'li' | 'div' }
+const { e, lang, open = false, tag = 'li' } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const Tag = tag;
+// Older postcard cards give the same words as caption and source; then the caption alone says it.
+const src = e.zdroj && !(e.obrazek && e.obrazek_popis?.startsWith(e.zdroj)) ? e.zdroj : null;
+---
+<Tag class={`evc evc-${e.typ}`} id={`u-${e.n}`} data-n={e.n} data-a={e.x.toFixed(2)}>
+  <details open={open}>
+    <summary><span class="ev-d">{dateWords(e.date!, lang)}</span><span class="ev-t" lang={cz}>{e.nadpis}</span><em class="ev-k">{t(`doby.kind_${e.typ}` as Key)}</em></summary>
+    <div class="ev-b" lang={cz}>
+      <p set:html={refHtml(e.text, lang, e.date)} />
+      {e.citat && <blockquote lang={e.citat_jazyk}>{e.citat}</blockquote>}
+      {e.dnes && <p>{e.dnes}</p>}
+      {e.obrazek && (
+        <figure class="ev-img">
+          <a href={e.obrazek}><img src={e.obrazek} alt={e.nadpis} loading="lazy" decoding="async" /></a>
+          {e.obrazek_popis && <figcaption>{e.obrazek_popis}</figcaption>}
+        </figure>
+      )}
+      {src && <p class="src"><span lang={lang}>{t('doby.source')}:</span> {src}</p>}
+    </div>
+  </details>
+</Tag>

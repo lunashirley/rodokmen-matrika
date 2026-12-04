@@ -1,0 +1,45 @@
+---
+// "Kolik předků známe". One square per possible ancestor, generations 1 (parents) to 8 left to right. Parents and
+// grandparents span the lines they lead to; from the great-grandparents on, each of the 8 lines has its own row.
+// Drawn at build time; the square size follows the width through a container query, no JS.
+import { coverage, GENS } from '../../lib/archive';
+import { lineVars, who, yearsOf } from '../../lib/people';
+import { link } from '../../lib/links';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const { lines, cells, totals } = coverage();
+const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
+const gen = (g: number) => (g <= 4 ? t(`cov.gen_${g}` as Key) : t('cov.gen_n', { n: lang === 'en' ? ord(g - 2) : String(g - 2) }));
+const col = (g: number) => g + 1;                 // column 1 = line names
+const leg = ['k', 'p', 'u', 'c'] as const;
+---
+<figure class="ft-cov" aria-label={t('cov.title')}>
+  <div class="ftc-grid">
+    {GENS.map((g) => <span class="ftc-h" style={`grid-row:1;grid-column:${col(g)}`} title={gen(g)}><span class="g-long">{gen(g)}</span><span class="g-short" aria-hidden="true">{g}</span></span>)}
+    {lines.map((ln, r) => (
+      <a class="ftc-lab" href={link.tree(lang, ln.root ?? null)} style={`grid-row:${r + 2};${lineVars(ln.k)}`}><i class="lm" aria-hidden="true"></i><span lang={cz}>{ln.name}</span></a>
+    ))}
+    {cells.map((c) => (
+      <span class:list={['ftc-cell', { span: c.span > 1 }]} aria-label={`${gen(c.g)}${c.line ? `, ${c.line.name}` : ''}: ${c.known} / ${c.sq.length}`}
+        style={`grid-column:${col(c.g)};grid-row:${c.row + 2} / span ${c.span};--cols:${Math.min(c.n, 16)};--ncols:${Math.min(c.n, 8)};${c.line ? lineVars(c.line.k) : ''}`}>
+        {c.sq.map((q) => {
+          const w = q.slug ? who(q.slug) : null;
+          const style = !c.line && w ? lineVars(w.line) : undefined;
+          if (w) return <a class={`ftc-sq ${q.s}`} tabindex="-1" style={style} href={link.person(lang, w.slug)} title={[w.name, yearsOf(w, lang)].filter(Boolean).join(', ')}><span class="sr">{w.name}</span></a>;
+          if (q.tree) return <a class={`ftc-sq ${q.s}`} tabindex="-1" href={link.tree(lang, q.tree)} title={t('cov.leg_u')}><span class="sr">{t('cov.leg_u')}</span></a>;
+          return <i class={`ftc-sq ${q.s}`} title={t(`cov.leg_${q.s}` as Key)}></i>;
+        })}
+      </span>
+    ))}
+    <span class="ftc-foot ftc-flab" style="grid-row:10;grid-column:1">{t('cov.total')}</span>
+    {GENS.map((g) => <span class="ftc-foot" style={`grid-row:10;grid-column:${col(g)}`}><b>{totals[g]}</b>/{2 ** g}</span>)}
+  </div>
+  <figcaption>
+    <ul class="ftc-legend">{leg.map((s) => <li><i class={`ftc-sq ${s}`} aria-hidden="true"></i>{t(`cov.leg_${s}` as Key)}</li>)}</ul>
+    <p class="g-note">{t('cov.gen_note')}</p>
+  </figcaption>
+</figure>

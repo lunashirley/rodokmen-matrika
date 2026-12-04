@@ -17,7 +17,8 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
 (spojování záznamů, ztotožnění, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import stromu), `pribehy.md`,
-`web.md`, `soukromi.md`.
+`web.md`, `soukromi.md`, `rodina.md` (rozhovory, vzpomínky, fotky, arch otázek) a `provoz.md` (velký projekt: víc sezení,
+kola, předávání, validace).
 
 ## Jak mluvit s uživatelem
 - **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
@@ -59,7 +60,10 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
   prarodiče, pradědečci: **jména, rodná příjmení žen, roky a místa narození, sňatky, úmrtí (a kde jsou pohřbeni), řemesla, domy (čísla popisná!)**.
 - Požádej o dokumenty: rodné a oddací listy, domovské listy, parte, fotky (i náhrobků), rodinné kroniky, paměti, staré dopisy,
   výpisy z MyHeritage/Geni od příbuzných. Ať je dá do `dokumenty/`. Přečti je celé (PDF/fotky) a vytěž.
-- Doporuč zeptat se nejstarších žijících příbuzných – teď, dokud to jde. Nabídni seznam otázek.
+- Doporuč zeptat se nejstarších žijících příbuzných – teď, dokud to jde. Nabídni seznam otázek; později arch otázek
+  (`rodina.md`). S příbuznými mluví uživatel, ty nikdy přímo.
+- **Vyprávění patří do `data/vzpominky.json`**, ne do poznámky osoby (tam ho rodina na webu nenajde). Doslovné citáty
+  se nemění (`rodina.md`).
 - **Příbuzenství ber doslova, jak ho rodina řekla** („pradědeček babičky“ ≠ „otec babičky“) – nikdy ho neopravuj podle
   toho, co se ti hodí do dat. Při nejasnosti se zeptej. Ztotožnění jen podle křestního jména veď jako `prob` s poznámkou.
 - Vše zapiš: `data/udaje_od_rodiny.md` (kdo co řekl), osoby do `data/osoby.py` se stavem `fam`
@@ -103,7 +107,8 @@ Základní smyčka pro každou osobu:
    5. přepis originálu a český překlad do `data/prepisy.json` (nejistá místa „(?)“, nečitelná „[…]“),
    6. osobu/osoby do `data/osoby.py` (`f` fakta, `r` klíč zápisu, `st="doc"`), sourozence a kmotry-příbuzné do `SIDE`;
       klíč zápisu k existující osobě přidej `python3 -I tools/zapis.py odkaz <číslo osoby | část jména z SIDE> <klíč>`.
-   Nová obec předků → `tools/mista.py pridej "Obec"` (mapa), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
+   Nová obec předků → `tools/mista.py pridej "Obec" "Obec" "Obec, okres X"` (mapa; s okresem, holý název geokodér dá
+   jinam), nový pradědeček nebo prababička (8–15) → rod do `LINES`.
 6. **Zapiš hledání do deníku** `data/research_log.md` – i neúspěšné, s rozsahem (které roky / snímky jsi prošel)
    a u neúspěšného, jestli s dokladem, nebo jen orientačně (Pomocníci níže).
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
@@ -118,6 +123,12 @@ Pravidla, která chrání kvalitu:
   `tools/zapis.py odkaz` (ohlídá uvozovky a čárky), ostatní úpravy `osoby.py` a markdown nástrojem pro úpravu souborů.
   Nikdy `sed -i` ani skript, který soubor přepíše celý – rozbije formát a v historii je pak změněný celý soubor.
 - **`doc` jen to, co jsi četl přímo na snímku.** Shoda jména a doby bez přímého dokladu = `prob` + poznámka proč.
+  Údaje, které u doložené osoby pocházejí odjinud (strom, rodina), označ zdrojem **u faktu** (`* 1862 Holice (podle
+  stromu)`). Opis jiného badatele (gruntovní knihy, popisy duší) je stopa: `doc` až po přečtení na skenu (druh G, `data.md`).
+- **Než napíšeš „svazek končí / není online“, projdi strukturu celého svazku** (oddíly po obcích, doplňky). Chybný
+  závěr z jednoho snímku doplňku jednou přežil čtyři kola.
+- Osobu v poznámkách, deníku a zadáních uváděj **číslem i jménem** („52 Jan Novák“) – samotné číslo s překlepem
+  poslalo kolo na jiného předka.
 - **Nic nedomýšlej.** Nejisté čtení „(?)“, rozpory zapiš do `ISSUES`. Písaři se pletli (jména sourozenců, věk, Anna/Františka).
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
@@ -185,6 +196,12 @@ tolik neubývají.
   snímek; ARON a Porta fontium zvládají dobře. Prohlížeč může mít najednou jen jeden pomocník, proto dávej přednost
   nástrojům bez prohlížeče.
 
+### Velký projekt (víc sezení najednou)
+Když uživatel chce pustit víc sezení paralelně, když `STAV.md` přeroste ~300 řádků nebo když se sezení začnou
+navzájem přepisovat, přečti `reference/provoz.md`: role (koordinátor, výzkumná sezení, jediný zapisovatel dat nebo
+zámek), čísla deníku po blocích, krátký `STAV.md`, mapa mezer (`python3 -I tools/mezery.py`), validační kola po každých
+~10–15 kolech, denní rozpočty archivů a nasazování jen na slovo uživatele v tom sezení.
+
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
 v 17. století. Zapiš to do `ISSUES`/`archivni_dotazy.md` (náhradní prameny: `metodika.md` → Mrtvé body) a jdi na jinou
@@ -195,7 +212,10 @@ Podrobně `reference/pribehy.md`. Tohle rodina na webu čte nejradši – nenech
 - **Zajímavosti** sbírej **průběžně** do `data/zajimavosti.md` a řekni je uživateli; po každém kole spusť
   `python3 -I tools/napady.py` (svatby krátce před porodem, rod v jednom domě, dlouhověkost, epidemie…), ověř a napiš.
 - **„Příběh <hlavního rodu>“**: jakmile má hlavní rod ~5 doložených generací, nabídni ho. Koncept napiš **do chatu**
-  ke schválení, pak `data/pribeh.md` a ve `web.json` menu, tlačítko a úvod.
+  ke schválení, pak `data/pribeh.md` a ve `web.json` menu, tlačítko a úvod. Další rody dostanou vlastní příběh
+  `data/pribeh_<rod>.md`. Hlas a pravidla psaní (nejistota, žádné citové tečky na konci, každý fakt jednou): `pribehy.md`.
+- **Kontext** (obce, řemesla, velké události, časová osa, karty příjmení, domy na starých mapách) dělá z rodokmenu
+  čtení: nabídni ho, když je hlavní kostra hotová (`provoz.md` → Kontextové kolo, formáty v `data.md`).
 
 ## Fáze 4 – Web
 Podrobně `reference/web.md`. Ve zkratce:
@@ -203,6 +223,8 @@ Podrobně `reference/web.md`. Ve zkratce:
    http://localhost:4321 – ukaž uživateli. Pouští-li si pak web sám (`npm run nahled`), svůj náhled předtím ukonči. V cloudovém
    prostředí (claude.ai) localhost neuvidí – pošli mu snímky stránek nebo nasaď náhled.
 2. Nastav `data/web.json`: název, úvod, kontakt a **přihlašovací otázku a odpověď** (web je jen pro rodinu).
+   Pro víc sourozenců `sourozenci`, kraje na mapě `mapa`, obrázek obce `obrazek_uvod`, kde web poběží `hosting`
+   (`reference/web.md`). Web ukáže i vzpomínky, domy, doby, jména a kontext, jakmile jsou v datech (`data.md`).
 3. Po každé změně dat: `npm run data && npm run build`. Hlášky `POZOR: nefunkční odkaz` oprav hned. Po větším kole
    zkontroluj i texty úvodu ve `web.json` (`uvod`, `zajimavosti_na_uvodu`) – zastarávají.
 4. Před zveřejněním projdi s uživatelem `reference/soukromi.md` (co na webu bude, žijící lidé, hlášky `CITLIVÉ`
@@ -210,14 +232,17 @@ Podrobně `reference/web.md`. Ve zkratce:
 
 ## Fáze 5 – Zveřejnění (volitelné, jen se souhlasem)
 Výchozí je **Cloudflare** (zdarma, bez limitu nasazení): `npx -y wrangler@4 login`, název adresy do `web.json`
-(`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Kdo už má web na Netlify, pokračuje
+(`cloudflare.nazev`) a `npm run nasadit-cloudflare` – postup v `reference/web.md`. Jen na Cloudflare funguje schránka Doplnit
+a odkaz pro rodinu; nasazení samo založí úložiště a nastaví bránu z `web.json`. Nasazuj jen na výslovné slovo uživatele
+v tomto sezení. Kdo už má web na Netlify, pokračuje
 `npm run nasadit`. Nic nezveřejňuj bez výslovného souhlasu uživatele. Na vlastní hosting s Apache (FTP, NAS) jen
 přes `npm run pripravit-apache` (brána `.htaccess`) a po nahrání vždy `npm run overit -- --url …` – jinak může být web
 otevřený všem (`reference/web.md`, Vlastní server).
 Po zveřejnění **nenasazuj po každém kole** (Netlify zdarma vystačí asi na 20 nasazení měsíčně) – obnovuj jen náhled a nasazuj na pokyn nebo jednou na konci sezení.
 
 ## Poznámky pro správce skillu
-Skill se zlepšuje podle zkušeností lidí, kteří ho používají. **Průběžně zapisuj do `poznamky_pro_skill.md`**
+Tento skill je fork skillu Jindřicha Šaršona (github.com/sarsonj/rodokmen-skill, MIT), rozšířený o zkušenosti
+z velkého rodinného projektu. Skill se zlepšuje podle zkušeností lidí, kteří ho používají. **Průběžně zapisuj do `poznamky_pro_skill.md`**
 (v kořeni projektu) chyby nástrojů a webu (příkaz, co se stalo, jak jsi to obešel), nové archivy a postupy, které
 fungovaly, místa, kde návod mlčel nebo radil špatně, a co uživatel chtěl, ale skill to neuměl. Piš obecně a stručně –
 technický postup, ne údaje o rodině.
@@ -225,8 +250,9 @@ technický postup, ne údaje o rodině.
 připomeň uživateli, že je může poslat správci skillu:
 1. Projdi poznámky a odstraň nebo zobecni osobní údaje.
 2. Vypiš je do chatu celé, jako jeden blok k zkopírování.
-3. Požádej uživatele, ať je pošle e-mailem na **sarsonj@gmail.com** (předmět třeba „Rodokmen skill – poznámky“) –
-   autor užitečné změny rád zapracuje, aby je měli i ostatní; může připsat i vlastní postřehy.
+3. Požádej uživatele, ať je založí jako issue v repozitáři, ze kterého skill nainstaloval (adresa v README), nebo je pošle
+   tomu, od koho skill má. Obecné věci o archivech a nástrojích ocení i autor původního skillu (sarsonj@gmail.com,
+   předmět „Rodokmen skill – poznámky“). Uživatel může připsat i vlastní postřehy.
 **Nic sám neposílej** (žádný e-mail, formulář ani issue). Až uživatel řekne, že poslal, zapiš do
 `poznamky_pro_skill.md` „odesláno <datum>“ a další poznámky piš pod tuto čáru.
 
@@ -241,7 +267,8 @@ připomeň uživateli, že je může poslat správci skillu:
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
-`zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`). Dál `vyrezy/`
+`zajimavosti.md`, `pribeh.md` (a `pribeh_<rod>.md`), `web.json`, `dokumenty.json`, `mista.json`, volitelně `vzpominky.json`,
+`domy.json`, `casova_osa.json`, `koreny.json`, `kontext.json` (formát `reference/data.md`). Dál `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.
 
@@ -267,4 +294,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `napady.py` | náměty na zajímavosti z dat |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
+| `mezery.py` | mapa mezer: kolik předků známe v každé generaci po čtvrtinách stromu, hranice a díry (`provoz.md`) |
+| `dnes_domy.py`, `stara_mapa.py` | k domům z `domy.json` dnešní ortofoto ve stejném výřezu; stará mapa (II. vojenské mapování) pod obcí |
+| `export_struktura.py`, `export_pridano.py` | části exportu webu (strukturovaná data, „Co přibylo“ z gitu) – volá je `export_web.py` |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |

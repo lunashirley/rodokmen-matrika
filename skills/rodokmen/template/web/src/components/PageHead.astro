@@ -1,0 +1,38 @@
+---
+// Every page opens the same way (art review 2026-11-29, item 1): a top row (breadcrumb, or a page's own path such as
+// "Cesta k tobě"), an optional eyebrow, the title, then what the page puts under it (meta line, lead, notes), with an
+// optional figure on the right (portrait, period plate, house picture). One left edge, one title size and one title
+// height on every page; only Domů's cover differs. A new page type uses this and passes its own slots.
+// Slots: top (replaces the crumb row), eyebrow, title-after (inside the title, e.g. a "?" button), default, figure.
+import Crumb from './Crumb.astro';
+import type { Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  crumb?: { label: string; href?: string }[];
+  as?: 'h1' | 'h2';            // h2 when the head sits inside another page (the card under the fan)
+  titleId?: string;
+  titleLang?: string;
+  vt?: string;                 // view-transition target name (a name or photo from the clicked link lands here)
+  pagefindTitle?: boolean;
+  figPhone?: 'first' | 'last'; // where the figure goes on a phone: a portrait above the name, a plate below the lead
+  compact?: boolean;           // no reserved top row and no page padding (inside a card)
+  unsure?: boolean;            // an uncertain reading: dotted underline (PersonHead adds the popover button)
+  open?: { href: string; dir?: 'past' | 'present'; vt?: string };  // a preview's title opens the page (item 6)
+  class?: string;
+}
+const { lang, title, crumb, as = 'h1', titleId, titleLang, vt, pagefindTitle, figPhone = 'last', compact, unsure, open, class: cls } = Astro.props;
+const Title = as;
+const hasFig = Astro.slots.has('figure');
+const hasTop = Astro.slots.has('top') || (crumb && crumb.length > 0);
+---
+<header class:list={['page-head', cls, { 'has-fig': hasFig, 'fig-first': hasFig && figPhone === 'first', 'is-compact': compact }]}>
+  <div class="pg-copy">
+    {!compact && <div class="pg-top">{hasTop && (Astro.slots.has('top') ? <slot name="top" /> : <Crumb lang={lang} items={crumb!} />)}</div>}
+    {Astro.slots.has('eyebrow') && <div class="pg-eyebrow" data-pagefind-ignore><slot name="eyebrow" /></div>}
+    <Title class:list={['pg-title', { 'is-unsure': unsure }]} id={titleId} lang={titleLang} data-vt-target={vt} data-pagefind-meta={pagefindTitle ? 'title' : undefined}>{open ? <a class="pg-title-link" href={open.href} data-dir={open.dir}><span data-vt={open.vt}>{title}</span></a> : title}<slot name="title-after" /></Title>
+    <slot />
+  </div>
+  {hasFig && <div class="pg-fig"><slot name="figure" /></div>}
+</header>

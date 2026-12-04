@@ -1,5 +1,7 @@
 // Nahrání hotového webu (dist/) na Cloudflare – spouští ho `npm run nasadit-cloudflare` po exportu a buildu.
-// wrangler.jsonc a bránu cloudflare/worker.js vyrábí tools/export_web.py. Po nahrání spustí kontrolu
+// Brána je brana/worker.js (rodinná otázka, odkaz pro rodinu, schránka Doplnit). Před nahráním doplní do
+// wrangler.jsonc název webu a úložiště KV pro Doplnit (založí ho), po nahrání nastaví tajné hodnoty brány
+// (otázka, otisk odpovědi, klíč) z data/web.json → „prihlaseni“. Odpověď sama se nikam neukládá. Po nahrání spustí kontrolu
 // scripts/overit.mjs na adrese, kterou wrangler vypíše (https://<web>.<subdoména>.workers.dev; web = cloudflare.web
 // z data/web.json, výchozí „rodokmen“).
 //
@@ -21,6 +23,8 @@ const PLATNY = /^[a-z0-9](?:[a-z0-9-]{0,48}[a-z0-9])?$/;
 
 // Název webu (worker) z wrangler.jsonc, které vyrábí export (první řádek je komentář).
 function nazevWebu() {
+  const web = nactiWeb();
+  if (web.cloudflare?.web) return web.cloudflare.web;
   try {
     return JSON.parse(readFileSync("wrangler.jsonc", "utf8").replace(/^\s*\/\/.*$/gm, "")).name || "rodokmen";
   } catch {
@@ -73,9 +77,34 @@ if (argv.length) {
   process.exit(2);
 }
 
-if (!existsSync("wrangler.jsonc") || !existsSync("cloudflare/worker.js")) {
-  console.error("CHYBA: chybí wrangler.jsonc nebo cloudflare/worker.js – spusť `npm run nasadit-cloudflare` (vyrobí je export).");
+if (!existsSync("wrangler.jsonc") || !existsSync("brana/worker.js")) {
+  console.error("CHYBA: chybí wrangler.jsonc nebo brana/worker.js – aktualizuj projekt (novy_projekt.py) a spusť znovu.");
   process.exit(1);
+}
+const prihlaseni = nactiWeb().prihlaseni || {};
+const odpovedi = (Array.isArray(prihlaseni.odpoved) ? prihlaseni.odpoved : [prihlaseni.odpoved])
+  .map((x) => String(x ?? "").trim()).filter(Boolean);
+if (!prihlaseni.otazka || !odpovedi.length) {
+  console.error('CHYBA: v data/web.json chybí "prihlaseni": {"otazka": "…", "odpoved": "…"} (víc odpovědí jako seznam).',
+    "Web na Cloudflare je vždy za rodinnou otázkou.");
+  process.exit(1);
+}
+// název webu a úložiště pro Doplnit do wrangler.jsonc (komentáře v souboru zůstanou)
+{
+  let w = readFileSync("wrangler.jsonc", "utf8");
+  w = w.replace(/("name"\s*:\s*")[^"]*(")/, `$1${nazevWebu()}$2`);
+  if (w.includes("DOPLN_ID_KV")) {
+    const r = npxSync(["-y", "wrangler@4", "kv", "namespace", "create", "DOPLNENI"], { encoding: "utf8" });
+    const id = ((r.stdout || "") + (r.stderr || "")).match(/\b[0-9a-f]{32}\b/);
+    if (r.status !== 0 || !id) {
+      console.error((r.stdout || "") + (r.stderr || ""), "\nCHYBA: úložiště pro Doplnit (KV) se nepodařilo založit.",
+        "Přihlášení: `npx -y wrangler@4 login`, pak znovu.");
+      process.exit(1);
+    }
+    w = w.replace("DOPLN_ID_KV", id[0]);
+    console.log(`Založeno úložiště pro Doplnit (KV ${id[0]}).`);
+  }
+  writeFileSync("wrangler.jsonc", w);
 }
 
 const zaklad = subdomenaZWebu();
@@ -142,6 +171,24 @@ if (!adresa) {
   process.exit(0);
 }
 writeFileSync(resolve(".wrangler", "adresa.txt"), adresa + "\n");   // pro pozdější `npm run overit`
+
+// Tajné hodnoty brány. Bez nich brána odpovídá 503 (web zůstane zavřený), proto až po nahrání.
+// Klíč (RODINA_KLIC) jen poprvé: nový klíč odhlásí všechny.
+const { answerHash } = await import("../brana/spolecne.js");
+const tajne = { RODINA_OTAZKA: String(prihlaseni.otazka), RODINA_OTISK: (await Promise.all(odpovedi.map(answerHash))).join(",") };
+const seznam = npxSync(["-y", "wrangler@4", "secret", "list", "--name", webNazev, "--format", "json"], { encoding: "utf8" });
+const mame = new Set((() => { try { return JSON.parse(seznam.stdout).map((x) => x.name); } catch { return []; } })());
+if (!mame.has("RODINA_KLIC")) {
+  tajne.RODINA_KLIC = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+for (const [jmeno, hodnota] of Object.entries(tajne)) {
+  const r = npxSync(["-y", "wrangler@4", "secret", "put", jmeno, "--name", webNazev], { input: hodnota, encoding: "utf8" });
+  if (r.status !== 0) {
+    console.error((r.stderr || "") + `\nCHYBA: tajnou hodnotu ${jmeno} se nepodařilo nastavit. Web zůstává zavřený (503); spusť nasazení znovu.`);
+    process.exit(1);
+  }
+}
+console.log("Brána nastavená (otázka, otisk odpovědi" + (tajne.RODINA_KLIC ? ", nový klíč)." : ")."));
 console.log(`\nWeb je nahraný: ${adresa}`);
 const r = spawnSync("node", ["scripts/overit.mjs", "--url", adresa], { stdio: "inherit" });
 process.exit(r.status ?? 1);

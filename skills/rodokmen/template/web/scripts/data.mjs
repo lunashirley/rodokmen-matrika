@@ -1,27 +1,44 @@
-// `npm run data`: spustí ../tools/export_web.py prvním funkčním Pythonem 3.
-// macOS/Linux: python3; Windows: python nebo py -3 („python3“ tam bývá jen nefunkční alias z Microsoft Store).
-// -X utf8: s -I se proměnná PYTHONUTF8 ignoruje, na Windows by jinak výstup a soubory byly v cp1250.
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+// `npm run data`: refresh the export the site reads.
+//  1. Runs ../tools/export_web.py (Windows: python -I -X utf8, since -I ignores PYTHONUTF8). It writes straight into
+//     this folder: src/data/site.json, src/generated/*.md, public/img/ and public/zdroje/ (all gitignored).
+//  2. Checks that site.json has schemaVersion 2 or higher (tools/export_struktura.py adds the fields the site needs).
+//  3. Makes the small WebP copies of new or changed photos (scripts/thumbs.mjs).
+// Flag --jen-kopie: skip step 1 and only check (the export is fresh already, e.g. a research round just ran it).
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { readSite } from './site-check.mjs';
+import { makeThumbs } from './thumbs.mjs';
 
-// Astro 7 potřebuje Node ≥ 22.12 – říct to hned a srozumitelně, ne až chybou při `astro build`.
-const [maj, min] = process.versions.node.split(".").map(Number);
-if (maj < 22 || (maj === 22 && min < 12)) {
-  console.error(`CHYBA: web potřebuje Node 22.12 nebo novější, tady je ${process.versions.node}. Nainstaluj aktuální ` +
-    "Node LTS (macOS: brew install node, Windows: winget install OpenJS.NodeJS.LTS, pak restart Claude Code) a spusť znovu.");
+const here = (p) => fileURLToPath(new URL(p, import.meta.url));
+const args = process.argv.slice(2);
+
+function runExport() {
+  const script = here('../../tools/export_web.py');
+  const candidates = process.platform === 'win32' ? [['python'], ['py', '-3'], ['python3']] : [['python3'], ['python']];
+  for (const [cmd, ...pre] of candidates) {
+    const probe = spawnSync(cmd, [...pre, '-c', 'import sys; sys.exit(sys.version_info < (3, 9))'], { stdio: 'ignore' });
+    if (probe.status !== 0) continue;
+    const run = spawnSync(cmd, [...pre, '-I', '-X', 'utf8', script, ...args.filter((a) => a !== '--jen-kopie')], { stdio: 'inherit' });
+    return run.status ?? 1;
+  }
+  console.error('Python 3.9+ not found (python, py -3 or python3). Install it from python.org and try again.');
+  return 1;
+}
+
+if (!args.includes('--jen-kopie')) {
+  const status = runExport();
+  if (status !== 0) {
+    console.error(`\nThe export (tools/export_web.py) failed with exit code ${status}.`);
+    process.exit(status);
+  }
+}
+
+try {
+  const site = readSite(here('../src/data/site.json'), 'Run `npm run data` (it runs the export).');
+  const people = Object.keys(site.people || {}).length;
+  console.log(`web: export ready (schemaVersion ${site.schemaVersion}, ${people} people, ${site.viewers?.length ?? 0} viewers).`);
+  makeThumbs();
+} catch (e) {
+  console.error(`web: ${e.message}`);
   process.exit(1);
 }
-
-const script = fileURLToPath(new URL("../../tools/export_web.py", import.meta.url));
-const candidates = process.platform === "win32"
-  ? [["python"], ["py", "-3"], ["python3"]]
-  : [["python3"], ["python"]];
-
-for (const [cmd, ...pre] of candidates) {
-  const probe = spawnSync(cmd, [...pre, "-c", "import sys; sys.exit(sys.version_info < (3, 9))"], { stdio: "ignore" });
-  if (probe.status !== 0) continue;
-  const run = spawnSync(cmd, [...pre, "-I", "-X", "utf8", script, ...process.argv.slice(2)], { stdio: "inherit" });
-  process.exit(run.status ?? 1);
-}
-console.error("Nenašel jsem Python 3.9+ (python3, python ani py -3). Nainstalujte ho (python.org) a zkuste to znovu.");
-process.exit(1);

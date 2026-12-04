@@ -1,0 +1,74 @@
+---
+// Vzpomínky (/pribehy/vzpominky/): every family memory (data/vzpominky.json), grouped by the person it is about in
+// tree order, each group headed by a link to that person (#<slug> anchors). Same quote style and credit logic as the
+// Vzpomínky section of a person page (components/person/Memories.astro); that section stays where it is.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import TrNote from '../components/TrNote.astro';
+import '../styles/person.css';
+import '../styles/pribehy.css';
+import { site } from '../lib/site';
+import { link } from '../lib/links';
+import { memoryQuote } from '../lib/plain';
+import { addMemRel, lineVars, relationMap, who, yearsOf } from '../lib/people';
+import { memoryCredit } from '../lib/memories';
+import { localized, pageNote } from '../lib/translations';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const quote = (text: string, verbatim: boolean, l: Lang) => memoryQuote(text, verbatim, l, lang);
+const viewerOf = (slug?: string) => site.viewers.find((v) => v.slug === slug)?.id;
+const mems = (site.memories ?? []).map((m) => ({
+  ...m, loc: localized(`memory:${m.id}`, { text: m.text, verbatim: m.verbatim }, lang), by: t('memory.by', { who: memoryCredit(m.teller, lang) }), year: m.told.slice(0, 4), tv: viewerOf(m.teller.slug),
+}));
+// Tree order: ancestors by k, then living relatives in export order.
+const order = (s: string) => site.people[s]?.k ?? 1e6;
+const groups = [...new Set(mems.flatMap((m) => m.people))].filter((s) => who(s)).sort((a, b) => order(a) - order(b))
+  .map((s) => ({ w: who(s)!, items: mems.filter((m) => m.people.includes(s)) }));
+const tellerViewers = [...new Set(mems.map((m) => m.tv).filter((x): x is string => !!x))];
+const viewerCss = tellerViewers.map((v) => `html[data-viewer="${v}"] .mem[data-tv="${v}"] .mem-by-me{display:block}html[data-viewer="${v}"] .mem[data-tv="${v}"] .mem-by-else{display:none}`).join('');
+const tellers = [...new Set(mems.map((m) => m.teller.slug).filter((x): x is string => !!x))];
+const relData = addMemRel(relationMap(tellers, lang), tellers);
+const relJson = JSON.stringify(relData).replace(/</g, '\\u003c');
+const notes = pageNote(mems.map((m) => m.loc));
+---
+<Base lang={lang} path="/pribehy/vzpominky/" nav="stories" title={t('memories.title')}>
+  <div class="wrap">
+    <PageHead lang={lang} crumb={[{ label: t('nav.stories'), href: link.stories(lang) }]} title={t('memories.title')}>
+      <p class="muted num">{t.n('n.memories', mems.length)}</p>
+      <TrNote lang={lang} notes={notes} />
+    </PageHead>
+    <SubNav lang={lang} section="stories" current="memories" />
+    {viewerCss && <style is:inline set:html={viewerCss} />}
+    <div data-pagefind-body data-pagefind-meta="typ:story">
+      {groups.map(({ w, items }) => (
+        <section class="sec mem-group" style={lineVars(w.line)}>
+          <div class="sec-h"><h2 id={w.slug}><a href={`${link.person(lang, w.slug)}#vzpominky`}>{w.name}</a> <span class="num muted">{yearsOf(w, lang)}</span></h2></div>
+          <div class="memories">
+            {items.map((m) => (
+              <figure class="mem" data-tv={m.tv}>
+                <blockquote class="mem-q" lang={m.loc.cz ? 'cs' : undefined}>
+                  <p set:html={quote(m.loc.text, m.loc.verbatim, m.loc.cz ? 'cs' : lang)} />
+                </blockquote>
+                <figcaption class="mem-by" data-pagefind-ignore>
+                  <span class="mem-by-else" set:html={`${m.by}, <span class="num">${m.year}</span>`} />
+                  {m.tv && <span class="mem-by-me" set:html={t('memory.mine', { year: `<span class="num">${m.year}</span>` })} />}
+                </figcaption>
+                {lang !== 'cs' && !m.loc.cz && (
+                  <details class="mem-cz">
+                    <summary>{t('memory.cz_original')}</summary>
+                    <p lang="cs" set:html={quote(m.text, m.verbatim, 'cs')} />
+                  </details>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+  <script type="application/json" id="rel-map" set:html={relJson} />
+</Base>

@@ -1,0 +1,40 @@
+---
+// Evidence badge: the shape names the source, the colour comes second.
+// A native popover explains it in one sentence and, for a register entry, opens the record drawer.
+import { useT, type Key, type Lang } from '../../i18n';
+import type { RecordEntry } from '../../lib/site';
+import type { SourceKind } from '../../lib/events';
+
+export type BadgeKind = SourceKind;
+interface Props { kind: BadgeKind; lang: Lang; long?: boolean; entry?: RecordEntry; src?: string; note?: string }
+const { kind, lang, long = false, entry, src, note } = Astro.props;
+const t = useT(lang);
+const counter = globalThis as { __ftPop?: number };
+counter.__ftPop = (counter.__ftPop ?? 0) + 1;
+const id = `pop-${counter.__ftPop}`;
+const GLYPH: Record<BadgeKind, string> = {
+  doc: '<rect x="1" y="1" width="14" height="10" rx="1" pathLength="60"/><path d="M4 4.5h8M4 7.5h5"/>',
+  land: '<path d="M2 1.5h9.5a2 2 0 0 1 2 2V10.5H4a2 2 0 0 1-2-2zM2 8.5a2 2 0 0 1 2-2h9.5M5 4h5"/>',
+  fam: '<path d="M8 2.6C6 1.4 3.6 1.3 1.4 1.9v8.4c2.2-.6 4.6-.5 6.6.7 2-1.2 4.4-1.3 6.6-.7V1.9C12.4 1.3 10 1.4 8 2.6zM8 2.6V11"/>',
+  grave: '<path d="M3 11h10M4.5 11V5a3.5 3.5 0 0 1 7 0v6M8 4v4M6.5 5.5h3"/>',
+  prob: '<rect x="1" y="1" width="14" height="10" rx="1" pathLength="60" stroke-dasharray="3 2.4"/>',
+  mh: '<rect x="1" y="1" width="11" height="10" rx="1" stroke-dasharray="1 2"/><path d="M9 6h6.2M13 3.8 15.2 6 13 8.2"/>',
+  est: '<path d="M2 9.5h12M4 9.5V5M8 9.5V2.5M12 9.5V6" stroke-dasharray="2 1.6"/>',
+};
+const label = t(`badge.${kind}${long ? '_long' : ''}` as Key);
+const title = t(`badge.${kind}_long` as Key);
+---
+<button type="button" class:list={['badge', { lg: long }]} data-st={kind === 'land' ? 'doc' : kind} popovertarget={id} style={`anchor-name:--${id}`}>
+  <svg class="bg" viewBox="0 0 16 12" aria-hidden="true" set:html={GLYPH[kind]} /><span>{label}</span>
+</button>
+<div class="pop" id={id} popover style={`position-anchor:--${id}`} role="dialog" aria-label={title}>
+  <button type="button" class="pop-x" popovertarget={id} popovertargetaction="hide" aria-label={t('picker.close')}>×</button>
+  <h4>{title}</h4>
+  <p>{note || t(`badge.${kind}_text` as Key)}</p>
+  {src && <p class="src">{src}</p>}
+  {entry && (
+    <button type="button" class="btn ghost" data-record={entry.key} popovertarget={id} popovertargetaction="hide">
+      {t('badge.show_entry')} <span class="arrow" aria-hidden="true"></span>
+    </button>
+  )}
+</div>

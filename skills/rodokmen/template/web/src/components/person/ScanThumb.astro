@@ -1,0 +1,18 @@
+---
+// A small window onto a register crop, slid so the boxed spot is in the middle; opens the record drawer.
+// strip = the wide version in the person header (the handwriting as portrait).
+import Pencil from './Pencil.astro';
+import { img } from '../../lib/links';
+import type { RecordEntry } from '../../lib/site';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { entry: RecordEntry; lang: Lang; strip?: boolean }
+const { entry, lang, strip = false } = Astro.props;
+const t = useT(lang);
+const b = entry.boxes[0] ?? [0, 0, 1, 1];
+const cx = ((b[0] + b[2]) / 2).toFixed(3);
+---
+<button type="button" class:list={[strip ? 'scan-strip' : 'scan-thumb', 'tap']} data-record={entry.key} style={`--cx:${cx}`}
+  aria-label={t('person.show_entry', { title: entry.title })}>
+  <span class="st-in"><img src={img(entry.key)} alt="" loading={strip ? 'eager' : 'lazy'} data-ar /><Pencil boxes={entry.boxes} class={strip ? 'thin' : 'thin on-scroll'} /></span>
+</button>

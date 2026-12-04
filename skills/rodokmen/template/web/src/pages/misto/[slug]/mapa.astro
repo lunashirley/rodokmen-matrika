@@ -1,0 +1,8 @@
+---
+import MapaView from '../../../views/MapaView.astro';
+import { mapSlugs } from '../../../lib/house-map';
+
+export const getStaticPaths = () => mapSlugs().map((slug) => ({ params: { slug } }));
+const { slug } = Astro.params;
+---
+<MapaView lang="cs" slug={slug!} />

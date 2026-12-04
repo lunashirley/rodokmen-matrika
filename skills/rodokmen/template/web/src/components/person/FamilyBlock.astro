@@ -1,0 +1,78 @@
+---
+// "Rodina": parents, partners and children as person rows, plus side relatives. The card under the fan
+// (card: true) drops the side relatives and the section id.
+import PersonRow from './PersonRow.astro';
+import { site, type RecordEntry } from '../../lib/site';
+import { familySlugs, records, who } from '../../lib/people';
+import { dateWords } from '../../lib/dates';
+import { plainHtml } from '../../lib/plain';
+import { familyText } from '../../lib/clean';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string; card?: boolean }
+const { lang, slug, card = false } = Astro.props;
+const t = useT(lang);
+const p = site.people[slug];
+const sex = p.sex;
+const dataLang = lang === 'cs' ? undefined : 'cs';
+const { spouses, kids } = familySlugs(p);
+const parentText = (which: 'father' | 'mother') => which === 'father'
+  ? t(p.fatherUnknown ? 'person.father_unnamed' : 'person.father_unknown')
+  : t('person.mother_unknown');
+const kindWord = (r: RecordEntry) => t(`rec.kind_${r.kind}` as Key);
+const recSrc = (r: RecordEntry) => [kindWord(r), r.when ? dateWords(r.when, lang) : r.y].filter(Boolean).join(', ') + (r.vdesc ? `. ${r.vdesc}` : '');
+// Relatives: a compact row each (name and years, like the parent rows), the research text in one closed fold.
+const sides = p.side.map((s) => {
+  const name = familyText(s.name);
+  const m = name.match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  return {
+    name: m ? m[1] : name, years: m ? m[2] : '', text: familyText(s.text),
+    recs: (s.records ?? []).map((k) => records.get(k)).filter((r): r is RecordEntry => !!r),
+  };
+});
+---
+<section class="sec" id={card ? undefined : 'rodina'}>
+  <div class="sec-h"><h2>{t('person.family')}</h2></div>
+  <div class="fam-grid">
+    <div class="fam-col">
+      <h3 class="eyebrow">{t('person.parents')}</h3>
+      <div class="fam-list">
+        {p.father && who(p.father) ? <PersonRow slug={p.father} lang={lang} dir="past" /> : <div class="prow empty"><span></span><span><span class="pr-name">{parentText('father')}</span></span><span></span></div>}
+        {p.mother && who(p.mother) ? <PersonRow slug={p.mother} lang={lang} dir="past" /> : <div class="prow empty"><span></span><span><span class="pr-name">{parentText('mother')}</span></span><span></span></div>}
+      </div>
+    </div>
+    {(spouses.length > 0 || kids.length > 0) && (
+      <div class="fam-col">
+        <h3 class="eyebrow">{t.g('person.partner_children', sex)}</h3>
+        <div class="fam-list">
+          {spouses.map((s) => <PersonRow slug={s} lang={lang} />)}
+          {kids.map((s) => <PersonRow slug={s} lang={lang} dir="present" />)}
+        </div>
+      </div>
+    )}
+  </div>
+  {!card && sides.length > 0 && (
+    <Fragment>
+      <h3 class="eyebrow" style="margin-top: var(--sp-6)">{t('person.side')}</h3>
+      <div class="side-rows" lang={dataLang}>
+        {sides.map((s) => <div class="side-row"><span class="side-n" set:html={plainHtml(s.name, lang)} />{s.years && <span class="side-y num" set:html={plainHtml(s.years, lang)} />}</div>)}
+      </div>
+      {sides.some((s) => s.text || s.recs.length) && (
+        <details class="fold side-fold">
+          <summary><span>{t('person.side_fold')}</span></summary>
+          <div class="fold-in" lang={dataLang}>
+            {sides.filter((s) => s.text || s.recs.length).map((s) => (
+              <div class="side-item">
+                <h4><span set:html={plainHtml(s.name, lang)} />{s.years && <Fragment> <span class="num" set:html={`(${plainHtml(s.years, lang)})`} /></Fragment>}</h4>
+                {s.text && <p set:html={plainHtml(s.text, lang)} />}
+                {s.recs.map((r) => (
+                  <button type="button" class="more" data-record={r.key}>{recSrc(r)} <span class="arrow" aria-hidden="true"></span></button>
+                ))}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+    </Fragment>
+  )}
+</section>

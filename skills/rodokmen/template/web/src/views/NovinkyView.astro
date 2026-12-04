@@ -1,0 +1,176 @@
+---
+// Co přibylo (/archiv/co-pribylo/, "what changed / what was added when reviewing it after some
+// time"): one fold per day, newest first, with its counts in the summary; inside, in this order: family memories
+// (quotes), questions resolved that day, animated photos, photos and documents, houses, timeline cards, register
+// entries, people and the corrections to names and proof (lib/novinky.ts). Long groups fold after a few items.
+// The newest days are open. A row of a register entry opens the record drawer like on the Archiv hub.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import '../styles/person.css';   // .mem quotes
+import '../styles/archiv.css';
+import { site } from '../lib/site';
+import { DAYS, dayCounts, dayWords } from '../lib/novinky';
+import { lineVars, who, yearsOf } from '../lib/people';
+import { dateWords, yearShort } from '../lib/dates';
+import { placeName } from '../lib/places';
+import { esc, memoryQuote, plainHtml } from '../lib/plain';
+import { localized } from '../lib/translations';
+import { link } from '../lib/links';
+import { printSrc } from '../lib/clips';
+import { useT, type Key, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const OPEN = 3;
+const MEM_MAX = 4, REC_MAX = 5, PPL_MAX = 8;
+const mems = (d: (typeof DAYS)[number]) => d.memories.map((m) => ({
+  ...m, loc: localized(`memory:${m.id}`, { text: m.text, verbatim: m.verbatim }, lang),
+  by: t('memory.by', { who: esc(who(m.teller.slug)?.name ?? m.teller.name ?? '') }), year: m.told.slice(0, 4),
+  ppl: m.people.map((s) => who(s)).filter((w): w is NonNullable<ReturnType<typeof who>> => !!w),
+}));
+const quote = (text: string, verbatim: boolean, l: typeof lang) => memoryQuote(text, verbatim, l, lang);
+const note = (d: Day) => {
+  const n = site.novinky?.[d.date];
+  const text = n?.[lang] ?? n?.cs;
+  return text ? { text, lang: n?.[lang] ? undefined : 'cs' } : null;
+};
+const status = (st: string) => t(`news.st_${st}` as Key);
+---
+<Base lang={lang} path="/archiv/co-pribylo/" nav="archive" title={t('sub.archive_news')}>
+  <div class="wrap">
+    <PageHead lang={lang} crumb={[{ label: t('nav.archive'), href: link.archive(lang) }]} title={t('sub.archive_news')}></PageHead>
+    <SubNav lang={lang} section="archive" current="news" />
+    {DAYS.length === 0 && <p class="muted">{t('news.none')}</p>}
+    <div class="nv-days">
+      {DAYS.map((d, i) => {
+        const nt = note(d);
+        return (
+          <details class="fold nv-day" id={`d-${d.date}`} open={i < OPEN}>
+            <summary><h2>{dayWords(d.date, lang)}</h2><span class="nv-n">{dayCounts(d, t)}</span></summary>
+            <div class="fold-in">
+              {nt && <p class="nv-note" lang={nt.lang}>{nt.text}</p>}
+              {d.memories.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('person.memories')}</h3>
+                  {(() => {
+                    const all = mems(d);
+                    const card = (m: (typeof all)[number]) => (
+                      <figure class="mem nv-mem">
+                        <blockquote class="mem-q" lang={m.loc.cz ? 'cs' : undefined}><p set:html={quote(m.loc.text, m.loc.verbatim, m.loc.cz ? 'cs' : lang)} /></blockquote>
+                        <figcaption class="mem-by"><span set:html={`${m.by}, <span class="num">${m.year}</span>`} /> {m.ppl.map((w, j) => <Fragment>{j > 0 && ' · '}<a href={`${link.person(lang, w.slug)}#vzpominky`}>{w.name} <span class="arrow" aria-hidden="true"></span></a></Fragment>)}</figcaption>
+                      </figure>
+                    );
+                    return (
+                      <Fragment>
+                        {all.slice(0, MEM_MAX).map(card)}
+                        {all.length > MEM_MAX && (
+                          <details class="fold nv-more"><summary>{t('news.more_mem', { n: String(all.length - MEM_MAX) })}</summary><div class="fold-in">{all.slice(MEM_MAX).map(card)}</div></details>
+                        )}
+                      </Fragment>
+                    );
+                  })()}
+                </section>
+              )}
+              {d.solved.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.solved')}</h3>
+                  <ul class="nv-list nv-solved">{d.solved.map((q) => <li><a href={link.open(lang, q.id)} lang={cz} set:html={plainHtml(q.title, lang)} /><span class="nv-m" lang={cz} set:html={plainHtml(q.answer, lang)} /></li>)}</ul>
+                </section>
+              )}
+              {d.clips.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.clips')}</h3>
+                  <div class="ar-shots">{d.clips.map((c) => (
+                    <figure class="nv-clipcard">
+                      <a href={`${link.person(lang, c.slug)}#fotky`} class="print nv-clip">
+                        <img src={c.thumb} alt={c.slugs.map((s) => who(s)!.name).join(', ')} loading="lazy" /><span class="print-play" aria-hidden="true"></span>
+                      </a>
+                      <figcaption>{c.slugs.map((s, i) => <>{i > 0 && ', '}<a href={`${link.person(lang, s)}#fotky`}>{who(s)!.name}</a></>)}</figcaption>
+                    </figure>
+                  ))}</div>
+                </section>
+              )}
+              {d.photos.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('sub.archive_photos')}</h3>
+                  <div class="ar-shots">{d.photos.map((p) => <a href={link.photos(lang, p.img)} class="print"><img src={printSrc(p.img)} alt={p.caption} lang={cz} loading="lazy" /></a>)}</div>
+                </section>
+              )}
+              {d.houses.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.houses')}</h3>
+                  <ul class="nv-list">{d.houses.map((h) => <li><a href={link.house(lang, h.place, h.cp)}>{t('news.house', { place: h.obec, cp: String(h.cp) })}</a>{h.stav_text && <span class="nv-m" lang={cz}>{h.stav_text}</span>}</li>)}</ul>
+                </section>
+              )}
+              {d.events.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.events')}</h3>
+                  <ul class="nv-list">{d.events.map((e) => <li><span class="nv-y num">{yearShort(e.date!, lang)}</span><a href={`${link.era(lang, e.era)}#u-${e.n}`} lang={cz}>{e.nadpis}</a></li>)}</ul>
+                </section>
+              )}
+              {d.records.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.records')}</h3>
+                  <ul class="rec-index">
+                    {d.records.slice(0, REC_MAX).map((x) => (
+                      <li><a class="ri" href={link.record(lang, x.r.key)} data-record={x.r.key}>
+                        <span class="ri-y num">{x.y ?? '?'}</span>
+                        <span class="ri-k" data-k={x.r.kind}>{t(`rec.kind_${x.r.kind}` as Key)}</span>
+                        <span class="ri-t" lang={cz} set:html={plainHtml(x.r.title, lang)} />
+                        <span class="ri-m">{[x.r.when ? dateWords(x.r.when, lang) : '', placeName(x.r.place, x.r.vdesc)].filter(Boolean).join(' · ')}</span>
+                      </a></li>
+                    ))}
+                  </ul>
+                  {d.records.length > REC_MAX && (
+                    <details class="fold nv-more">
+                      <summary>{t('news.more_rec', { n: String(d.records.length - REC_MAX) })}</summary>
+                      <div class="fold-in"><ul class="rec-index">
+                        {d.records.slice(REC_MAX).map((x) => (
+                          <li><a class="ri" href={link.record(lang, x.r.key)} data-record={x.r.key}>
+                        <span class="ri-y num">{x.y ?? '?'}</span>
+                        <span class="ri-k" data-k={x.r.kind}>{t(`rec.kind_${x.r.kind}` as Key)}</span>
+                        <span class="ri-t" lang={cz} set:html={plainHtml(x.r.title, lang)} />
+                        <span class="ri-m">{[x.r.when ? dateWords(x.r.when, lang) : '', placeName(x.r.place, x.r.vdesc)].filter(Boolean).join(' · ')}</span>
+                      </a></li>
+                        ))}
+                      </ul></div>
+                    </details>
+                  )}
+                </section>
+              )}
+              {d.people.length > 0 && (() => {
+                const chips = d.people.map((w) => <a class="chip-p" href={link.person(lang, w.slug)} style={lineVars(w.line)}><span class="line-dot" aria-hidden="true"></span>{w.name}<span class="yrs">{yearsOf(w, lang)}</span></a>);
+                return (
+                  <section class="nv-g">
+                    <h3>{t('news.people')}</h3>
+                    {d.people.length > PPL_MAX
+                      ? <details class="fold nv-more"><summary>{t('news.more_ppl', { n: String(d.people.length) })}</summary><div class="fold-in"><div class="chips">{chips}</div></div></details>
+                      : <div class="chips">{chips}</div>}
+                  </section>
+                );
+              })()}
+              {d.changes.length > 0 && (
+                <section class="nv-g">
+                  <h3>{t('news.changes')}</h3>
+                  <ul class="nv-list">
+                    {d.changes.map((c) => c.field === 'name'
+                      ? <li><span lang={cz}>{c.from}</span> → <a href={link.person(lang, c.slug)} lang={cz}>{c.to}</a><span class="nv-m num">{yearsOf(who(c.slug)!, lang)}</span></li>
+                      : <li><a href={link.person(lang, c.slug)}>{who(c.slug)!.name}</a>: {status(c.from)} → {status(c.to)}</li>)}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  </div>
+  <dialog class="drawer" id="record-drawer" aria-labelledby="drawer-title"></dialog>
+</Base>
+
+<script>
+  import '../scripts/person.ts';
+</script>

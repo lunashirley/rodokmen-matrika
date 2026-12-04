@@ -1,0 +1,26 @@
+---
+// "Cesta k tobě": the chain of people from the viewer to this person, each step a link.
+// Rendered once per viewer; Base.astro's ftApplyViewer shows the one for the viewer picked on this device.
+// Long chains fold on the phone to the first step, "…" and the last three.
+import { VIEWER_IDS, pathSteps } from '../../lib/people';
+import { link } from '../../lib/links';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { slug: string; lang: Lang }
+const { slug, lang } = Astro.props;
+const t = useT(lang);
+const paths = VIEWER_IDS.map((id) => ({ id, steps: pathSteps(id, slug, lang) })).filter((x) => x.steps.length > 1);
+---
+{paths.map(({ id, steps }) => (
+  <nav data-pagefind-ignore class:list={['path', { collapsed: steps.length > 4 }]} data-path-for={id} hidden={id !== 'nobody'} aria-label={t('person.path_label')}>
+    <span class="path-k">{t('person.path_label')}</span>
+    <ol>
+      {steps.map((s, i) => i === 0
+        ? <li><span class="path-me">{s.label}</span></li>
+        : i === steps.length - 1
+          ? <li aria-current="page"><span>{s.label}</span></li>
+          : <li><a href={link.person(lang, s.slug!)}>{s.label}</a></li>)}
+      {steps.length > 4 && <li class="path-more"><button type="button" aria-label={t('person.path_more')}>…</button></li>}
+    </ol>
+  </nav>
+))}

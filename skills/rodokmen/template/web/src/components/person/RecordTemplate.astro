@@ -1,0 +1,14 @@
+---
+// Drawer content for one register entry, kept in a <template> until src/scripts/person.ts opens it
+//. The content itself is RecordBody,
+// which the record's own page (/zapis/<key>/) shows too; pages without the template fetch it from there.
+import RecordBody from './RecordBody.astro';
+import type { RecordEntry } from '../../lib/site';
+import type { Lang } from '../../i18n';
+
+interface Props { entry: RecordEntry; lang: Lang }
+const { entry, lang } = Astro.props;
+---
+<template id={`rec-${entry.key}`}>
+  <RecordBody entry={entry} lang={lang} />
+</template>

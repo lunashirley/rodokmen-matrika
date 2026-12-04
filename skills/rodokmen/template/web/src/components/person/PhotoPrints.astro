@@ -1,0 +1,69 @@
+---
+// "Fotky a dokumenty": prints that open the lightbox, the same section on the person page, the living relative's
+// page and the Strom card. A photo with an AI-animated version (clips.ts) comes first, carries a play mark and the AI
+// label, and its lightbox entry offers "Původní fotka | Oživená (AI)"; the print shows the clip's cover frame when it
+// has one (clips.ts printSrc), the lightbox opens on the photo.
+import { photosOfSlug, who } from '../../lib/people';
+import { img, link } from '../../lib/links';
+import { familyText } from '../../lib/clean';
+import { sentences } from '../../lib/plain';
+import { useT, type Lang } from '../../i18n';
+import { clipData, clipOf, printSrc } from '../../lib/clips';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const dataLang = lang === 'cs' ? undefined : 'cs';
+const photos = photosOfSlug(slug)
+  .map((ph) => ({ ...ph, clip: clipOf(ph.img, slug) }))
+  .sort((a, b) => Number(!!b.clip) - Number(!!a.clip));
+// Tile captions: the descriptive sentences clamp to two lines; a sentence that asks something ("?" or "zatím nevíme")
+// shows in full under them, marked as a question (.print-ask).
+const ASKS = /(?<!\()\?(?!\))|zatím nevíme/i;   // "(?)" marks an uncertain reading, not a question
+const MAX = 8;
+const tiles = photos.map((ph) => {
+  const parts = sentences(familyText(ph.caption));
+  return { ph, desc: parts.filter((x) => !ASKS.test(x)).join(' '), asks: parts.filter((x) => ASKS.test(x)) };
+});
+const photoData = photos.map((ph) => ({
+  src: img(ph.img), caption: familyText(ph.caption),
+  people: (ph.people ?? []).map((s) => who(s)).filter((x) => x).map((x) => ({ href: link.person(lang, x!.slug), name: x!.name })),
+  ...(ph.clip && { clip: clipData(ph.clip, lang) }),
+}));
+---
+{photos.length > 0 && (
+  <section class="sec" id="fotky">
+    <div class="sec-h"><h2>{t('person.photos')}</h2><span class="muted num">{photos.length}</span></div>
+    <div data-photos={JSON.stringify(photoData)}>
+      {[tiles.slice(0, MAX), tiles.slice(MAX)].map((group, g) => {
+        const grid = (
+          <div class="prints tiles">
+            {group.map(({ ph, desc, asks }, j) => {
+              const i = g * MAX + j;
+              return (
+                <figure class:list={['print', { 'has-clip': ph.clip }]}>
+                  <button type="button" data-photo={i} aria-label={t('person.enlarge', { caption: familyText(ph.caption) })}>
+                    <img src={printSrc(ph.img, ph.clip)} alt="" loading="lazy" />
+                    {ph.clip && <span class="print-play" aria-hidden="true"></span>}
+                  </button>
+                  <figcaption lang={dataLang}>
+                    {ph.clip && <span class="print-ai" lang={lang}>{t('clip.tile')} </span>}
+                    {desc && <span class="cap">{desc}</span>}
+                    {asks.map((a) => <span class="print-ask">{a}</span>)}
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        );
+        if (g === 0) return grid;
+        return group.length > 0 && (
+          <details class="fold more-photos">
+            <summary><span>{t('person.photos_all', { n: photos.length })}</span></summary>
+            <div class="fold-in">{grid}</div>
+          </details>
+        );
+      })}
+    </div>
+  </section>
+)}

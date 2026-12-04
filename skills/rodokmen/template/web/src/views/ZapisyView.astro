@@ -1,0 +1,97 @@
+---
+// Zápisy: every register entry, oldest first, with
+// filters by line, place, person, kind and century, and the "Pásek zápisů" above: one mark per entry stacked by
+// year (shape = kind, colour = line); dragging across it narrows the list to those years. A row opens the record
+// drawer (its template is fetched from /zapis/<key>/); without JS it is a plain link to that page.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import '../styles/archiv.css';
+import { site } from '../lib/site';
+import { REC_ROWS, yearStrip } from '../lib/archive';
+import { lineOf, who } from '../lib/people';
+import { placeName } from '../lib/places';
+import { dateWords } from '../lib/dates';
+import { plainHtml } from '../lib/plain';
+import { link } from '../lib/links';
+import { useT, type Key, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const rows = REC_ROWS;
+const strip = yearStrip(rows);
+const lines = [...new Set(rows.flatMap((r) => r.lines))].sort().map((k) => lineOf(k)).filter((l) => !!l);
+const places = [...new Set(rows.map((r) => r.r.place).filter((p): p is string => !!p))].map((s) => ({ s, name: placeName(s) || s })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+const people = [...new Set(rows.flatMap((r) => r.people))].map((s) => who(s)!).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+const centuries = [...new Set(rows.map((r) => r.century).filter((c): c is number => !!c))].sort();
+const KINDS = (['N', 'O', 'Z', 'G'] as const).filter((k) => site.records.some((r) => r.kind === k));
+const archives = [...new Set(site.records.map((r) => r.source?.archive).filter((a): a is string => !!a))];
+// "z digitalizovaných matrik Zemského archivu v Opavě a …": archive names in the genitive (Czech only)
+const GEN: Record<string, string> = {
+  'Zemský archiv v Opavě': 'Zemského archivu v Opavě',
+  'Moravský zemský archiv v Brně': 'Moravského zemského archivu v Brně',
+};
+const names = lang === 'cs' ? archives.map((a) => GEN[a] ?? a) : archives.map((a) => `the ${a}`);
+const archiveList = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${lang === 'cs' ? 'a' : 'and'} ${names.at(-1)}` : names.join('');
+const pct = (x: number) => ((x / strip.W) * 100).toFixed(2);
+const rowsN = Math.max(...strip.marks.map((m) => m.level + 1), 1);
+// Static site: the build date is the date this list went live (show when the page was updated).
+const now = new Date();
+const updated = dateWords({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() }, lang);
+---
+<Base lang={lang} path="/archiv/zapisy/" nav="archive" title={t('sub.archive_records')}>
+  <div class="wrap">
+    <PageHead lang={lang} crumb={[{ label: t('nav.archive'), href: link.archive(lang) }]} title={t('records.title')}>
+      <p class="muted num">{t.n('n.records', rows.length)} · {t('records.updated', { date: updated })}</p>
+      <p id="postup" class="rec-lead">{t('records.lead', { archives: archiveList })}</p>
+    </PageHead>
+    <SubNav lang={lang} section="archive" current="records" />
+
+    <figure class="ystrip" data-y0={strip.y0} data-y1={strip.y1} data-pad={strip.pad}>
+      <div class="ys-plot" style={`--rows:${rowsN}`} role="img" aria-label={t('records.strip_aria', { a: String(strip.y0), b: String(strip.y1) })}>
+        {strip.marks.map((m) => <i class={`m k-${m.kind}`} data-key={m.key} style={`left:${pct(m.x)}%;--lv:${m.level};--c:${m.line ? `var(--line-${m.line - 7})` : 'var(--ink-3)'}`}></i>)}
+        {strip.ticks.map((x) => <span class="tk num" style={`left:${pct(x.x)}%`}>{x.t}</span>)}
+        <div class="ys-brush" hidden></div>
+      </div>
+      <figcaption>
+        <span class="ys-leg"><i class="k-N"></i>{t('rec.kind_N')} <i class="k-O"></i>{t('rec.kind_O')} <i class="k-Z"></i>{t('rec.kind_Z')}{KINDS.includes('G') && <Fragment> <i class="k-G"></i>{t('rec.kind_G')}</Fragment>}</span>
+        <span class="ys-hint">{t('records.strip_hint')}</span>
+        <button type="button" class="btn quiet ys-clear" hidden>{t('records.strip_clear')}</button>
+      </figcaption>
+    </figure>
+
+    <form class="filters" data-filter-for="rec-list" hidden>
+      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l!.k} lang={cz}>{l!.name}</option>)}</select></label>
+      <label>{t('filter.place')}<select data-f="place"><option value="">{t('filter.all')}</option>{places.map((p) => <option value={p.s}>{p.name}</option>)}</select></label>
+      <label>{t('filter.person')}<select data-f="people"><option value="">{t('filter.all')}</option>{people.map((w) => <option value={w.slug}>{w.name}</option>)}</select></label>
+      <label>{t('filter.kind')}<select data-f="kind"><option value="">{t('filter.all')}</option>{KINDS.map((k) => <option value={k}>{t(`rec.kind_${k}` as Key)}</option>)}</select></label>
+      <label>{t('filter.century')}<select data-f="century"><option value="">{t('filter.all')}</option>{centuries.map((c) => <option value={c}>{t('filter.century_n', { n: String(c) })}</option>)}</select></label>
+      <button type="reset" class="btn quiet">{t('filter.reset')}</button>
+      <output class="f-count" data-tpl={t('filter.count')}></output>
+    </form>
+
+    <ul class="rec-index" id="rec-list">
+      {rows.map((x) => (
+        <li data-filter-item data-key={x.r.key} data-y={x.y ?? ''} data-lines={x.lines.join(' ')} data-place={x.r.place ?? ''}
+          data-people={x.people.join(' ')} data-kind={x.r.kind} data-century={x.century ?? ''}>
+          <a class="ri" href={link.record(lang, x.r.key)} data-record={x.r.key}>
+            <span class="ri-y num">{x.y ?? '?'}</span>
+            <span class="ri-k" data-k={x.r.kind}>{t(`rec.kind_${x.r.kind}` as Key)}</span>
+            <span class="ri-t" lang={cz} set:html={plainHtml(x.r.title, lang)} />
+            <span class="ri-m">{[x.r.when ? dateWords(x.r.when, lang) : '', placeName(x.r.place, x.r.vdesc)].filter(Boolean).join(' · ')}</span>
+            {x.r.img && <span class="ri-img" aria-hidden="true">{t('records.has_scan')}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <dialog class="drawer" id="record-drawer" aria-labelledby="drawer-title"></dialog>
+</Base>
+
+<script>
+  import '../scripts/filter.ts';
+  import '../scripts/person.ts';
+  import '../scripts/zapisy.ts';
+</script>

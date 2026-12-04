@@ -1,0 +1,26 @@
+---
+import { SITE_NAME } from '../lib/site';
+// The back cover (art review item 10): wordmark, when the family history last grew, and the quiet links that need
+// no place in the header: Doplnit, the other language, Odhlásit (never prerendered: lib/speculation.ts).
+import { DAYS, dayWords } from '../lib/novinky';
+import { link } from '../lib/links';
+import { DOPLNIT } from '../lib/site';
+import { href, otherLang, useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+const t = useT(lang);
+const other = otherLang(lang);
+const last = DAYS[0]?.date;
+---
+<footer class="site-footer">
+  <div class="wrap sf-in">
+    <p class="sf-mark"><a href={href(lang, '/')}>{SITE_NAME}</a></p>
+    {last && <p class="sf-when"><a href={link.news(lang)}>{t('footer.updated', { date: dayWords(last, lang) })}</a></p>}
+    <ul class="sf-links">
+      {DOPLNIT && <li><a href={link.add(lang, path)}>{t('dop.open')}</a></li>}
+      <li><a href={href(other, path)} hreflang={other} lang={other}>{t('lang.other_label')}</a></li>
+      <li><a href="/odhlasit/" data-no-prerender>{t('footer.logout')}</a></li>
+    </ul>
+  </div>
+</footer>

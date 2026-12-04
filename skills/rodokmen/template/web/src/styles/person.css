@@ -1,0 +1,151 @@
+/* person.css: the person page. Tokens only. */
+.p-wrap { padding-top: var(--sp-5); }
+
+/* ---------- Cesta k tobě (replaces breadcrumbs) */
+.path { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-6);
+  font: 400 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); }
+.path-k { font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; }
+.path ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) 0; list-style: none; margin: 0; padding: 0; }
+.path li { display: inline-flex; align-items: baseline; }
+.path li + li::before { content: "→"; margin: 0 var(--sp-2); color: var(--rule-strong); }
+.path a { color: var(--ink-2); text-decoration-color: var(--rule); }
+.path a:hover { color: var(--accent); }
+.path [aria-current] { color: var(--ink); font-weight: 600; }
+.path-me { color: var(--ink); font-weight: 600; }
+.path li.path-more { display: none; }
+.path-more button { border: 1px solid var(--rule); background: var(--surface); border-radius: var(--r-pill); min-width: 36px; min-height: 28px; color: var(--ink-2); }
+@media (max-width: 767.98px) {
+  .path { flex-direction: column; gap: var(--sp-1); }
+  .path.collapsed li:not(:first-child):not(:nth-last-child(-n+3)):not(.path-more) { display: none; }
+  .path.collapsed li.path-more { display: inline-flex; order: 1; }
+  .path.collapsed li:first-child { order: 0; }
+  .path.collapsed li:nth-last-child(-n+3):not(.path-more) { order: 2; }
+}
+
+/* ---------- header */
+/* The head itself is PageHead (components.css .page-head); these are the person-specific parts inside it. */
+.ph-eyebrow { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.ph-alt { font: italic 400 var(--fs-lead)/1.3 var(--font-serif); color: var(--ink-3); margin: 0 0 var(--sp-2); }
+.ph-life { font: 500 1.25rem/1.3 var(--font-sans); color: var(--ink-2); margin: 0 0 var(--sp-4); }
+.ph-age { font-weight: 400; color: var(--ink-3); }
+.ph-ev { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); margin: 0; }
+.ph-portrait { margin: 0; }
+.ph-cameo { width: clamp(180px, 20vw, 280px); box-shadow: 0 0 0 6px var(--print-edge), var(--e-2); }
+.ph-strip { margin: 0; align-self: end; }
+.ph-strip figcaption { margin-top: var(--sp-2); font: 400 var(--fs-meta)/1.45 var(--font-sans); color: var(--ink-3); }
+@media (max-width: 767.98px) {
+  .ph-cameo { width: 112px; box-shadow: 0 0 0 4px var(--print-edge), var(--e-2); }
+  .ph-strip { margin-inline: calc(-1 * var(--gutter)); }
+  .ph-strip figcaption { padding-inline: var(--gutter); }
+  .ph-strip .scan-strip { border-inline: 0; }
+}
+
+/* ---------- Život v kostce */
+.p-sum { margin-top: var(--sp-5); }
+.p-sum p { font: 400 var(--fs-lead)/1.55 var(--font-serif); color: var(--ink-2); margin: 0; }
+.p-sum .p-sum-body { margin-top: var(--sp-4); }
+.p-sum .p-sum-body p { font: inherit; color: var(--ink); }
+.p-sum .p-sum-body p + p { margin-top: 1em; }   /* a late partner's biography in paragraphs (PersonSummary) */
+.lived { margin: var(--sp-4) 0 0; font: 400 var(--fs-ui)/1.6 var(--font-sans); color: var(--ink-2); }
+.p-sum + .lived { margin-top: var(--sp-3); }
+.lived-k { font-weight: 600; color: var(--ink-3); margin-right: var(--sp-2); }
+.lived a { color: var(--ink); text-decoration-color: var(--accent-line); text-underline-offset: 0.2em; }
+.lived-sep { color: var(--ink-3); }
+
+/* ---------- family */
+.fam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--sp-6); }
+.fam-list { display: grid; gap: var(--sp-2); }
+.side-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-5); margin: var(--sp-3) 0 var(--sp-4); }
+@media (max-width: 767.98px) { .side-rows { grid-template-columns: 1fr; } }
+.side-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--rule); }
+.side-n { font: 500 1.0625rem/1.3 var(--font-serif); color: var(--ink); }
+.side-y { font-size: var(--fs-meta); color: var(--ink-3); white-space: nowrap; }
+.side-fold { margin-top: var(--sp-4); }
+.side-item { margin-bottom: var(--sp-5); max-width: 70ch; }
+.side-item h4 { font: 600 var(--fs-ui)/1.3 var(--font-sans); margin: 0 0 var(--sp-1); }
+.side-item p { font-size: var(--fs-ui); line-height: 1.55; color: var(--ink-2); margin: 0 0 var(--sp-2); }
+.side-item a { text-decoration-color: var(--accent-line); }
+.side-item button.more { background: none; border: 0; padding: 0; min-height: 32px; }
+
+/* ---------- family memories (Memories.astro): quotes with who told them, two newspaper columns on wide screens */
+.memories { columns: 2 22rem; column-gap: var(--sp-8); }
+.mem { break-inside: avoid; margin: 0 0 var(--sp-6); padding-left: var(--sp-5); border-left: 3px solid var(--accent-line); }
+.mem-q { margin: 0; }
+.mem-q p { margin: 0; font: italic 400 1.125rem/1.6 var(--font-serif); color: var(--ink); }
+.mem-by { margin-top: var(--sp-2); font: 400 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-3); }
+.mem-fact { margin: var(--sp-5) 0 0; font: 400 var(--fs-meta)/1.5 var(--font-sans); }
+.mem-fact + .mem-fact { margin-top: var(--sp-1); }
+.mem-k { font-weight: 600; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3); margin-right: var(--sp-2); }
+.mem-cz { margin-top: var(--sp-2); font: 400 var(--fs-meta)/1.5 var(--font-sans); color: var(--ink-3); }
+.mem-cz > summary { cursor: pointer; width: fit-content; min-height: var(--target); display: flex; align-items: center; }
+.mem-cz p { margin: var(--sp-1) 0 0; font: italic 400 1rem/1.55 var(--font-serif); color: var(--ink-2); }
+
+/* ---------- mentions */
+.mentions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-5); }
+.mn { display: grid; grid-template-columns: 8rem 1fr; column-gap: var(--sp-5); row-gap: var(--sp-1); padding-bottom: var(--sp-5); border-bottom: 1px solid var(--rule); }
+.mn-k { grid-row: span 3; font: 600 var(--fs-meta)/1.4 var(--font-sans); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink-3); }
+.mn-t { font: 500 1.125rem/1.35 var(--font-serif); width: fit-content; }
+.mn-q { margin: 0; font: italic 400 1rem/1.55 var(--font-serif); color: var(--ink-2); max-width: 60ch; }
+.mn-map { width: min(100%, 360px); height: 120px; object-fit: cover; border: 6px solid var(--print-edge); box-shadow: var(--e-1); margin: var(--sp-2) 0; }
+@media (max-width: 767.98px) { .mn { grid-template-columns: 1fr; } .mn-k { grid-row: auto; } }
+
+/* ---------- ancestors teaser */
+.anc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); align-items: center; }
+.anc-c { display: grid; gap: var(--sp-2); }
+.anc { --lc: var(--line-0); display: grid; gap: 2px; padding: var(--sp-2) var(--sp-3); min-height: 52px; align-content: center;
+  border: 1px solid var(--rule); border-left: 4px solid var(--lc); border-radius: var(--r-1); background: var(--surface); color: var(--ink); text-decoration: none; }
+.anc-n { font: 500 1rem/1.25 var(--font-serif); width: fit-content; }
+.anc-y { font: 400 var(--fs-meta)/1.2 var(--font-sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.anc.empty { border-style: dashed; border-left: 1px dashed var(--rule-strong); background: transparent; color: var(--ink-3); font-size: var(--fs-meta); }
+.anc-self .anc { background: var(--lt, var(--sunk)); }
+@media (max-width: 767.98px) {
+  .anc-grid { grid-template-columns: 1fr 1fr; }
+  .anc-self { display: none; }
+  .anc-n { font-size: .9375rem; }
+}
+
+/* ---------- open questions, how we know */
+.open-q { padding: var(--sp-4) var(--sp-5); border: 1px dashed var(--rule-strong); border-radius: var(--r-2); margin-bottom: var(--sp-4); }
+.open-q h3 { font: 500 1.125rem/1.35 var(--font-serif); margin-bottom: var(--sp-2); }
+.open-q p { font-size: var(--fs-small); line-height: 1.55; color: var(--ink-2); margin: 0; }
+.ask { font: italic 400 1.0625rem/1.5 var(--font-serif); color: var(--ink-2); }
+details.how > summary { font: 500 var(--fs-h3)/1.3 var(--font-display); color: var(--ink); min-height: 56px; }
+.rec-list { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
+.rec-li { display: grid; grid-template-columns: 6rem 1fr auto; gap: var(--sp-3); align-items: baseline; width: 100%; text-align: left;
+  padding: var(--sp-3) var(--sp-3); background: transparent; border: 1px solid var(--rule); border-radius: var(--r-1); color: var(--ink); }
+.rec-li:hover { background: var(--evidence-wash); border-color: var(--evidence-text); }
+.rl-k { font: 600 var(--fs-meta)/1 var(--font-sans); letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--evidence-text); }
+.rl-t { font: 500 1rem/1.35 var(--font-serif); }
+.rl-d { font-size: var(--fs-meta); color: var(--ink-3); }
+.rl-c { display: block; padding: 2px var(--sp-3) var(--sp-2); font-size: var(--fs-meta); color: var(--ink-3); }
+@media (max-width: 767.98px) { .rec-li { grid-template-columns: 1fr; gap: var(--sp-1); } }
+
+
+/* ---------- additions for the Astro build */
+.path[hidden] { display: none; }
+.path.collapsed .path-more { display: none; }
+@media (max-width: 767.98px) { .path.collapsed li.path-more { display: inline-flex; } }
+.ph .pg-title { scroll-margin-top: var(--sp-6); }
+.p-sum a { text-decoration-color: var(--accent-line); }
+.ev-src .badge { flex: none; }
+
+/* An uncertain name: the dotted title is the button for its popover (an invisible button over it); "Ve stromu" next
+   to the relation chip */
+.pg-title.is-unsure { position: relative; }
+.unsure-btn { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: help; border-radius: var(--r-1); }
+.tree-link { font: 500 var(--fs-meta)/1.4 var(--font-sans); color: var(--ink-2); text-decoration: none; }
+.tree-link:hover { color: var(--accent); }
+.how-none { margin-left: auto; font-weight: 400; font-size: var(--fs-meta); color: var(--ink-3); }
+.mem-by-me { display: none; }
+.mem-rel { margin-right: .05em; }
+.mem-rel[hidden] { display: none; }
+
+/* teller's own page: which people their memories are about */
+.told-k { margin: 0 0 var(--sp-3); font: 400 var(--fs-ui)/1.5 var(--font-sans); color: var(--ink-2); }
+.told-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
+.told-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--sp-3); border: 1px solid var(--rule); border-radius: var(--r-pill);
+  font: 500 var(--fs-meta)/1 var(--font-sans); color: var(--ink); text-decoration: none; background: var(--surface); }
+.told-chip:hover { border-color: var(--lc); background: var(--lt); color: var(--ink); }
+.more-mentions { margin-top: var(--sp-5); }
+.more-mentions .fold-in { padding: var(--sp-4) 0 0; }

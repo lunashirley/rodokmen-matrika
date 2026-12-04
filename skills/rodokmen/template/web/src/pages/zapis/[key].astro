@@ -1,0 +1,10 @@
+---
+import ZapisView from '../../views/ZapisView.astro';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return site.records.map((r) => ({ params: { key: r.key }, props: { r } }));
+}
+const { r } = Astro.props;
+---
+<ZapisView lang="cs" entry={r} />

@@ -1,0 +1,16 @@
+---
+// One line of "Zmínky": kind and year, the linked title and the sentence that mentions the person.
+import type { Mention } from '../../lib/mentions';
+import { useT, type Key, type Lang } from '../../i18n';
+
+interface Props { m: Mention; lang: Lang }
+const { m, lang } = Astro.props;
+const t = useT(lang);
+const dataLang = lang === 'cs' ? undefined : 'cs';          // Czech data text on English pages
+const l = m.cz === undefined ? dataLang : m.cz ? 'cs' : undefined;
+---
+<li class="mn">
+  <span class="mn-k">{t(`mention.${m.kind}` as Key)}{m.year && <Fragment> · <span class="num">{m.year}</span></Fragment>}</span>
+  <a class="mn-t" href={m.href} lang={l}>{m.title}</a>
+  {m.quote && <blockquote class="mn-q" lang={l} set:html={m.quote} />}
+</li>

@@ -1,0 +1,98 @@
+---
+// Person page of a living relative: name, birth year,
+// what they lived through, photos and family. no privacy cut-down for living relatives (the site
+// is family-only behind the login and never indexed); show whatever the data has. The same page serves a late partner of
+// an ancestor who is not an ancestor himself (osoby.py PARTNERI) laid out like an ancestor's page:
+// life years with "dožil se", the text in paragraphs, Žil v době, Životní cesta and a "Kam dál" heading (otherwise
+// such a page looked half done next to the others).
+import Base from '../layouts/Base.astro';
+import LivingHead from '../components/person/LivingHead.astro';
+import PersonSummary from '../components/person/PersonSummary.astro';
+import PersonRow from '../components/person/PersonRow.astro';
+import PhotoPrints from '../components/person/PhotoPrints.astro';
+import LivedThrough from '../components/person/LivedThrough.astro';
+import LifeList from '../components/person/LifeList.astro';
+import PathNav from '../components/person/PathNav.astro';
+import Memories from '../components/person/Memories.astro';
+import '../styles/person.css';
+import { site } from '../lib/site';
+import { familyOf, lifeOf, lineVars, personRelJson, who, yearsOf } from '../lib/people';
+import { link } from '../lib/links';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const w = who(slug)!;
+const fam = familyOf(slug);
+const groups: { title: string; slugs: string[]; dir?: 'past' | 'present' }[] = [
+  { title: t('person.parents'), slugs: fam.parents, dir: 'past' },
+  { title: t('living.partner'), slugs: fam.spouses },
+  { title: t('living.siblings'), slugs: fam.siblings },
+  { title: t('living.children'), slugs: fam.children, dir: 'present' },
+].filter((g) => g.slugs.length);
+// Memories this person told (on the pages of the people they are about): one line and a chip per person.
+const toldAbout = [...new Set((site.memories ?? []).filter((m) => m.teller.slug === slug).flatMap((m) => m.people))]
+  .filter((s) => s !== slug && who(s));
+const relJson = personRelJson(slug, groups.flatMap((g) => g.slugs), lang);
+const late = !!w.liv?.died;          // a late partner: the ancestor's life sections where the data has them
+const life = late ? lifeOf(slug) : null;
+---
+<Base lang={lang} path={`/osoba/${slug}/`} nav="tree" title={w.name}>
+  <link slot="head" rel="expect" href="#person-head" blocking="render" />
+  <div class="wrap p-wrap" data-pagefind-body data-pagefind-meta="typ:person">
+    {yearsOf(w, lang) && <span hidden data-pagefind-meta={`yrs:${yearsOf(w, lang)}`}></span>}
+    <LivingHead lang={lang} slug={slug}><PathNav slot="top" slug={slug} lang={lang} /></LivingHead>
+
+    {w.person && <LivedThrough lang={lang} slug={slug} />}
+
+    {w.liv?.text && <PersonSummary lang={lang} slug={slug} text={w.liv.text} />}
+
+    {life && <LivedThrough lang={lang} slug={slug} />}
+
+    <Memories lang={lang} slug={slug} />
+
+    {toldAbout.length > 0 && (
+      <section class="sec told">
+        <p class="told-k">{t.n(w.sex === 'F' ? 'memory.told_f' : 'memory.told_m', toldAbout.length)}</p>
+        <p class="told-chips">
+          {toldAbout.map((s) => <a class="told-chip" href={`${link.person(lang, s)}#vzpominky`} style={lineVars(who(s)!.line)}><span class="line-dot" aria-hidden="true"></span>{who(s)!.name}</a>)}
+        </p>
+      </section>
+    )}
+
+    <PhotoPrints lang={lang} slug={slug} />
+
+    {life && <LifeList lang={lang} slug={slug} />}
+
+    {groups.length > 0 && (
+      <section class="sec">
+        <div class="sec-h"><h2>{t('person.family')}</h2></div>
+        <div class="fam-grid">
+          {groups.map((g) => (
+            <div class="fam-col">
+              <h3 class="eyebrow">{g.title}</h3>
+              <div class="fam-list">{g.slugs.map((s) => <PersonRow slug={s} lang={lang} dir={g.dir} />)}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="sec">
+      {late && <div class="sec-h"><h2>{t('person.next')}</h2></div>}
+      <div class="next-steps">
+        <a href={link.tree(lang, slug)} data-dir="past"><span class="k">{t('nav.tree')}</span><span class="t">{t('living.tree')}</span></a>
+        <a href={link.stories(lang)}><span class="k">{t('next.story')}</span><span class="t">{t('next.story_title')}</span></a>
+        <a href={link.places(lang)}><span class="k">{t('next.place')}</span><span class="t">{t('next.places_title')}</span></a>
+      </div>
+    </section>
+  </div>
+  <!-- PhotoPrints opens its photos (and clips) here, as on ancestors' pages; without it a click did nothing -->
+  <dialog class="lightbox" id="lightbox" aria-label={t('lb.label')} data-prev={t('lb.prev')} data-next={t('lb.next')} data-close={t('picker.close')}></dialog>
+  <script type="application/json" id="rel-map" set:html={relJson} />
+</Base>
+
+<script>
+  import '../scripts/person.ts';
+</script>

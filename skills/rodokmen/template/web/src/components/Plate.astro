@@ -1,0 +1,13 @@
+---
+import { eraPicture } from '../lib/thumbs';
+// A picture as a print in the page head's figure slot (PageHead): story plates, era pictures, village houses.
+// The photo loads at once because it is above the fold; the caption keeps its credit.
+interface Props { src: string; alt: string; caption?: string; credit?: string; lang?: string; ratio?: string; focus?: string }
+const { src, alt, caption, credit, lang, ratio, focus } = Astro.props;
+const pic = eraPicture(src);
+const style = [ratio && `--plate-ar: ${ratio}`, focus && `--plate-focus: ${focus}`].filter(Boolean).join('; ') || undefined;
+---
+<figure class="plate" lang={lang} style={style}>
+  <img src={pic.src} srcset={pic.srcset} sizes="(max-width: 767px) 92vw, 460px" alt={alt} loading="eager" fetchpriority="high" decoding="async" />
+  {(caption || credit) && <figcaption>{caption}{credit && <span class="plate-credit"> {credit}</span>}</figcaption>}
+</figure>

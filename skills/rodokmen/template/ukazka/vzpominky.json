@@ -1,0 +1,43 @@
+{
+ "popis": "Vzpomínky rodiny (reference/rodina.md). Ukázka: vymyšlená rodina. Ve skutečném projektu patří každý údaj ke zdroji.",
+ "vzpominky": [
+  {
+   "id": "kovarna-zvonek",
+   "osoby": [
+    8,
+    4
+   ],
+   "vypravi": 2,
+   "kdy": "2026-11-07",
+   "doslova": true,
+   "text": "Táta říkal, že dědeček Jan poznal podle zvuku kovadliny, kdo z učňů zase ulejvá. V kovárně se nesmělo pískat, to prý přinášelo smůlu.",
+   "zajimavost": "158-let-v-jedne-kovarne",
+   "domy": [
+    "holice-112"
+   ],
+   "zdroj": "udaje_od_rodiny.md, blok 1"
+  },
+  {
+   "id": "babicka-saty",
+   "osoby": [
+    5
+   ],
+   "vypravi": 3,
+   "kdy": "2026-11-08",
+   "doslova": false,
+   "text": "Babička Marie šila svatební šaty pro půl Holic. Látku si nevěsty nosily samy a babička z ní ještě vždycky ušetřila na zástěrku.",
+   "zdroj": "udaje_od_rodiny.md, blok 2"
+  },
+  {
+   "id": "dedecek-nadrazi",
+   "osoby": [
+    6
+   ],
+   "vypravi": "eva",
+   "kdy": "2026-11-09",
+   "doslova": true,
+   "text": "Děda Karel měl hodinky po svém otci strojvedoucím a ještě v důchodu je každé ráno porovnával s nádražními hodinami (?).",
+   "zdroj": "udaje_od_rodiny.md, blok 3"
+  }
+ ]
+}

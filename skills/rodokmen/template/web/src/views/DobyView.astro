@@ -1,0 +1,199 @@
+---
+// Doby: one timeline replacing the old /osa/ and /doby/, with one era set (eras-core.ts).
+// Desktop: era bands, a history lane, person rows grouped by family line ("kmen" plus expandable lines), a year
+// cursor with ages. Phone: scroll is time, a sticky life strip, era sections with their events.
+// Everything is HTML at build time (positions are calc() on --ppy, which CSS sets from the chart width), so the
+// page reads without JS: era bands and markers link to the era pages. src/scripts/doby.ts adds the cursor,
+// line expansion, tooltips, the era drawer and the phone strip.
+import { eraPicture } from '../lib/thumbs';
+import Base from '../layouts/Base.astro';
+import Crumb from '../components/Crumb.astro';
+import '../styles/doby.css';
+import EventCard from '../components/doby/EventCard.astro';
+import { site, type Person } from '../lib/site';
+import { EVENTS, erasIn, eventsOf } from '../lib/eras';
+import { pageNote } from '../lib/translations';
+import TrNote from '../components/TrNote.astro';
+import SubNav from '../components/SubNav.astro';
+import { DP, PP, Y0, Y1, barHTML, colorVar, makePlan, type Plan } from '../lib/time-core';
+import { PEOPLE, T_PEOPLE, familyEvents, lifeWords, marriageYear, ownRecords, planOf } from '../lib/time-data';
+import { link } from '../lib/links';
+import { relationMap, relationText } from '../lib/people';
+import { dateWords } from '../lib/dates';
+import { esc } from '../lib/plain';
+import { useT, type Key, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const ERAS = erasIn(lang);   // names and texts in the page's language (English drafts from preklady/)
+const ic = (x: { cz: boolean }) => (x.cz ? 'cs' : undefined);
+const notes = pageNote([...ERAS, { cz: EVENTS.length > 0, draft: false }]);
+const byK = new Map(PEOPLE.map((p) => [p.k, p]));
+
+// Rows: "kmen" = the siblings, parents, grandparents and great-grandparents, grouped by family line.
+const KMEN = [1, 2, 3, 4, 8, 9, 5, 10, 11, 6, 12, 13, 7, 14, 15].map((k) => byK.get(k)).filter((p): p is Person => !!p);
+const lineByK = new Map(Object.values(site.lines).map((l) => [l.k, l as typeof l & { people: string[] }]));
+const members = (k: number) => (lineByK.get(k)?.people ?? []).map((s) => site.people[s]).filter((p) => p && p.k && p.gen >= 4)
+  .sort((a, b) => a.gen - b.gen || a.k - b.k);
+const rel = (slug: string) => relationText('nobody', slug, lang)?.[0] ?? '';
+const GL = {
+  N: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/></svg>',
+  O: '<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.2"/><circle cx="7" cy="7" r="2" class="in"/></svg>',
+  Z: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.6 3.6 10.4 10.4M10.4 3.6 3.6 10.4"/></svg>',
+};
+const eraHref = (id: string, n?: number) => link.era(lang, id) + (n != null ? `#u-${n}` : '');
+
+function marks(p: Person): string {
+  let h = '';
+  const recs = ownRecords(p).filter((r) => r.y! >= Y0 && r.y! <= Y1);
+  for (const r of recs) {
+    const tip = `${t(`doby.rec_${r.kind}` as Key, { y: r.y! })}\n${r.title}`;
+    h += `<a class="tk tk-${r.kind}" href="${link.person(lang, p.slug)}" style="left:${DP.pos(r.y!)}" data-tip="${esc(tip)}" aria-label="${esc(`${t(`doby.rec_${r.kind}` as Key, { y: r.y! })}: ${planOf.get(p.slug)!.p.name}`)}">${GL[r.kind]}</a>`;
+  }
+  const my = marriageYear(p);
+  if (my && my >= Y0 && my <= Y1 && !recs.some((r) => r.kind === 'O' && r.y === my)) h += `<i class="mr" style="left:${DP.pos(my)}" data-tip="${esc(t('doby.married', { y: my }))}"></i>`;
+  for (const e of familyEvents(p.slug)) if (e.y >= Y0 && e.y <= Y1) {
+    h += `<a class="dm dm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)}" data-tip="${esc(`${dateWords(e.date!, lang)}\n${e.nadpis}`)}" aria-label="${esc(e.nadpis)}"></a>`;
+  }
+  return h;
+}
+function row(p: Person, i: number, sub = false): string {
+  const pl = planOf.get(p.slug)!, k = p.line ?? null;
+  const n = k && p.gen === 3 ? members(k).length : 0;
+  const name = pl.p.name, words = lifeWords(pl, lang), r = rel(p.slug);
+  const ind = sub ? Math.min(p.gen - 3, 6) * 9 : 0;
+  const gap = !sub && [4, 5, 6, 7].includes(p.k) ? ' gap' : '';
+  const lname = k ? lineByK.get(k)?.name ?? '' : '';
+  const more = n ? `<button type="button" class="more js-only" data-more="${k}" aria-expanded="false" title="${esc(t('doby.more_title', { name: lname, ancestors: t.n('n.ancestors', n) }))}" aria-label="${esc(t('doby.more_title', { name: lname, ancestors: t.n('n.ancestors', n) }))}" data-less="${esc(t('doby.less_title', { name: lname }))}"><b>+${n}</b></button>` : '';
+  return `<div class="tl-row${gap}${p.st === 'prob' ? ' prob' : ''}" data-slug="${p.slug}" data-i="${PEOPLE.indexOf(p)}" style="--c:${colorVar(pl.p.c)};--i:${i}">`
+    + `<div class="tl-lab" style="padding-left:${ind}px"><div class="pn"><a class="pname" href="${link.person(lang, p.slug)}" data-tip="${esc(`${name}${r ? `, ${r}` : ''}\n${words}`)}">${esc(name)}</a>`
+    + `<small class="rel" data-rel="${p.slug}">${esc(r)}</small></div>${more}</div>`
+    + `<div class="tl-plot"><div class="cell" role="img" aria-label="${esc(`${name}. ${words}`)}" data-tip="${esc(`${name}\n${words}`)}">${barHTML(pl, DP)}</div>${marks(p)}<span class="age" hidden></span></div></div>`;
+}
+const rows = KMEN.map((p, i) => row(p, i) + (p.gen === 3 && p.line ? `<div class="sub" data-line="${p.line}" hidden><div class="sub-in">${members(p.line).map((m) => row(m, Math.min(m.gen - 3, 9), true)).join('')}</div></div>` : '')).join('');
+const rowSlugs = [...KMEN, ...KMEN.flatMap((p) => (p.gen === 3 && p.line ? members(p.line) : []))].map((p) => p.slug);
+
+// History lane: markers packed into four lanes at a nominal 4.4 px per year (the island repacks on resize).
+const laneEvents = EVENTS.filter((e) => e.typ !== 'rodina');
+const ends = [-99, -99, -99, -99];
+const lane = laneEvents.map((e) => {
+  const x = (e.x - Y0) * 4.4;
+  let l = ends.findIndex((v) => x - v >= 12);
+  if (l < 0) l = ends.indexOf(Math.min(...ends));
+  ends[l] = x;
+  return `<a class="lm lm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)};top:${6 + l * 15}px" data-tip="${esc(`${dateWords(e.date!, lang)}\n${e.nadpis}`)}" aria-label="${esc(`${dateWords(e.date!, lang)}: ${e.nadpis}`)}"></a>`;
+}).join('');
+
+const ticks = Array.from({ length: (Y1 - Y0) / 10 + 1 }, (_, i) => Y0 + i * 10)
+  .map((y) => `<span class="tick${y % 20 === 0 ? ' major' : ''}" style="left:${DP.pos(y)}">${y % 20 === 0 ? `<b>${y}</b>` : ''}</span>`).join('');
+const grid = Array.from({ length: 25 }, (_, i) => 1750 + i * 10).map((y) => `<b class="gl${y % 50 === 0 ? ' g50' : ''}" style="left:${DP.pos(y)}"></b>`).join('');
+
+// "Jak číst": the same drawing code on made-up lives, 3.2 px per year from 1896.
+const LP = { pos: (y: number) => `${((y - 1896) * 3.2).toFixed(1)}px`, len: (n: number) => `${(n * 3.2).toFixed(1)}px` };
+const demo = (b: unknown, d: unknown, att: number[]) => barHTML(makePlan({ slug: '', name: '', sex: 'M', c: 0, b, d, att } as never), LP);
+const ex = (y: number) => ({ kind: 'exact', y }), ap = (y: number) => ({ kind: 'approx', y });
+const legendBars = [
+  demo(ex(1900), ex(1926), [1900, 1926]), demo(ap(1900), ap(1926), [1910]),
+  demo(ex(1900), { kind: 'range', y: 1914, lo: 1914, hi: 1926 }, [1900, 1914]), demo(ex(1900), { kind: 'before', y: 1926 }, [1900, 1912]),
+  demo(ex(1900), undefined, [1900, 1912, 1918]), demo(undefined, ex(1928), [1906, 1928]), demo(undefined, undefined, [1906, 1912, 1924]),
+];
+const glyphs = [`<span class="tk tk-N">${GL.N}</span>`, `<span class="tk tk-O">${GL.O}</span>`, `<span class="tk tk-Z">${GL.Z}</span>`, '<i class="dm dm-rodina"></i>', '<i class="mr"></i>'];
+
+// Phone strip: the 15 kmen rows, 3 px each.
+const strip = KMEN.map((p) => `<div class="tm-r" style="--c:${colorVar(planOf.get(p.slug)!.p.c)}">${barHTML(planOf.get(p.slug)!, PP)}</div>`).join('');
+const imgOf = (e: (typeof ERAS)[number]) => e.images[0];
+
+const S: Record<string, string> = {};
+for (const k of ['who_lived', 'attested', 'no_one', 'age_note', 'close', 'year_back', 'year_fwd', 'death_unknown', 'expand_all', 'collapse_all', 'open_era', 'prev', 'next'] as const) S[k] = t(`doby.${k}`);
+S.who_year = t('doby.who_year', { y: '{y}' });
+S.tag = t('doby.tag', { y: '{y}', n: '{n}' });
+S.about = t('doby.about', { n: '{n}' });
+// Relationship words per viewer as indexes into one word list (as on Strom): the island rebuilds #rel-map from
+// them, so 24 viewers cost a few KB instead of 240 KB of repeated words.
+const words: string[] = [], wordIx = new Map<string, number>();
+const wi = (w: string) => { if (!wordIx.has(w)) { wordIx.set(w, words.length); words.push(w); } return wordIx.get(w)!; };
+const relRows: Record<string, number[]> = {};
+for (const [id, row] of Object.entries(relationMap(rowSlugs, lang))) {
+  relRows[id] = rowSlugs.flatMap((slug) => { const r = row[slug]; return !r ? [-1, -1] : Array.isArray(r) ? [wi(r[0]), wi(r[1])] : [wi(r), -1]; });
+}
+const json = JSON.stringify({
+  people: T_PEOPLE, kin: PEOPLE.map((p) => [p.father, p.mother, p.spouse, marriageYear(p)]), eras: ERAS.map((e) => ({ id: e.id, a: e.a, b: e.b, y: e.y, name: e.name })),
+  url: link.person(lang, 'x').replace(/x\/$/, ''), s: S, rel: { slugs: rowSlugs, words, v: relRows },
+}).replace(/</g, '\\u003c');
+---
+<Base lang={lang} path="/pribehy/doby/" nav="stories" title={t('doby.title')}>
+  <div class="doby" id="doby">
+    <section class="wrap tl" aria-labelledby="tl-h1">
+      <header class="tl-top">
+        <div><Crumb lang={lang} items={[{ label: t('nav.stories'), href: link.stories(lang) }]} /><h1 id="tl-h1">{t('doby.title')}</h1><p class="lead">{t('doby.lead')}</p><TrNote lang={lang} notes={notes} /><SubNav lang={lang} section="stories" current="times" /></div>
+        <div class="tl-tools js-only"><button type="button" class="tl-btn" data-act="all">{t('doby.expand_all')}</button></div>
+      </header>
+      <div class="tl-legend"><b class="lg-h">{t('doby.how')}</b>
+        <ul>{legendBars.map((b, i) => <li data-tip={i === 4 || i === 6 ? t(`doby.lgt_${i}` as Key) : undefined} tabindex={i === 4 || i === 6 ? 0 : undefined}><span class="lg-bar" style="--c:var(--ink-2)" set:html={b} /><span>{t(`doby.lg_${i}` as Key)}</span></li>)}</ul>
+        <ul class="lg-g">{glyphs.map((g, i) => <li><span class="lg-gl" set:html={g} /><span>{t(`doby.lgg_${i}` as Key)}</span></li>)}</ul>
+      </div>
+      <div class="tl-chart" data-chart>
+        <div class="tl-eras"><div class="tl-lab tl-lab-h"><span>{t('doby.eras')}</span></div>
+          <div class="tl-plot">{ERAS.map((e) => (
+            <a class="era" href={eraHref(e.id)} data-era={e.id} style={`left:${DP.pos(e.a)};width:${DP.len(e.b - e.a)}`} aria-label={`${e.name}, ${e.roky}`}>
+              <span class="era-n" lang={ic(e)}>{e.name}</span><span class="era-y">{e.roky}</span>
+            </a>))}
+          </div>
+        </div>
+        <div class="tl-stick"><div class="tl-axis"><div class="tl-lab"></div><div class="tl-plot"><Fragment set:html={ticks} /><div class="tl-ytag" hidden title={t('doby.tag_title')}></div></div></div></div>
+        <div class="tl-main" tabindex="0" role="group" aria-label={t('doby.axis_help')}>
+          <div class="tl-bg" aria-hidden="true"><Fragment set:html={ERAS.map((e) => `<i style="left:${DP.pos(e.a)};width:${DP.len(e.b - e.a)}"></i>`).join('') + grid} /></div>
+          <div class="tl-row tl-lane"><div class="tl-lab"><span>{t('doby.history')}</span></div><div class="tl-plot" set:html={lane} /></div>
+          <div class="tl-body" set:html={rows} />
+          <svg class="tl-links" aria-hidden="true"></svg>
+          <div class="tl-cursor" hidden></div>
+        </div>
+      </div>
+      <p class="tl-foot">{t('doby.age_note')}</p>
+    </section>
+
+    <section class="tm" aria-labelledby="tm-h1">
+      <div class="tm-strip js-only" role="button" tabindex="0" aria-label={t('doby.tap_strip')}>
+        <div class="tm-sh"><b class="tm-year">{ERAS[0].roky.slice(0, 4)}</b><span class="tm-hint">{t('doby.tap_strip')}</span></div>
+        <div class="tm-plot">
+          <div class="tm-bg" aria-hidden="true"><Fragment set:html={ERAS.map((e) => `<i style="left:${PP.pos(e.a)};width:${PP.len(e.b - e.a)}"></i>`).join('')} /></div>
+          <Fragment set:html={strip} />
+          <div class="tm-cur"></div>
+        </div>
+        <div class="tm-ax" aria-hidden="true">{[1750, 1800, 1850, 1900, 1950, 2000].map((y) => <span style={`left:${PP.pos(y)}`}>{y}</span>)}</div>
+      </div>
+      <div class="wrap tm-intro">
+        <Crumb lang={lang} items={[{ label: t('nav.stories'), href: link.stories(lang) }]} />
+        <h1 id="tm-h1">{t('doby.title')}</h1><p class="lead">{t('doby.lead')}</p><TrNote lang={lang} notes={notes} /><SubNav lang={lang} section="stories" current="times" />
+      </div>
+      {ERAS.map((e) => {
+        const img = imgOf(e);
+        return (
+          <article class="tm-era" id={`era-${e.id}`} data-era={e.id} data-a={e.a.toFixed(2)}>
+            {img && <img class="tm-img" {...eraPicture(`/doby/${img.soubor}`)} sizes="(max-width: 767px) 100vw, 480px" alt={img.popis} loading="lazy" lang={ic(img)} />}
+            <div class="tm-eh">
+              <p class="eyebrow">{e.roky}</p>
+              <h2 lang={ic(e)}>{e.name}</h2>
+              <p class="perex" lang={ic(e)}>{e.perex}</p>
+              <p class="tm-links"><a href={eraHref(e.id)}>{t('doby.open_era')} →</a> <button type="button" class="tl-btn js-only" data-who={e.y}>{t('doby.who_year', { y: e.y })}</button></p>
+            </div>
+            <ul class="tm-evs">{eventsOf(e.id).map((ev) => <EventCard e={ev} lang={lang} />)}</ul>
+          </article>
+        );
+      })}
+    </section>
+
+    <aside class="tl-drawer" role="dialog" aria-modal="false" hidden></aside>
+    <div class="tl-tip" role="tooltip" hidden></div>
+    <div class="tm-sheet-bg" hidden></div>
+    <div class="tm-sheet" role="dialog" aria-modal="true" hidden></div>
+  </div>
+  <script is:inline>document.getElementById('doby').classList.add('is-live');</script>
+  <script type="application/json" id="time-data" set:html={json} />
+</Base>
+
+<script>
+  import '../scripts/doby.ts';
+</script>

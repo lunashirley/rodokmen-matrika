@@ -1,0 +1,95 @@
+---
+// "Kdo jsi?": every living relative from site.viewers by first name,
+// plus "Jen se dívám". The choice is stored per device (localStorage "ft-viewer") by src/scripts/shell.ts and
+// exposed as html[data-viewer] plus a "rodokmen:viewer" event, for the pages that show relationships.
+// Modal from the header chip: a centred card on desktop, a bottom sheet on the phone.
+// The nudge is the non-blocking first-visit hint (soon after the first page loads); it opens the same dialog.
+// This file renders before the header (Base.astro) so the header's inline script can read the names.
+import { site } from '../lib/site';
+import { viewerGroups } from '../lib/viewers';
+import { ROOTS } from '../lib/people';
+import { rootsWho } from '../i18n/relations';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const groups = viewerGroups(site.viewers);
+---
+<dialog id="picker" class="picker" aria-labelledby="picker-title">
+  <form method="dialog" class="sheet">
+    <div class="sheet-top">
+      <h2 id="picker-title">{t('picker.title')}</h2>
+      <button class="x-btn" value="" aria-label={t('picker.close')}>×</button>
+    </div>
+    <p class="muted">{t('picker.text')}</p>
+    <div class="picker-grid">
+      <button class="pick just" value="nobody" data-viewer="nobody" aria-pressed="false">
+        <span class="pick-i" aria-hidden="true">·</span>
+        <span class="pick-n">{t('picker.just_looking')}<small>{t('picker.just_looking_note', { who: rootsWho(ROOTS.length, lang) })}</small></span>
+      </button>
+    </div>
+    {groups.map((group) => (
+      <div class="picker-grid">
+        {group.map((v) => (
+          <button class="pick" value={v.id} data-viewer={v.id} data-name={v.name} data-initial={v.initial} data-sex={v.sex} aria-pressed="false">
+            <span class="pick-i" aria-hidden="true">{v.initial}</span>
+            <span class="pick-n">{v.name}{v.knownAs && <small>{v.knownAs}</small>}</span>
+          </button>
+        ))}
+      </div>
+    ))}
+  </form>
+</dialog>
+
+<style>
+  .picker {
+    width: min(44rem, 100% - 2 * var(--gutter)); max-height: min(90dvh, 52rem); margin: auto; padding: 0;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r-2);
+    box-shadow: var(--e-3); overscroll-behavior: contain;
+  }
+  .picker::backdrop { background: var(--scrim-soft); }
+  .sheet { padding: var(--sp-5) var(--sp-6) var(--sp-6); }
+  .sheet-top { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-2); }
+  .sheet-top h2 { font-size: var(--fs-h3); }
+  .x-btn { margin-left: auto; flex: none; width: var(--target); height: var(--target); border-radius: 50%;
+    border: 1px solid var(--rule); background: var(--surface); color: var(--ink-2);
+    font: 400 1.5rem/1 var(--font-sans); display: grid; place-items: center; }
+  .x-btn:hover { background: var(--sunk); color: var(--ink); }
+  .sheet > p { margin-bottom: var(--sp-4); max-width: 34em; }
+
+  .picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--sp-2);
+    padding-block: var(--sp-3); }
+  .picker-grid + .picker-grid { border-top: 1px solid var(--rule); }
+  .pick { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: var(--sp-2) var(--sp-3);
+    text-align: left; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r-2); color: var(--ink);
+    font: 500 var(--fs-ui)/1.2 var(--font-sans);
+    transition: border-color var(--dur-hover), background var(--dur-hover); }
+  .pick:hover { border-color: var(--rule-strong); background: var(--surface); }
+  .pick.just { grid-column: span 2; }
+  .pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+  .pick-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%;
+    background: var(--sunk); color: var(--ink-2); font: 500 1rem/1 var(--font-serif); }
+  .pick[aria-pressed="true"] .pick-i { background: var(--accent); color: var(--on-accent); }
+  .pick-n { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pick-n small { font: 400 var(--fs-meta)/1.2 var(--font-sans); color: var(--ink-3); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .picker[open] { animation: picker-in var(--dur-overlay) var(--ease-enter); }
+  }
+  @keyframes picker-in { from { opacity: 0; translate: 0 var(--travel-l); } }
+
+  /* Phone: bottom sheet with a grab handle, rising from the bottom edge */
+  @media (max-width: 767.98px) {
+    .picker { width: 100%; max-width: none; max-height: 88dvh; margin: auto 0 0; border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+      border-inline: 0; border-bottom: 0; }
+    .picker::before { content: ""; display: block; width: 40px; height: 4px; margin: var(--sp-2) auto 0;
+      border-radius: 2px; background: var(--rule-strong); }
+    .sheet { padding: var(--sp-3) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
+    .picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 767.98px) and (prefers-reduced-motion: no-preference) {
+    .picker[open] { animation: sheet-in var(--dur-overlay) var(--ease-enter); }
+  }
+  @keyframes sheet-in { from { translate: 0 100%; } }
+</style>

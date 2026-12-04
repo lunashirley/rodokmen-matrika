@@ -1,0 +1,18 @@
+---
+// /hledat/: the search page. The header button opens the same search as a dialog on every
+// other page; this page is where a form without JS lands (?q=) and where a shared search link points.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SearchBox from '../components/SearchBox.astro';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<Base lang={lang} path="/hledat/" title={t('search.button')}>
+  <div class="wrap sx-page">
+    <PageHead lang={lang} title={t('search.title')}></PageHead>
+    <SearchBox lang={lang} id="search-page-q" autofocus />
+  </div>
+</Base>

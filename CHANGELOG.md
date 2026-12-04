@@ -6,6 +6,28 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.0.0 (Matrika) – 4. 12. 2026
+
+Rozšířená verze skillu, vychází z 0.12.1. Podrobně v README, oddíl „Co je nového“.
+
+**Nové**
+- Rodinný web Matrika: Domů, Strom, Příběhy, Místa, Archiv; Kdo jsi?, Doplnit, vzpomínky, domy na starých mapách,
+  doby a události, karty jmen, Co přibylo z historie gitu; česky i anglicky. Kořen rodokmenu jedna osoba nebo sourozenci,
+  kraje na mapě a obrázek obce z `web.json`.
+- Brána na Cloudflare jako Worker: `npm run nasadit-cloudflare` založí úložiště pro Doplnit a nastaví otázku a otisk
+  odpovědi. Netlify, vlastní server a Apache dál se starší bránou (bez Doplnit).
+- Druh zápisu G (gruntovní kniha), žijící příbuzní (`ZIJICI`), partneři (`PARTNERI`), oslovení podle diváka (`OSLOVENI`),
+  vzpomínky, domy, časová osa, kořeny, kontext, víc rodových příběhů.
+- Nástroje `mezery.py`, `dnes_domy.py`, `stara_mapa.py`, strukturovaný export webu.
+- Návody `provoz.md` (velký projekt ve víc sezeních) a `rodina.md` (práce s rodinou); zkušenosti z archivů v `portaly.md`.
+
+**Opravy**
+- Roky se na webu ukazují tak, jak jsou v datech („asi“, „mezi … a …“, „(?)“), bez falešných rozpětí.
+- `kontrola.py` hlídá citlivá slova i v dalších příbězích a u bočních příbuzných.
+
+**Návody**
+- Aktualizace projektu se starým webem: starý web se uloží do zálohy, nový se nakopíruje celý; data zůstanou.
+
 ## 0.12.1 – 2. 12. 2026
 
 Opravná verze **exportu do GEDCOM** (MyHeritage, Gramps) a jednotný zápis faktů. Do místa události se dostávalo

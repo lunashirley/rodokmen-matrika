@@ -294,4 +294,22 @@ HYPOTEZY = [
       polozky=[("Jiřík Novák", "kovář v Býšti, soupis poddaných 1651"), ("Jakub", "jeho syn, 1651 „2 léta“")], zaznamy=[]),
 ]
 
+# Žijící příbuzní pro „Naše rodina dnes“ a „Kdo jsi?“ (jen tato pole; nezletilí jen křestní jméno). Ukázka.
+ZIJICI = [
+ dict(id="eva", n="Eva Nováková", y=1983, sex="F", rodice=[2, 3]),
+ dict(id="ema", n="Ema", sex="F", minor=True, rodice=[1]),
+]
+
+# Zemřelí příbuzní mimo přímou linii s vlastní stránkou. Ukázka: druhý manžel babičky Anny.
+PARTNERI = [
+ dict(id="bohumil", n="Bohumil Malý", y="1930–2012", sex="M", partner=7,
+      f=["* 1930 Pardubice", "× 2001 Chrudim, Anna Šimková", "† 2012 Chrudim"],
+      t="Druhý manžel babičky Anny. Vnoučata ho znala jako dědečka.\n\nByl strojník v cukrovaru."),
+]
+
+# Slovo, kterým jeden divák oslovuje jednoho příbuzného (jen se souhlasem dotčených). Ukázka.
+OSLOVENI = [
+ dict(divak=1, koho="bohumil", cs="dědeček", en="grandfather"),
+]
+
 SAME = {}

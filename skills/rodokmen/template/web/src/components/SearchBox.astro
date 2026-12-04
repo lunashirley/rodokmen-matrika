@@ -1,0 +1,20 @@
+---
+// The search form and its results. Used in the header's search dialog and on /hledat/. src/scripts/search.ts loads the Pagefind index on
+// the first keystroke; the words it needs travel as data attributes, so the script carries no text.
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang; id: string; autofocus?: boolean }
+const { lang, id, autofocus = false } = Astro.props;
+const t = useT(lang);
+---
+<form class="sx" role="search" action={lang === 'en' ? '/en/hledat/' : '/hledat/'} method="get" data-search
+  data-g-person={t('search.g_person')} data-g-story={t('search.g_story')} data-g-place={t('search.g_place')} data-g-record={t('search.g_record')} data-g-question={t('search.g_question')}
+  data-none={t('search.none')} data-dev={t('search.dev')}>
+  <label class="sr" for={id}>{t('search.label')}</label>
+  <div class="sx-field">
+    <svg class="sx-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M13 13l4.5 4.5" /></svg>
+    <input id={id} name="q" type="search" autocomplete="off" spellcheck="false" placeholder={t('search.placeholder')} autofocus={autofocus} />
+  </div>
+  <p class="sx-hint">{t('search.hint')}</p>
+  <div class="sx-res" aria-live="polite"></div>
+</form>

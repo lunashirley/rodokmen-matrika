@@ -1,0 +1,8 @@
+---
+// A person without a portrait (art review item 10): their initials in Literata on their line's tint, in place of a
+// silhouette. Sits in a .cameo like a portrait; the line colours come from lineVars on an ancestor.
+import { initials } from '../lib/plain';
+
+interface Props { name: string }
+---
+<span class="cameo cameo-mono" aria-hidden="true"><span class="mono">{initials(Astro.props.name)}</span></span>

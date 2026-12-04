@@ -1,0 +1,56 @@
+---
+// One-paragraph summary: occupation, spouse, the child that continues the line (names stay nominative).
+import { site } from '../../lib/site';
+import { who } from '../../lib/people';
+import { esc, plainHtml } from '../../lib/plain';
+import { link } from '../../lib/links';
+import { jobContexts } from '../../lib/context';
+import Context from '../Context.astro';
+import LivedLines from './LivedLines.astro';
+import '../../styles/pribehy.css';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string; text?: string }   // text = a living relative's or late partner's biography (Czech)
+const { lang, slug, text } = Astro.props;
+const t = useT(lang);
+const p = site.people[slug];
+const sex = p?.sex;
+const cz = lang === 'cs';
+const personLink = (s: string) => {
+  const x = who(s);
+  return x ? `<a class="plink" href="${link.person(lang, s)}"><span data-vt="person-name">${esc(x.name)}</span></a>` : '';
+};
+const job = p?.events.find((e) => e.type === 'occupation')?.text;
+const summary: string[] = [];
+if (job) summary.push(t.g('person.summary_job', sex, { job: cz ? plainHtml(job, lang) : `<span lang="cs">${plainHtml(job, lang)}</span>` }));
+if (p?.spouse && who(p.spouse)) summary.push(t.g('person.summary_spouse', sex, { name: personLink(p.spouse) }));
+// what the occupations meant (data/kontext.json): every occupation row of the life, at most two terms
+const jobCtx = text ? [] : jobContexts((p?.events ?? []).filter((e) => e.type === 'occupation').map((e) => e.text), lang);
+const lineKids = (p?.children ?? []).filter((s) => who(s));
+if (lineKids.length) {
+  const kid = (s: string) => `${t(who(s)!.sex === 'F' ? 'person.daughter' : 'person.son')} ${personLink(s)}`;
+  summary.push(t('person.summary_line', { who: lineKids.map(kid).join(` ${t('person.and')} `) }));
+}
+// A text with blank lines (a late partner's biography, osoby.py PARTNERI) keeps its paragraphs, the first leads.
+const paras = text && /\n\s*\n/.test(text) ? text.split(/\n\s*\n/).map((x) => plainHtml(x.trim(), lang)).filter(Boolean) : null;
+// More than three sentences is a biography, not a summary: the first sentence leads, the rest is body text.
+const html = paras ? '' : text ? plainHtml(text, lang) : summary.join(' ');
+const sentences = html.split(/(?<=[.!?])\s+(?=\p{Lu}|<)/u);
+const long = sentences.length > 3;
+const tl = text && lang !== 'cs' ? 'cs' : undefined;
+---
+{paras && (
+  <section class="p-sum measure" lang={tl}>
+    <p set:html={paras[0]} />
+    {paras.length > 1 && <div class="p-sum-body st-body" set:html={paras.slice(1).map((x) => `<p>${x}</p>`).join('')} />}
+  </section>
+)}
+{html && long && (
+  <section class="p-sum measure" lang={tl}>
+    <p set:html={sentences[0]} />
+    <div class="p-sum-body st-body" set:html={`<p>${sentences.slice(1).join(' ')}</p>`} />
+  </section>
+)}
+{html && !long && <section class="p-sum measure"><p lang={tl} set:html={html} /></section>}
+{jobCtx.map((c) => <Context c={c} lang={lang} variant="note" />)}
+{!text && <LivedLines lang={lang} slug={slug} />}

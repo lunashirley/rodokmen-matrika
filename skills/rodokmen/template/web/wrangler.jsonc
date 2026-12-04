@@ -1,0 +1,20 @@
+// Cloudflare settings for the family site: the login gate (brana/worker.js) in front of the built site (dist/).
+// No secrets here: the question, the answers' fingerprints, the cookie key and the family link code are Cloudflare
+// secrets (RUNBOOK "Family login"). DOPLNENI is the private KV namespace the Doplnit form writes to; the worker never
+// serves a submission, only the waiting-list titles (RUNBOOK "Doplnit inbox"). Nothing is deployed until the owner says so; the command is in the RUNBOOK.
+{
+  "name": "rodokmen",
+  "main": "brana/worker.js",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "kv_namespaces": [
+    { "binding": "DOPLNENI", "id": "DOPLN_ID_KV" }
+  ]
+}

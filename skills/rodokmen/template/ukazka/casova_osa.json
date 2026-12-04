@@ -1,0 +1,45 @@
+{
+ "nadpis": "Doby a události",
+ "uvod": [
+  "Ukázka: vymyšlená rodina. Ve skutečném projektu patří každý údaj ke zdroji."
+ ],
+ "jak_cist": "Velké dějiny, okamžiky z matrik a střípky z kronik.",
+ "epochy": [],
+ "zdroje": [],
+ "udalosti": [
+  {
+   "epocha": "robota",
+   "d": "1855-08",
+   "typ": "rodina",
+   "nadpis": "Cholera v Holicích",
+   "text": "V srpnu 1855 zemřeli v Holicích na choleru dva sourozenci {32}.",
+   "zdroj": "Matrika zemřelých Holice (ukázka)"
+  },
+  {
+   "epocha": "skola",
+   "d": "1866-07-03",
+   "typ": "dejiny",
+   "nadpis": "Bitva u Hradce Králové",
+   "text": "Rozhodující bitva prusko-rakouské války. Vojska táhla přes východní Čechy a s nimi cholera.",
+   "zdroj": "Obecné dějiny"
+  },
+  {
+   "epocha": "republika",
+   "d": "1919-06-20",
+   "typ": "rodina",
+   "nadpis": "Svatba v Holicích",
+   "text": "{8} si vzal {9} z Dolní Rovně.",
+   "zdroj": "Matrika oddaných Holice (ukázka)"
+  },
+  {
+   "epocha": "republika",
+   "d": "1928",
+   "typ": "kus",
+   "nadpis": "Nová silnice",
+   "zije": true,
+   "text": "Obecní kronika píše o nové dlážděné silnici kolem kovárny.",
+   "citat": "Silnice jest nyní dlážděna až ke kovárně.",
+   "zdroj": "Kronika obce (ukázka)"
+  }
+ ]
+}

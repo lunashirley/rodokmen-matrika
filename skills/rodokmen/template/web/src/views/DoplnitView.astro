@@ -1,0 +1,155 @@
+---
+// /doplnit/: the form behind the (+) in the header. Opened from a person or village page it comes
+// with ?o=<that page's Czech path> and the script fills in "O kom nebo o čem". The sender is the "Kdo jsi?" viewer of
+// this device, or nobody; nothing is typed about the sender. Below the form: the titles still waiting to be sorted,
+// fetched from the gate (/doplnit/cekaji.json, brana/worker.js), never their text or files.
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { site } from '../lib/site';
+import { allSlugs, who, yearsOf } from '../lib/people';
+import { href, useT, type Lang } from '../i18n';
+import { LIMITS } from '../../brana/spolecne.js';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const accept = 'image/jpeg,image/png,image/heic,image/heif,application/pdf,.jpg,.jpeg,.png,.heic,.heif,.pdf';
+const byName = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, 'cs');
+const people = allSlugs().map((s) => who(s)).filter((w) => !!w).map((w) => {
+  const y = yearsOf(w!, lang);
+  return { label: y ? `${w!.name} (${y})` : w!.name, path: `/osoba/${w!.slug}/` };
+}).sort(byName);
+const villages = site.places.map((p) => ({ label: p.name, path: `/misto/${p.slug}/` })).sort(byName);
+---
+<Base lang={lang} path="/doplnit/" title={t('dop.open')}>
+  <div class="wrap dop-page" data-pagefind-ignore>
+    <PageHead lang={lang} title={t('dop.open')} />
+    <form class="dop-f" method="post" action={href(lang, '/doplnit/')} enctype="multipart/form-data"
+      data-prefix={lang === 'en' ? '/en' : ''}
+      data-files={LIMITS.files} data-file-mb={LIMITS.fileBytes / 1048576} data-total-mb={LIMITS.totalBytes / 1048576}
+      data-err-many={t('dop.err_many')} data-err-big={t('dop.err_big')} data-err-total={t('dop.err_total')} data-err-type={t('dop.err_type')}>
+      <input type="hidden" name="stranka" value={href(lang, '/')} />
+      <input type="hidden" name="od" value="" />
+      <div class="dop-from" data-me={t('dop.from')} aria-live="polite">
+        <span class="dop-av" aria-hidden="true">?</span>
+        <span class="dop-from-t">{t('dop.from_none')}</span>
+        <button type="button" class="dop-pick" data-pick data-change={t('dop.from_change')}>{t('viewer.none')}</button>
+      </div>
+
+      <div class="dop-card">
+        <label class="dop-field"><span class="dop-l">{t('dop.about')}</span>
+          <input name="tyka_se" list="dop-kdo" maxlength={LIMITS.short} placeholder={t('dop.about_ph')} autocomplete="off" />
+        </label>
+        <datalist id="dop-kdo">
+          {people.map((o) => <option value={o.label} data-path={o.path} />)}
+          {villages.map((o) => <option value={o.label} data-path={o.path} />)}
+        </datalist>
+
+        <div class="dop-field">
+          <label class="dop-l" for="dop-text">{t('dop.text')}</label>
+          <div class="dop-hint" id="dop-hint">
+            <p>{t('dop.hint')}</p>
+            <ul><li>{t('dop.hint_who')}</li><li>{t('dop.hint_when')}</li><li>{t('dop.hint_how')}</li><li>{t('dop.hint_photo')}</li></ul>
+          </div>
+          <textarea id="dop-text" name="text" required maxlength={LIMITS.text} rows="7" aria-describedby="dop-hint"></textarea>
+        </div>
+
+        <div class="dop-field">
+          <span class="dop-l">{t('dop.files')} <small>{t('dop.optional')}</small></span>
+          <label class="dop-drop">
+            <input class="dop-file" type="file" name="soubory" multiple accept={accept} />
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V19a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2.5M12 15V4M7.5 8.5 12 4l4.5 4.5" /></svg>
+            <span class="dop-drop-b">{t('dop.files_pick')}</span>
+            <span class="dop-rule">{t('dop.files_rule')}</span>
+          </label>
+          <ul class="dop-chosen" hidden></ul>
+        </div>
+      </div>
+
+      <p class="dop-err" role="alert" hidden></p>
+      <button class="btn dop-send" type="submit" data-sending={t('dop.sending')}>{t('dop.send')}</button>
+    </form>
+
+    <section class="dop-wait" aria-labelledby="dop-wait-h">
+      <h2 id="dop-wait-h">{t('dop.waiting')} <span class="dop-count num" hidden></span></h2>
+      <ul class="dop-list" data-lang={lang} data-prefix={lang === 'en' ? '/en' : ''}
+        data-sent-m={t('dop.sent_m')} data-sent-f={t('dop.sent_f')} data-sent-none={t('dop.sent_none')}
+        data-about-none={t('dop.about_none')} data-files={JSON.stringify(t.forms('dop.n_files'))}
+        data-empty={t('dop.waiting_empty')} data-error={t('dop.waiting_error')}>
+        <li class="muted">{t('dop.waiting_loading')}</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/doplnit.ts';
+</script>
+
+<style>
+  .dop-page { padding-bottom: var(--sp-6); }
+  .dop-page > :not(.page-head) { max-width: 38rem; }
+  .dop-f { display: grid; gap: var(--sp-4); }
+
+  /* Who sends it: the "Kdo jsi?" person as a small avatar, like the header chip */
+  .dop-from { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
+    background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-pill); font: 500 var(--fs-ui)/1.3 var(--font-sans); color: var(--ink-2); }
+  .dop-av { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--sunk); color: var(--ink-3); font: 600 var(--fs-small)/1 var(--font-sans); }
+  .dop-from.has-me .dop-av { background: var(--accent); color: var(--on-accent); }
+  .dop-from.has-me .dop-from-t { color: var(--ink); font-weight: 600; }
+  .dop-from-t { min-width: 0; }
+  .dop-pick { margin-left: auto; flex: none; min-height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--rule-strong); border-radius: var(--r-pill);
+    background: var(--paper); color: var(--ink); font: 600 var(--fs-small)/1 var(--font-sans); cursor: pointer; }
+  .dop-pick:hover { border-color: var(--accent); }
+
+  .dop-card { display: grid; gap: var(--sp-5); padding: var(--sp-5); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); box-shadow: var(--e-1, none); }
+  .dop-field { display: grid; gap: var(--sp-2); }
+  .dop-l { font: 600 var(--fs-ui)/1.3 var(--font-sans); color: var(--ink); }
+  .dop-l small { font-weight: 400; color: var(--ink-3); }
+  .dop-f input:not([type="file"]), .dop-f textarea {
+    width: 100%; min-height: var(--target); padding: var(--sp-2) var(--sp-3); font: 400 1rem/1.45 var(--font-sans); color: var(--ink);
+    background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--r-1); }
+  .dop-f textarea { resize: vertical; min-height: 10rem; }
+  .dop-f input:focus-visible, .dop-f textarea:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent-wash); outline-offset: 0; }
+  .dop-hint { font: 400 var(--fs-small)/1.45 var(--font-sans); color: var(--ink-2); background: var(--paper);
+    border-left: 3px solid var(--accent-line); padding: var(--sp-2) var(--sp-3); border-radius: 0 var(--r-1) var(--r-1) 0; }
+  .dop-hint p { margin: 0 0 var(--sp-1); font-weight: 600; color: var(--ink); }
+  .dop-hint ul { margin: 0; padding-left: 1.2em; }
+
+  /* Files: the whole box is the picker (Czech label instead of the browser's own button) */
+  .dop-drop { position: relative; display: grid; justify-items: center; gap: var(--sp-1); padding: var(--sp-4) var(--sp-3); text-align: center;
+    background: var(--paper); border: 1.5px dashed var(--rule-strong); border-radius: var(--r-2); cursor: pointer; transition: border-color var(--dur-hover), background var(--dur-hover); }
+  .dop-drop:hover, .dop-drop:focus-within { border-color: var(--accent); background: var(--accent-wash); }
+  .dop-drop svg { width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dop-drop-b { font: 600 var(--fs-ui)/1.3 var(--font-sans); color: var(--accent); }
+  .dop-file { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .dop-rule { font: 400 var(--fs-meta)/1.35 var(--font-sans); color: var(--ink-3); }
+  .dop-chosen { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+  .dop-chosen :global(li) { display: flex; gap: var(--sp-2); font: 400 var(--fs-small)/1.35 var(--font-sans); color: var(--ink); }
+  .dop-chosen :global(li span:last-child) { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+
+  .dop-err { margin: 0; font-weight: 600; color: var(--accent); }
+  .dop-send { justify-self: start; min-width: 12rem; }
+
+  .dop-wait { margin-top: var(--sp-7, 3rem); }
+  .dop-wait h2 { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-h3); margin-bottom: var(--sp-3); }
+  .dop-count { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: var(--r-pill);
+    background: var(--accent-wash); color: var(--accent); font: 600 var(--fs-meta)/1 var(--font-sans); }
+  .dop-count[hidden] { display: none; }
+  .dop-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+  /* rows are made by the script, so the scoped styles reach them through :global */
+  .dop-list :global(li) { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--sp-3); align-items: center;
+    padding: var(--sp-3); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-2); }
+  .dop-list :global(li.muted) { display: block; background: none; border: 0; padding-inline: 0; color: var(--ink-3); }
+  .dop-list :global(.dl-av) { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--sunk); color: var(--ink-3); font: 600 var(--fs-small)/1 var(--font-sans); }
+  .dop-list :global(.dl-av.me) { background: var(--accent); color: var(--on-accent); }
+  .dop-list :global(.dl-about) { min-width: 0; font-weight: 600; color: var(--ink); }
+  .dop-list :global(.dl-meta) { font-size: var(--fs-small); color: var(--ink-2); }
+  .dop-list :global(.dl-meta time) { white-space: nowrap; color: var(--ink-3); }
+  @media (max-width: 767.98px) {
+    .dop-card { padding: var(--sp-4); }
+    .dop-send { justify-self: stretch; }
+  }
+</style>

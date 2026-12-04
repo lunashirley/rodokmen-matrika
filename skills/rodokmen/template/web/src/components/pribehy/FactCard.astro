@@ -1,0 +1,27 @@
+---
+// One zajímavost: years, title, the text (Markdown links become person links), people chips. compact = the hub's
+// teaser (no anchor, clamped text, the whole card links to its place in the list).
+import { factIn, factTitle, factYears, type Fact } from '../../lib/facts';
+import { lineVars, who } from '../../lib/people';
+import { link } from '../../lib/links';
+import { mdBlocks } from '../../lib/stories';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { f: Fact; lang: Lang; compact?: boolean; heading?: 'h2' | 'h3' }
+const { f, lang, compact = false, heading = 'h2' } = Astro.props;
+const t = useT(lang);
+const tr = factIn(f, lang);
+const cz = tr.cz ? 'cs' : undefined;
+const H = heading;
+const yrs = factYears(f);
+---
+<article class="block fx" data-filter-item={compact ? undefined : ""} data-lines={f.lines.join(' ')} data-places={f.places.join(' ')} data-century={f.century ?? ''}>
+  <p class="eyebrow">{yrs ? <span class="num">{yrs}</span> : <span>{f.century ? t('filter.century_n', { n: String(f.century) }) : t('facts.no_year')}</span>}</p>
+  <H lang={cz} id={compact ? undefined : f.id}>{compact ? <a href={link.facts(lang, f.id)}>{factTitle(tr)}</a> : factTitle(tr)}</H>
+  <div class="fx-text" lang={cz} set:html={mdBlocks(tr.text, lang)} />
+  {!compact && f.people.length > 0 && (
+    <div class="chips" data-pagefind-ignore>
+      {f.people.map((s) => { const w = who(s)!; return <a class="chip-p" href={link.person(lang, s)} style={lineVars(w.line)}><span class="line-dot" aria-hidden="true"></span>{w.name}</a>; })}
+    </div>
+  )}
+</article>

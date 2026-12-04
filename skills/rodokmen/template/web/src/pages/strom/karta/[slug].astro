@@ -1,0 +1,13 @@
+---
+// The card under the fan for one person, as a partial page: no <html>, no head, fetched
+// by src/scripts/strom.ts when the fan re-roots. One per person in the fan above the three siblings (living parents get the short card).
+import PersonCard from '../../../components/strom/PersonCard.astro';
+import { site } from '../../../lib/site';
+
+export const partial = true;
+export function getStaticPaths() {
+  return Object.values(site.people).filter((p) => p.k > 1).map((p) => ({ params: { slug: p.slug } }));
+}
+const { slug } = Astro.params;
+---
+<PersonCard lang="cs" slug={slug} />

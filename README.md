@@ -1,4 +1,106 @@
-# Rodokmen – skill pro Claude Code
+# Rodokmen Matrika
+
+**Rodokmen z českých matrik a rodinný web, který s vámi postaví Claude.** Vy znáte rodinu, Claude čte matriky:
+najde zápisy v digitalizovaných archivech, přečte kurent i latinu, ke každému předkovi uloží výřez původního zápisu
+s přepisem a překladem a nakonec z toho udělá web, kde si rodina projde vějíř předků, příběhy, mapu míst i vzpomínky.
+
+Postaveno na skillu [**Rodokmen** od Jindřicha Šaršona](https://github.com/sarsonj/rodokmen-skill) (licence MIT).
+On vymyslel postup, nástroje pro archivy a první verzi webu; tahle verze na jeho práci staví a rozšiřuje ji o to,
+co se osvědčilo při jednom velkém rodinném projektu. Děkuji mu, bez jeho skillu by nevznikla.
+
+*In English: a Claude Code skill that builds a family tree from Czech parish registers and turns it into a private
+family website. It speaks Czech and works with Czech archives. A fork of
+[sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (MIT).*
+
+![Úvodní stránka ukázkového webu](docs/matrika/domu.png)
+
+## Co z toho budete mít
+- **Rodokmen, kterému se dá věřit.** U každého údaje je zdroj: snímek z matriky s vyznačeným zápisem, přepis
+  a překlad. Co je jisté, pravděpodobné, nebo jen z vyprávění, je na první pohled vidět.
+- **Web, který rodina opravdu čte.** Ne tabulka jmen, ale vějíř předků, příběhy rodů, mapa obcí, domy na starých
+  mapách, „co prožili“ a vzpomínky. Každý si vybere, kdo je („Kdo jsi?“), a web mu ukáže „tvůj prapradědeček“.
+- **Rodina se může zapojit.** Přes tlačítko Doplnit pošle vzpomínku, opravu nebo fotku; Claude ji zapracuje.
+- **Soukromí.** Web je jen za rodinnou otázkou, žijící lidé jen v rozsahu, který schválíte, nic se nezveřejní bez vás.
+- **Nemusíte umět genealogii ani programovat.** Claude vysvětluje, ptá se jen na to, co víte vy, a technickou
+  práci dělá sám. Postupy pro archivy jsou vyzkoušené a šetrné (archivy nezahlcuje).
+
+## Jak to probíhá
+1. **Rozhovor s rodinou.** Co víte o rodičích, prarodičích a dál; dokumenty, fotky, rodinný strom z MyHeritage.
+2. **Matriky, generace po generaci.** Claude hledá zápisy od nejmladšího k nejstaršímu, čte je, ukládá výřezy
+   a ptá se vás na sporná místa.
+3. **Příběhy a souvislosti.** Zajímavosti, příběh rodu, kde předci žili a co se kolem nich dělo.
+4. **Web.** Náhled u vás v počítači; zveřejnění jen na vaše slovo (Cloudflare zdarma, nebo Netlify, vlastní server,
+   běžný hosting).
+
+Počítejte s několika večery a s placeným tarifem Claude (podrobnosti v původním návodu níže).
+
+| Strom | Osoba | Místa |
+|---|---|---|
+| ![Vějíř předků](docs/matrika/strom.png) | ![Stránka osoby](docs/matrika/osoba.png) | ![Mapa míst](docs/matrika/mista.png) |
+
+*Snímky jsou z ukázky s vymyšlenou rodinou Novákových.*
+
+## Jak začít
+1. Nainstalujte skill (níže) a restartujte Claude Code.
+2. Napište „chci začít rodokmen“.
+3. Požádejte nejdřív o ukázku: Claude založí vymyšlenou rodinu Novákových a pustí její web, takže za pár minut
+   uvidíte, kam to vede. Pak začnete se svou rodinou.
+
+**Instalace jako plugin** (v Claude Code):
+```
+/plugin marketplace add lunashirley/rodokmen-matrika
+/plugin install rodokmen@rodokmen-matrika
+```
+**Ručně:** stáhněte repozitář (**Code → Download ZIP**) a složku `skills/rodokmen` zkopírujte do `~/.claude/skills/`
+(Windows `C:\Users\<jméno>\.claude\skills\`). Máte-li nainstalovaný i původní skill, jeden z nich vypněte.
+
+**Aktualizace:** u pluginu `claude plugin marketplace update rodokmen-matrika` a `claude plugin update
+rodokmen@rodokmen-matrika`, ručně stáhněte novou verzi a složku nahraďte. Claude na začátku práce sám řekne, když
+vyjde nová verze, a rozpracovaný projekt pak nabídne aktualizovat. Data zůstanou.
+
+## Co je uvnitř
+| Cesta | Co tam je |
+|---|---|
+| `skills/rodokmen/SKILL.md` | hlavní návod pro Clauda: fáze práce, pravidla kvality, šetrnost k archivům |
+| `skills/rodokmen/reference/` | podrobné návody: čtení matrik, archivy a portály, metodika, formát dat, práce s rodinou, velký projekt ve víc sezeních, příběhy, web, soukromí |
+| `skills/rodokmen/tools/` | nástroje v Pythonu: stahování z archivů přes „brzdu“, výřezy a rámečky, zápis dat, kontrola dat, mapa mezer, export webu, import a export GEDCOM |
+| `skills/rodokmen/template/web/` | rodinný web (Astro): stránky, brána s rodinnou otázkou, nasazení |
+| `skills/rodokmen/template/ukazka/` | vymyšlená rodina Novákových, na které jde všechno hned vyzkoušet |
+| `tests/` | testy nástrojů a bran |
+
+Váš rodokmen pak žije ve vlastní složce projektu (`data/` s osobami a zápisy, `vyrezy/` se snímky, `web/`), ne
+v tomto repozitáři.
+
+## Co je nového oproti původnímu skillu (verze 1.0.0, z 0.12.1)
+- **Nový web Matrika:** Domů, Strom (vějíř, na telefonu žebřík), Příběhy (rodové příběhy, vzpomínky, doby
+  a události, zajímavosti, jména), Místa (mapa obcí, domy na mapách stabilního katastru s posuvníkem tehdy a dnes),
+  Archiv (co přibylo, co hledáme, zápisy, fotky); Kdo jsi?, Doplnit, česky i anglicky, čitelný i na telefonu.
+- **Bohatší data:** vzpomínky, domy s řadou majitelů, časová osa, karty příjmení, kontext obcí a řemesel, víc
+  rodových příběhů, žijící příbuzní a oslovení podle toho, kdo se dívá. Všechno volitelné.
+- **Gruntovní knihy** jako nový druh zápisu; opis jiného badatele je stopa, doklad až sken.
+- **Velký projekt ve víc sezeních** (`provoz.md`), **práce s rodinou** (`rodina.md`), mapa mezer `mezery.py`.
+- **Desítky zkušeností z archivů** (ZA Opava, MZA, indikační skici, RÚIAN, hroby, padlí, opisy místních badatelů).
+- Brána na Cloudflare, kterou nasazení samo nastaví; Netlify, vlastní server a Apache dál fungují.
+
+Celý přehled je v [CHANGELOG.md](CHANGELOG.md).
+
+## Omezení
+- Je to pomůcka, ne genealog. AI se plete; proto je u každého údaje zdroj a sporná místa rozhodujete vy.
+- Schránka Doplnit a odkaz pro rodinu fungují jen na Cloudflare.
+- Nasazení na Cloudflare s novou bránou zatím neprošlo ostrou zkouškou na skutečném účtu. Když narazíte na chybu,
+  založte prosím issue.
+- Web potřebuje Node.js 22.12 nebo novější.
+
+## Zpětná vazba
+Chyby a nápady k této verzi: [issues](https://github.com/lunashirley/rodokmen-matrika/issues). Obecné věci
+o archivech a nástrojích ocení i autor původního skillu ([jeho repozitář](https://github.com/sarsonj/rodokmen-skill)).
+
+---
+
+*Následuje původní README skillu Rodokmen od Jindřicha Šaršona. Postup práce, požadavky, soukromí a bezpečnost
+platí i pro tuto verzi; instalaci a aktualizace dělejte podle oddílu výše.*
+
+## Původní README
 
 ![Rodokmen z matrik a rodinný web – vějíř předků, mapa a zajímavosti](docs/banner.jpg)
 
@@ -11,7 +113,7 @@ Vznikl při skutečném hledání předků jedné rodiny.
 
 **Autor a správce:** Jindřich Šaršon ([sarsonj@gmail.com](mailto:sarsonj@gmail.com), [GitHub](https://github.com/sarsonj))
 
-**Aktuální verze: 0.12.1 (vydána 2. 12. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
+**Původní skill: verze 0.12.1 (vydána 2. 12. 2026).** Skill se průběžně vyvíjí – opravuji chyby a doplňuji postupy pro další archivy
 podle toho, na co narazíte vy. Jak aktualizovat, najdete v části [Instalace](#instalace), přehled změn
 po verzích v [CHANGELOG.md](CHANGELOG.md).
 
@@ -66,7 +168,7 @@ s přepisem a překladem, „Co hledáme“ a deník hledání. **[Podívejte se
 AI se vyvíjí rychle a za pár měsíců může skill dávat lepší, nebo jen jiné výsledky. Proto je tu uvedeno, s čím byl
 vyzkoušený.
 
-- **Stav k 2. 12. 2026 (verze 0.12.1):** Claude Code s hlavním modelem **Claude Opus 5.5**. Pomocníci, kteří hledají
+- **Stav k 2. 12. 2026 (původní skill, verze 0.12.1):** Claude Code s hlavním modelem **Claude Opus 5.5**. Pomocníci, kteří hledají
   a čtou matriky jako první, běží na **Claude Sonnet 5.5**. Každý jejich nález pak hlavní model ověřuje na snímku.
 - Vyzkoušeno na několika skutečných rodokmenech (největší má 243 předků v 11 generacích a 192 matričních zápisů).
   Výsledek se porovnával s větví, kterou jsme léta dělali ručně.

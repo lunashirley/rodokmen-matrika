@@ -10,7 +10,7 @@ Matriky jsou online u osmi státních archivů – podle toho, **kde předci ži
 | SOA Třeboň | jižní Čechy | digi.ceskearchivy.cz | **jen v prohlížeči** – archiv nástroj od 2. 11. 2026 odmítá (postup níže) |
 | SOA Litoměřice | severní Čechy | Digitální badatelna – digi.soalitomerice.cz | **částečně – `soal_zoomify.py`** (knihu najdi v prohlížeči) |
 | AHMP | hl. m. Praha | do 30. 11. 2026 katalog.ahmp.cz, pak Archivní katalog digi.ahmp.cz/pragapublica | **do 30. 11. 2026 `ahmp_search.sh`, `ahmp_scan.py`**, pak jen v prohlížeči (Claude in Chrome, postup jako ZA Opava) |
-| MZA Brno | jižní Morava, Vysočina z části | Acta Publica – www.mza.cz/actapublica | **jen v prohlížeči** – snímek obrazovky přiblíženého zápisu (postup níže) |
+| MZA Brno | jižní Morava, Vysočina z části (Zlínský kraj: okresy Zlín, Kroměříž, Uherské Hradiště; **okres Vsetín patří pod ZA Opava**) | Acta Publica – www.mza.cz/actapublica | **jen v prohlížeči** – snímek obrazovky přiblíženého zápisu (postup níže) |
 | ZA Opava | severní Morava a Slezsko, Olomoucko a Litovelsko | Digitální badatelna – digi.archives.cz/da/ | **jen v prohlížeči, Claude in Chrome** – snímek obrazovky přiblíženého zápisu, celý snímek z mezipaměti prohlížeče (postup níže; CAPTCHU řeší uživatel) |
 | Národní archiv | židovské matriky (HBMa), soupisy; pražské policejní přihlášky 1850–1914 | HBMa: VadeMeCum NA – vademecum.nacr.cz (Digitální badatelna → Matriky židovských náboženských obcí; stará adresa badatelna.eu už nepatří archivu); digi.nacr.cz/prihlasky2 | přihlášky **ano – `policie_prihlasky.py`** |
 
@@ -317,6 +317,41 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   chybné). **Čísla snímků se liší knihu od knihy** (0, ±1, někde +7 až +8, jinde jiné pořadí listů): před čtením
   z FS porovnej stránku s archivem (folio nebo pagina, rok, aspoň dvě jména), nikdy nepočítej s odhadnutým posunem.
   Do `odkaz` dej snímek, ze kterého jsi opravdu četl.
+- **Šetření denním limitem** (limit počítá všechna načtení aplikace, ne jen snímky, a zřejmě za klouzavých 24 h –
+  po velkém dni je další den menší): veď si v poznámkách kola počítadlo načtení a plánuj kolo na ~24 načtení.
+  Záložku snímků svazku otevři rovnou `/da/entityDetail/<id>?actualDetailTab=attachmentsImg` (id = `xid` z trvalého
+  odkazu, 32 hex znaků bez pomlček, nebo UUID) – jedno načtení místo permalinku a kliknutí. Seznam snímků
+  (`select.getScanSelect option`) ulož hned při prvním otevření do `localStorage` a další snímky otevírej přímo
+  `showZoomifySeparate`. Pomocnou funkci ulož jako text do `localStorage` a volej `eval(localStorage.getItem(…))` –
+  funkce ve `window` po přechodu na další snímek zmizí. Uuid snímku Claude in Chrome ve výstupu maskuje („BLOCKED:
+  Base64“): adresu skládej v JS a rovnou na ni přejdi.
+- **Filtr „Místo / Lokalita“ zůstává vyplněný z minulého hledání** (i v novém sezení) a tiše zužuje fulltext. Před
+  hledáním ho zkontroluj; obec hledej přes Místo / Lokalita s prázdným fulltextem.
+- **Údržba ≠ blokace:** statická stránka „Aplikace DIGITÁLNÍ BADATELNA je dočasně mimo provoz. Probíhá aktualizace
+  dat.“ – brzdu nezastavuj, za ~25 min to jde. Ověření „Probíhá ověření přístupu… Ověřuji…“ trvá 40–60 s a projde samo.
+- `Z.Viewport.setView` občas výřez nepřesune; spolehlivý je `zoomAndPanToView(x, y, zoom)` + 3 s čekání. Zoom nad 1,0
+  víc nepřiblíží. Kurent gruntovních knih je čitelný při 0,55 a výřezem nástroje `zoom`.
+- **Rejstříky:** sloupec „fol.“ nemusí odpovídat razítku snímku ani stránkování (ručně psaná strana vpravo nahoře,
+  každá obec vlastní stránkování, rejstřík oddaných někde čísluje strany, ne folia). Před skokem ověř na 1–2 snímcích,
+  které číslo rejstřík myslí; u nejistého „fol.“ začni rokem. Rejstříky oddaných bývají jen podle ženicha a jen do
+  určitého roku – dál listovat. Rejstříky novějších knih bývají „dosud uloženy na matričním úřadě“ (jen popis, bez snímků).
+  Rejstřík bývá čitelnější než zápis (jiná ruka, tlustší pero) – u skenů s vypadlými tenkými tahy to pomůže; filtry
+  v prohlížeči chybějící data nevrátí, takový zápis zapiš s „(?)“.
+
+## Claude in Chrome – snímky obrazovky a výřezy (všechny archivy v prohlížeči)
+- **„renderer frozen“ / timeout snímku:** statická stránka nevyrobí nový snímek kompozitoru (okno v pozadí). Po každém
+  načtení stránky vlož „tep“ – malý `div` (3×3 px, `position:fixed`) a smyčku `requestAnimationFrame`, která mu střídá
+  `opacity` 1 / 0,99. Pak `screenshot` i `zoom` se `save_to_disk` fungují celé kolo. Stránka, která se při změně
+  snímku načte celá znovu, potřebuje tep znovu (nečekej ve stejném volání – spadne na „navigated“).
+- `zoom` se `save_to_disk` uloží obrázek s delší stranou ~1568 px (užší oblast se zvětší, širší zmenší): dvě poloviny
+  zápisu před `magick … +append` srovnej na stejnou výšku (`-resize x<výška>`). `scale` < 1 zmenší i uložený soubor –
+  pro výřezy ho nezadávej. Hlavičku sloupců a zápis slep `magick a.png b.png -append`.
+- **Souřadnice:** snímek obrazovky není v CSS pixelech okna (při zoomu 125 % je 1512 px snímku 2048 px okna; přepočet
+  `x_css = x_snímku × innerWidth / šířka snímku`) a velikost okna se během sezení mění (1456 → 1512 px). Souřadnice
+  pro `zoom` ber vždy z posledního snímku obrazovky.
+- Kurzor myši se do výřezu vyfotí: před `zoom` `hover` mimo obraz (lišta). Dvě akce `zoom` se `save_to_disk` za sebou
+  v jednom `browser_batch` padají na timeout – volej je po jedné.
+- Odkaz na PDF ve vestavěném prohlížeči otevře uživateli dialog ke stažení – adresu PDF tam neotevírej.
 
 ## MZA Brno (jižní Morava, Acta Publica) – jen v prohlížeči
 - Portál `https://www.mza.cz/actapublica/`, bez přihlášení. **Od 2. 11. 2026 MZA blokuje stahovací skripty** (ověření
@@ -374,6 +409,24 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   `…/digisada/detail/<id>` má stejný prohlížeč `viewer` jako matriky (postup výše). Snímek 1 je soupis s metadaty
   (rozpis čísel, poznámky typu „čp. 134 má 2 archy“), pak archy po domech. 1857 uvádí jen rok narození, 1869 a 1880
   místo i datum; sloupec dat narození bývá psaný svisle – při čtení přiblížený výřez otoč o 90°.
+- Hledání obce v prohlížeči: `matrika/hledani_obec?search_by_obec=<text>`.
+- Úvodní snímek knihy nemusí být deska ani titul: u navazujících svazků bývá rovnou fol. 1 se zápisy (přenesené
+  součty na fol. 2 to prozradí). Když hledaný měsíc „chybí“ mezi dvěma knihami, podívej se na sn. 1 druhé knihy.
+  Odhad „snímek ≈ rok − X“ ověř na 1–2 snímcích podle roku v záhlaví.
+- Index uvnitř knihy bývá na konci po písmenech – stačí 1–2 sondy od konce. Rejstříky oddaných v knihách po obcích
+  uvádějí stranu v části obce **nevěsty**. Zápis s nečitelným příjmením v rejstříku chybí: když rejstřík mlčí a věk
+  dává rok, listuj 1–2 snímky přímo v knize (podle kmotrů a otce).
+- Přiblížení je spolehlivější v souřadnicích snímku (`viewer.viewport.fitBounds(new OpenSeadragon.Rect(x0, y0, w, h), true)`,
+  šířka snímku = 1) než přepočtem z pixelů okna; obdélník volit v poměru kontejneru (~2,5 : 1).
+- **ARON MZA** (`www.mza.cz/aron`): od 2024 digitalizované pozemkové knihy (fond C 17, strom po panstvích; chybí
+  biskupská panství a některá další) a josefínský i stabilní katastr po obcích. Filtr jde dát do adresy:
+  `arch-desc?p=1&s=10&q=<obec>&f=[{"source":"DIGITAL","value":["Ano"]}]` (URL-kódovaně). Josefínský „Seznam domů
+  podle čp.“ má na dům jednu stranu – zvětšit tlačítkem + (kolečko nereaguje), asi 2 stránky na dům.
+- **Indikační skici Moravy (fond D 9)** mají vlastní prohlížeč `https://www.mza.cz/indikacniskici/` (hledání podle
+  katastru, detail přímo `…/skica/detail/MOR<id>`). OpenSeadragon je v `window.dragon`:
+  `dragon.viewport.fitBounds(new OpenSeadragon.Rect(x, y, w, h), true)` skočí na místo za jedno zobrazení; čitelné při
+  šířce záběru ~0,06–0,085 šířky skici. Na obec stačí 4–5 zobrazení. Červené číslo v budově = čp., černé = stavební
+  parcela; „N° <čp> hg“ u zahrad čtení čp. potvrzuje. Měřítko moravských skic ~2,7 px/m, natočení 0–3°.
 
 ## Pražské policejní přihlášky 1850–1914 (Národní archiv) – `tools/policie_prihlasky.py`
 - Karty pražských rodin: hlava rodiny, manželka s rokem a místem narození, děti s roky, adresy, někdy místo sňatku.
@@ -453,12 +506,29 @@ svazek, výstup JavaScriptu bez parametrů v Claude in Chrome).
   (nebo ho se souhlasem stáhneš ty) – soubor přijde do `~/Downloads` jako `<id snímku>.jpg`, chvíli může mít
   příponu `.tmp`. Přesuň **jen soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí).
   Žádné vlastní přijímače na localhostu ani jiné obcházení ochran prohlížeče.
+- **Veřejný strom bez přihlášení:** `ancestors.familysearch.org/en/<PID>/` ukáže rodiče, sňatek a připojené indexy
+  matrik; odkazy na rodiče `a[href*="/tree/person/"]` → PID. Hledání (`/en/search`) bere jen příjmení a vrací 5–11
+  osob (místo a roky jen řadí) – hledej pravopisné varianty z matrik po jedné a pak jdi po vazbách. Pokrývá hlavně
+  větve s emigranty. Stav `mh`: dá přesné cíle do matrik, ne doklad. Interní JSON rozhraní stránky nevolej.
 
 ## Hroby a hřbitovy
 - Kde jsou předci pohřbeni, víš z rozhovoru s rodinou (Fáze 1). Fotky náhrobků (jména, data, rodná příjmení) jsou
   cenný pramen hlavně pro 20. století, kde matriky ještě nejsou přístupné.
 - Evidence hrobových míst: správa hřbitova (kdo je v hrobě uložen, kdo platí nájem – často žijící potomek);
   řada měst má online vyhledávání hrobů. Mezinárodně BillionGraves a Find a Grave.
+- **BillionGraves** jde bez přihlášení, když se čtou jeho stránky (`get_page_text`); skriptům i volání API z konzole
+  vrací 403. Seznam hřbitova `/cemetery/<jméno>/<id>/search` ukáže jen prvních ~2200 záznamů – větší hřbitov hledej
+  příjmením v adrese `…/search?FamilyName=<předpona>&page=1`. Celá ČR: `/search/results?family_names=X&country=Czechia&exact=true&PageSize=100&PageNumber=1`.
+  Plná fotka zdarma jen u novějších záznamů. **Find a Grave** dává výzvu Cloudflare hned – jen to, co otevře uživatel.
+- **Brno:** `gis.brno.cz/mapa/hrbitovy/` (Hledat → Pohřbený, příjmení od 3 znaků, roky; výsledek až po tlačítku Hledat,
+  „Nic nenalezeno“ = nula). Hrobové mapy obcí (gisonline.cz a podobné, WebGL) se ve skrytém panelu nevykreslí.
+- **Válečné pomníky:** vets.cz (stránky obcí `/vpm/mista/okres/<id>-<okres>/` → `/vpm/mista/obec/<id>-<obec>/`, nápisy
+  pomníků v textu). Chybí-li muž ze seznamu padlých na pomníku své obce, je to otázka pro rodinu (vrátil se?).
+- **Padlí v 1. světové válce, VÚA:** `vuapraha.cz/databaze-vha/` – formulář volá `POST /wp-json/mo/v1/archive-database/html`
+  s JSON `{page,name,surname,place,date,database}` (`fallen-first`, `legio`, `fallen-second`, `abroad-second`), 10 řádků
+  na stranu, místo = místo narození; detail `/padli-1-svetova/<id>`. Databáze je neúplná.
+- **Seznamy ztrát přepsané dobrovolníky:** `des.genealogy.net/ou1wk/search` – všechny parametry v URL, `?` je zástupný
+  znak. Dobré pro muže narozené ~1865–1900.
 
 ## Noviny a ročenky – `tools/anno.py`, `tools/anno_snap.py`, `tools/kramerius.py`
 **Kdy se vyplatí:** státní a vrchnostenští úředníci, soudci, učitelé, faráři, důstojníci, vojenští lékaři, notáři,
@@ -470,6 +540,14 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
   ALEX a annoshow jsou za Cloudflare – neobcházet.
 - Kramerius NK ČR (české noviny, ročenky, adresáře): `python3 -I tools/kramerius.py 'text_ocr:"Jan Novák" AND datum_begin:[1900 TO 1910]'`.
 - Vojenské schematismy: fulltext na archive.org (např. `militrschematis13kriegoog` = 1850).
+- **Knihy z archive.org:** místo stránek po jedné stáhni jedno PDF přes brzdu a vykresli lokálně (PyMuPDF
+  `page.get_pixmap(dpi=300, clip=…)`; na Windows není `pdftoppm`, `pdftotext` ano). OCR slouží jen k nalezení stránky –
+  čísla domů a letopočty čti z vykreslené stránky (OCR i tisk komolí: 1882 místo 1782).
+- **ANNO fulltext:** zástupný znak `*` chytí OCR varianty jmen (`Dvo*ák`) – bez něj se ztratí až polovina výskytů
+  seznamů ztrát. `anno_snap.py` bere první úryvek stránky; u více shod si vyber výřez podle textu sám.
+- **Kramerius:** NK (API v5) a krajské knihovny (API v7) dají vedle obrázku i `TEXT_OCR` a ALTO (u některých stránek
+  ALTO chybí). U neveřejných děl jen krátké úryvky kolem slova – stačí na ano/ne, ne na čtení, a neobcházej to.
+  Místní vlastivědné knihy (kantoři, kroniky obcí) jsou dobrý zdroj pro učitele a rodáky.
 - **Vojáci 1. světové války – seznamy ztrát** (ANNO, plný text): `python3 -I tools/anno.py '"Příjmení Jméno"' 1914 1919 3 --snip --ztraty`
   (jen `vll` Verlustliste, `vlv` abecední rejstřík s číslem seznamu, `nvv` Nachrichten über Verwundete; jiné listy
   `ANNO_TITLE=ptb,wrz`). Záznam: hodnost, pluk, setnina, **domovská obec, ročník**, raněn/zajat/padl – např.
@@ -508,6 +586,16 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   u obce, ke které je přiřazená – hledej i u sídla panství), **ZA Opava** urbáře a pozemkové knihy v Digitální
   badatelně (snímky na stejném serveru jako matriky). Část knih z Třeboně a Opavy je i na FamilySearch („Czech Republic,
   Land Records, 1450–1889“). Ostatní archivy spíš badatelna. Fond „Velkostatek <panství>“.
+  Gruntovnice končí kolem 1850 (vyvázání z roboty), převody po 1850 jsou v hypotečních (pozemkových) knihách.
+  Zápis z gruntovní knihy je v datech druh **G** (`data.md`).
+- **Opisy místních badatelů** (gruntovnice, popisy duší, sčítání po obcích): často je publikují jako veřejné dokumenty
+  nebo tabulky Google. Celý dokument stáhni jedním dotazem přes brzdu jako text
+  (`…/document/d/<id>/export?format=txt`), tabulku jako `…/spreadsheets/d/<id>/export?format=xlsx` (všechny listy,
+  `openpyxl` je vypíše; `format=csv` dá jen první list, další přes `gid` z `…/htmlview`). Opisy uvádějí folio a číslo
+  skenu, takže ověření na skenu je cílené (jeden sken na převod). **Opis jiného badatele je stopa, ne doklad**: `doc`
+  až po přečtení na skenu (`zaznamy.json` → `cteno`). Autora uveď podle stránky „O mně“, ne podle patičky šablony webu.
+  Než napíšeš „svazek končí rokem X / zápisy nejsou online“, projdi strukturu celého svazku: farní knihy s více obcemi
+  mají oddíly po obcích a doplňky (jeden snímek z doplňku vedl k chybnému závěru, který přežil čtyři kola).
 - **Mapy stabilního katastru (1824–43)** – kde stál dům s číslem popisným: ags.cuzk.gov.cz/archiv (Archiv ČÚZK; stará adresa archivnimapy.cuzk.cz už nefunguje).
   Na **císařských otiscích** chybí u části listů barvy a čísla domů. Lepší jsou **indikační skici**: mají čísla domů
   a u pozemků jméno majitele („N. 13“ = patří k domu čp. 13). Dům bez pozemků mimo ves = domkář bez polí.
@@ -533,6 +621,22 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
     = patří k domu čp. 35.
     Žlutá stavba dřevěná, růžová zděná. Popisky bývají vzhůru nohama (výřez otoč o 180°). U měst bývá intravilán prázdný.
     Na web dej výřez se zakroužkovaným domem (u rodiny mívají staré mapy velký úspěch).
+  - **Jméno majitele na skice není nutně majitel v roce skice** – bývá to „držitel někdy v letech před vyhotovením“
+    (syn, který grunt držel rok, nebo majitel zemřelý před měřením). Datuj podle gruntovní knihy. „N° …“ u polí je
+    katastrální číslo (přečíslování kolem 1805), ne dnešní číslo popisné.
+  - **RÚIAN jako klíč (levné, bez archivu):** veřejná služba `ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer`
+    (vrstva 1 adresní místa, 5 parcely, 7 k. ú.; `query?where=adresa LIKE '%Obec%' AND cislodomovni IN (…)&outSR=4326`).
+    Dnešní adresní body ukážou, zda se čísla domů zachovala (stejné pořadí sousedů) a kam na skice skočit; číslo
+    stavební parcely pod bodem je tam, kde se nepřečíslovalo, totéž černé číslo jako na skice. Ze dvou nalezených domů
+    jde spočítat převod GPS → pixely skici (podobnost; české skici ~4,1 px/m, natočení ~2°) a jít rovnou na odhad:
+    7 domů za ~30 zobrazení místo stovek. Afinní převod přes celou ves má chybu desítek metrů, posun na adresní bod
+    domu ji odstraní. Opisy gruntovnic často uvádějí stavební parcelu „dle SK“ a GPS dnešního stavení.
+  - **Skrytý vestavěný prohlížeč** nevykreslí mapu ArcGIS (velikost 0): nastav `resize_window` 1024×768 a stránku
+    načti znovu; obrázek skici si vyžádej přes vrstvu stránky (`layer.internalFetchImage(extent, w, h,
+    {requestAsImageElement:true})`, bez `await`), vlož jako překryvný `<img>` a udělej snímek – první často vyprší.
+  - **Prolínačka tehdy/dnes na webu:** ortofoto a mapy ČÚZK jsou otevřená data (CC BY 4.0, uvést „ČÚZK, rok“;
+    dlaždice `ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}`). Archivní mapy mezi
+    otevřená data nepatří – na web jen výřezy skic, které projekt má (`domy.json`, nástroj `stara_mapa.py`).
 - **Dnešní adresa domu** podle čísla popisného: RÚIAN (ČÚZK, vrstva AdresniMisto). Pozor, staré centrum mívá od 19. století
   stejná čp., ale předměstí a vesnice čísla přečíslovávaly. Hodí se na „procházku po stopách předků“.
   Stavbu podle obce a čísla popisného najde i nahlizenidokn.cuzk.gov.cz (ověření adresy z dokladu); vlastník je za
@@ -543,6 +647,13 @@ Nástroje pro ně hotové nejsou. Postupuj takto a výsledek zapiš do `STAV.md`
   v prohlížeči, vstupní prohlášení musí odsouhlasit uživatel.
 - **Mauthausen – Raum der Namen** (raumdernamen.mauthausen-memorial.org): vězni zemřelí v Mauthausenu, s datem a místem
   narození i úmrtí. Takové údaje jsou citlivé – na web jen se souhlasem rodiny (`soukromi.md`).
+- Arolsen bez účtu jde i adresou `/en/search?s=<Příjmení>%20<rok>`; hledání je rozmazané (vrací podobná jména), 25 řádků
+  na stranu.
+- **Seznam žadatelů o osvědčení podle zákona 255/1946 Sb.** (VÚA, PDF ~50 MB: příjmení, jméno, datum narození, č. j.)
+  rychle ukáže, zda má politický vězeň nebo odbojář spis ve VHA (`pdftotext -layout`, kódování cp1250).
+- pamatnik-terezin.cz vrací vestavěnému prohlížeči 403 – jen přes uživatele.
+- Weby s kontrolou proti robotům (výzva „Validating your request“, výpočet „proof of work“, DataDome 403) jdou jen
+  v prohlížeči, který otevře uživatel; brzda je zastaví a obcházet se nemají.
 
 ## Příjmení dnes a DNA
 - **Rozšíření příjmení dnes**: kdejsme.cz (počty nositelů po okresech). Rychle ukáže, jestli je příjmení vzácné a kde

@@ -50,6 +50,17 @@ def main():
     if dup:
         err.append(f"zápisy se stejným klíčem: {sorted(dup)}")
     keys = set(keys)
+    # Gruntovní / pozemková kniha (druh „G“): „cteno“ sken = čteno na skenu (smí dokládat „doc“), opis = jen z opisu
+    # – takový zápis sám osobu „doc“ neudělá.
+    druh_zaz = {z.get("klic"): (z.get("druh"), z.get("cteno")) for z in zaz}
+    for z in zaz:
+        if z.get("druh") == "G":
+            if z.get("cteno") not in ("sken", "opis"):
+                err.append(f"zápis {z.get('klic')}: gruntovní kniha potřebuje „cteno“: „sken“ nebo „opis“")
+            if not z.get("folio"):
+                warn.append(f"zápis {z.get('klic')}: gruntovní kniha bez „folio“ (list v knize)")
+        elif z.get("druh") not in ("N", "O", "Z", "I", "S", "J", None):
+            warn.append(f"zápis {z.get('klic')}: neznámý druh „{z.get('druh')}“ (N, O, Z, G, I, S, J)")
 
     if 1 not in P:
         err.append("chybí osoba 1 (výchozí osoba rodokmenu)")
@@ -67,6 +78,9 @@ def main():
                 err.append(f"osoba {k} ({p.get('n')}) cituje neexistující zápis '{r}'")
         if st == "doc" and not p.get("r"):
             warn.append(f"osoba {k} ({p.get('n')}) je 'doc' (doloženo), ale necituje žádný zápis")
+        elif st == "doc" and all(druh_zaz.get(r) == ("G", "opis") for r in p.get("r", []) if r in druh_zaz):
+            err.append(f"osoba {k} ({p.get('n')}) je 'doc' jen podle opisu gruntovní knihy; bez zápisu čteného "
+                       f"na skenu patří 'prob'")
     for s in SIDE:
         if s.get("k") not in P:
             err.append(f"boční příbuzný '{s.get('n')}' patří k neexistující osobě {s.get('k')}")
@@ -75,6 +89,75 @@ def main():
                 err.append(f"boční příbuzný '{s.get('n')}' cituje neexistující zápis '{r}'")
         if not (s.get("t") or "").strip():
             warn.append(f"boční příbuzný '{s.get('n')}' nemá text (t) – na webu bude jen jméno")
+    zij = {z.get("id"): z for z in ns.get("ZIJICI", [])}   # žijící pro web: jen jméno, rok a vztahy; nezletilí jen jméno
+    for i, z in zij.items():
+        if z.get("minor") and (z.get("y") or len(z.get("n", "").split()) != 1):
+            err.append(f"žijící {i}: nezletilý smí mít jen křestní jméno a žádný rok")
+        for r in z.get("rodice", []) + ([z["partner"]] if z.get("partner") else []):
+            if (isinstance(r, int) and r not in P) or (isinstance(r, str) and r not in zij):
+                err.append(f"žijící {i}: odkaz na neexistující osobu {r!r}")
+        extra = set(z) - {"id", "n", "y", "sex", "minor", "rodice", "partner"}
+        if extra:
+            err.append(f"žijící {i}: pole {sorted(extra)} na web nepatří (jen jméno, rok a vztahy)")
+    partneri_web = {z.get("id"): z for z in ns.get("PARTNERI", [])}   # zemřelí partneři předků s vlastní stránkou
+    for i, z in partneri_web.items():
+        if i in zij:
+            err.append(f"PARTNERI {i}: stejné id má žijící v ZIJICI")
+        if not z.get("n") or not z.get("t"):
+            err.append(f"PARTNERI {i}: chybí jméno (n) nebo text (t)")
+        r = z.get("partner")
+        rodice = z.get("rodice") or []
+        if r is None and not rodice:
+            err.append(f"PARTNERI {i}: chybí partner i rodice")
+        if r is not None and ((isinstance(r, int) and r not in P) or (isinstance(r, str) and r not in zij)):
+            err.append(f"PARTNERI {i}: partner {r!r} není v P ani v ZIJICI")
+        for x in rodice:
+            if not (isinstance(x, int) and x in P):
+                err.append(f"PARTNERI {i}: rodič {x!r} není předek v P")
+    lide = set(zij) | set(partneri_web)   # id, na která smí ukazovat vzpomínky
+    for o in ns.get("OSLOVENI", []):   # slovo jednoho diváka pro jednoho příbuzného
+        d, c = o.get("divak"), o.get("koho")
+        if not ((isinstance(d, int) and d in P) or d in zij) or not ((isinstance(c, int) and c in P) or c in lide) or not o.get("cs"):
+            err.append(f"OSLOVENI {o!r}: divák musí být v P nebo ZIJICI, koho v P, ZIJICI nebo PARTNERI, a chybí-li cs, doplň ho")
+    # Vzpomínky rodiny (data/vzpominky.json, sekce „Vzpomínky“ na stránce osoby)
+    zaj_md = os.path.join(DATA, "zajimavosti.md")
+    zaj_ids = set()
+    if os.path.exists(zaj_md):
+        for blok in re.split(r"(?m)^## ", re.sub(r"<!--.*?-->\n?", "", open(zaj_md, encoding="utf-8").read(), flags=re.S))[1:]:
+            t = unicodedata.normalize("NFKD", blok.partition("\n")[0].strip()).encode("ascii", "ignore").decode().lower()
+            zaj_ids.add(re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:60].rstrip("-"))   # jako id v export_struktura.py
+    vzpominky, vz_ids = jload("vzpominky.json", {}).get("vzpominky", []), set()
+    for v in vzpominky:
+        vid = v.get("id", "")
+        kde = f"vzpomínka {vid or '?'}"
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", vid):
+            err.append(f"{kde}: id musí být malá písmena bez diakritiky, číslice a pomlčky")
+        elif vid in vz_ids:
+            err.append(f"{kde}: id je dvakrát")
+        vz_ids.add(vid)
+        if not str(v.get("text", "")).strip():
+            err.append(f"{kde}: chybí text")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("kdy", ""))):
+            err.append(f"{kde}: kdy musí být datum RRRR-MM-DD")
+        if not v.get("osoby"):
+            err.append(f"{kde}: chybí osoby (o kom vzpomínka je)")
+        for o in v.get("osoby", []):
+            if (isinstance(o, int) and (o not in P or o in SAME)) or (isinstance(o, str) and o not in lide) or not isinstance(o, (int, str)):
+                err.append(f"{kde}: osoba {o!r} není v P, ZIJICI ani PARTNERI (osoby.py)")
+        if v.get("zajimavost") and v["zajimavost"] not in zaj_ids:
+            err.append(f"{kde}: zajímavost '{v['zajimavost']}' v zajimavosti.md není (id = nadpis bez diakritiky)")
+        t = v.get("vypravi")
+        if t is None or t == "":
+            err.append(f"{kde}: chybí vypravi (kdo ji vyprávěl: číslo předka nebo id žijícího)")
+        elif (isinstance(t, int) and (t not in P or t in SAME)) or (isinstance(t, str) and t not in lide):
+            warn.append(f"{kde}: vypravěč {t!r} není v P, ZIJICI ani PARTNERI – web ukáže jméno bez odkazu")
+    # vzpomínka nebo fotka u domu (pole „domy“ = id z domy.json): ukáže se i na kartě domu na stránce obce
+    dum_ids = {h.get("id") for h in jload("domy.json", {}).get("domy", [])}
+    for kde, domy in [(f"vzpomínka {v.get('id')}", v.get("domy", [])) for v in vzpominky] \
+            + [(f"dokument {d.get('img')}", d.get("domy", [])) for d in jload("dokumenty.json", [])]:
+        for d in domy:
+            if d not in dum_ids:
+                err.append(f"{kde}: dům {d!r} v domy.json není")
     for a, c in SAME.items():
         if c not in P:
             err.append(f"SAME: {a} -> {c}, ale osoba {c} neexistuje")
@@ -326,7 +409,7 @@ def main():
         warn.append("web.json: jsou v něm ještě ukázkové texty (Novákovi) – nastav název, příběh a kontakt")
 
     # Citlivé věci, které jdou na web: ISSUES („Co hledáme“), poznámky a fakta osob, boční příbuzní, texty.
-    citlive = re.compile(r"sebevra|vzal[a]? si život|oběsil|zastřelil[a]? se|utopil[a]? se|alkohol|vězen|kriminál|"
+    citlive = re.compile(r"sebevra|vzal[a]? si život|oběsil|zastřelil[a]? se|utopil[a]? se|alkohol|uvěz|vězn|vězen|vězeň|kriminál|"
                          r"rozvod|rozvedl|psychiatr|léčebn|duševn|rakovin|nemanželsk|cizoložst|dluh|exekuc|interrupc|potrat|"
                          r"příčina:", re.I)   # „† 1990 Praha, příčina: …“ – zdravotní údaj
 
@@ -356,8 +439,14 @@ def main():
         text = " ".join(p.get("f", [])) + " " + p.get("note", "")
         roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", p.get("y", "") + " " + text)]
         texty.append((f"osoba {k}", text + (f" {hranice}" if roky and min(roky) >= 1870 or k < 8 else "")))
-    texty += [(f"boční příbuzný {s.get('n')}", s.get("n", "") + " " + s.get("t", "")) for s in SIDE]
-    for f in ("zajimavosti.md", "pribeh.md"):
+    for s in SIDE:   # jako u přímých předků: kdo se narodil po roce 1870, má stejné pravidlo „posledních 100 let“
+        text = s.get("n", "") + " " + s.get("t", "")
+        roky = [int(y) for y in re.findall(r"\b1[5-9]\d\d|20\d\d\b", text)]
+        texty.append((f"boční příbuzný {s.get('n')}", text + (f" {hranice}" if roky and min(roky) >= 1870 else "")))
+    texty += [(f"vzpomínka {v.get('id')}", f"{v.get('text', '')} {hranice}") for v in vzpominky]   # vždy nedávné
+    texty += [(f"PARTNERI {i}", f"{z.get('n', '')} {z.get('t', '')} {hranice}") for i, z in partneri_web.items()]
+    pribehy = sorted(f for f in os.listdir(DATA) if re.fullmatch(r"pribeh(_[a-z0-9-]+)?\.md", f))
+    for f in ["zajimavosti.md"] + pribehy:
         if os.path.exists(os.path.join(DATA, f)):
             obsah = open(os.path.join(DATA, f), encoding="utf-8-sig").read()
             texty += [(f, odst) for odst in re.split(r"\n\s*\n|\n(?=#)", obsah)]   # odstavce i oddíly „## …“

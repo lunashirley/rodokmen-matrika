@@ -1,0 +1,63 @@
+{
+ "nadpis": "Domy, kde žili",
+ "uvod": [
+  "Domy předků na mapách stabilního katastru (kolem roku 1840). Ukázka: vymyšlená rodina. Ve skutečném projektu patří každý údaj ke zdroji."
+ ],
+ "jak_cist": "Červené číslo v budově je číslo popisné.",
+ "domy": [
+  {
+   "id": "holice-112",
+   "obec": "Holice",
+   "cp": 112,
+   "doba": "1786 až 1944",
+   "stav": "nalezeno",
+   "stav_text": "Kovárna Nováků",
+   "lidi": [
+    {
+     "k": 16,
+     "text": "Václav Novák, kovář, narozen zde 1858"
+    },
+    {
+     "k": 8,
+     "text": "Jan Novák, kovář, narozen zde 1890"
+    }
+   ],
+   "kontext": "Kovárna stála u silnice na Vysoké Mýto. {8} v ní kul až do roku 1944.",
+   "mapa": null,
+   "majitele": {
+    "zdroj": "Gruntovní kniha (ukázka)",
+    "rada": [
+     {
+      "rok": 1786,
+      "kdo": "Václav Novák z Ostřetína",
+      "jak": "přiženil se",
+      "sken": "G 12 fol. 40"
+     },
+     {
+      "rok": 1824,
+      "kdo": "Josef Novák",
+      "jak": "po otci",
+      "sken": "G 12 fol. 88"
+     }
+    ]
+   }
+  },
+  {
+   "id": "slatinany-5",
+   "obec": "Slatiňany",
+   "cp": 5,
+   "doba": "1773 až 1930",
+   "stav": "cekame",
+   "stav_text": "Mlýn Kučerů: na skice zatím nenalezen",
+   "lidi": [
+    {
+     "k": 26,
+     "text": "Josef Kučera, mlynář"
+    }
+   ],
+   "kontext": "",
+   "mapa": null
+  }
+ ],
+ "pozdejsi": []
+}

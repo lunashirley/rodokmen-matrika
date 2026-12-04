@@ -1,0 +1,59 @@
+---
+// Fotky a dokumenty: every photo and
+// document (living relatives included), photos first, then family papers; filter by line and person; a print
+// opens the lightbox (arrow keys, swipe). Photos also sit on each person page, so nobody needs this page to see
+// a grandmother's photo (section 2).
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import SubNav from '../components/SubNav.astro';
+import '../styles/archiv.css';
+import { PHOTOS } from '../lib/archive';
+import { CLIPS, clipData, clipOf, printSrc } from '../lib/clips';
+import { lineOf, who } from '../lib/people';
+import { img, link } from '../lib/links';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+const clipImgs = new Set(CLIPS.map((c) => c.img));
+const list = [...PHOTOS].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'foto' ? -1 : 1));
+const linesOf = (ps: string[]) => [...new Set(ps.map((s) => who(s)?.line).filter((k): k is number => !!k))];
+const lines = [...new Set(list.flatMap((p) => linesOf(p.people)))].sort().map((k) => lineOf(k)).filter((l) => !!l);
+const people = [...new Set(list.flatMap((p) => p.people))].map((s) => who(s)!).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+const data = list.map((ph) => ({
+  src: img(ph.img), caption: ph.caption,
+  people: ph.people.map((s) => who(s)).filter((w) => !!w).map((w) => ({ href: link.person(lang, w!.slug), name: w!.name })),
+  ...(clipOf(ph.img) && { clip: clipData(clipOf(ph.img)!, lang) }),   // the play mark must lead to the switch
+}));
+---
+<Base lang={lang} path="/archiv/fotky/" nav="archive" title={t('sub.archive_photos')}>
+  <div class="wrap">
+    <PageHead lang={lang} crumb={[{ label: t('nav.archive'), href: link.archive(lang) }]} title={t('photos.title')}>
+      <p class="muted num">{t.n('n.docs', list.length)}</p>
+    </PageHead>
+    <SubNav lang={lang} section="archive" current="photos" />
+    <form class="filters" data-filter-for="ph-list" hidden>
+      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l!.k} lang={cz}>{l!.name}</option>)}</select></label>
+      <label>{t('filter.person')}<select data-f="people"><option value="">{t('filter.all')}</option>{people.map((w) => <option value={w.slug}>{w.name}</option>)}</select></label>
+      {list.some((p) => clipImgs.has(p.img)) && <label>{t('filter.photos')}<select data-f="clip"><option value="">{t('filter.all')}</option><option value="1">{t('filter.animated')}</option></select></label>}
+      <button type="reset" class="btn quiet">{t('filter.reset')}</button>
+      <output class="f-count" data-tpl={t('filter.count')}></output>
+    </form>
+    <div class="prints ph-prints" id="ph-list" data-photos={JSON.stringify(data)}>
+      {list.map((ph, i) => (
+        <figure class:list={['print', { 'has-clip': clipImgs.has(ph.img) }]} id={`f-${ph.img}`} data-clip={clipImgs.has(ph.img) ? '1' : ''} data-filter-item data-lines={linesOf(ph.people).join(' ')} data-people={ph.people.join(' ')}>
+          <button type="button" data-photo={i} aria-label={t('person.enlarge', { caption: ph.caption })}><img src={printSrc(ph.img, clipOf(ph.img))} alt="" loading="lazy" />{clipImgs.has(ph.img) && <span class="print-play" aria-hidden="true"></span>}</button>
+          <figcaption lang={cz}>{clipImgs.has(ph.img) && <span class="print-ai" lang={lang}>{t('clip.tile')} </span>}{ph.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+  <dialog class="lightbox" id="lightbox" aria-label={t('lb.label')} data-prev={t('lb.prev')} data-next={t('lb.next')} data-close={t('picker.close')}></dialog>
+</Base>
+
+<script>
+  import '../scripts/filter.ts';
+  import '../scripts/person.ts';
+</script>

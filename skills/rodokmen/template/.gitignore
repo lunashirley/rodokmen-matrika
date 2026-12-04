@@ -18,6 +18,4 @@ web/public/prihlaseni.html
 web/nginx.conf
 web/apache.htaccess
 web/netlify/edge-functions/
-web/cloudflare/worker.js
-web/wrangler.jsonc
 web/.wrangler/

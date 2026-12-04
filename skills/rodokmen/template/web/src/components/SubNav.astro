@@ -1,0 +1,40 @@
+---
+// Sub-nav under a destination title: four or five segments (Příběhy: five; Archiv: Co přibylo, Co hledáme, Zápisy,
+// Fotky a dokumenty). Desktop and phone alike a chip row (it scrolls sideways on a phone); the current segment carries
+// aria-current.
+import { link } from '../lib/links';
+import { useT, type Key, type Lang } from '../i18n';
+
+export type Section = 'stories' | 'archive';
+interface Props { lang: Lang; section: Section; current: string }
+const { lang, section, current } = Astro.props;
+const t = useT(lang);
+const ITEMS: Record<Section, { id: string; label: Key; href: string }[]> = {
+  stories: [
+    { id: 'lines', label: 'sub.stories_lines', href: link.stories(lang) },
+    { id: 'memories', label: 'sub.stories_memories', href: link.memories(lang) },
+    { id: 'times', label: 'sub.stories_times', href: link.era(lang) },
+    { id: 'facts', label: 'sub.stories_facts', href: link.facts(lang) },
+    { id: 'names', label: 'sub.stories_names', href: link.names(lang) },
+  ],
+  archive: [
+    { id: 'news', label: 'sub.archive_news', href: link.news(lang) },
+    { id: 'open', label: 'sub.archive_open', href: link.open(lang) },
+    { id: 'records', label: 'sub.archive_records', href: link.records(lang) },
+    { id: 'photos', label: 'sub.archive_photos', href: link.photos(lang) },
+  ],
+};
+const here = ITEMS[section].findIndex((it) => it.id === current);   // chips left of it slide in from the left
+---
+<nav class="subnav" aria-label={t(section === 'stories' ? 'nav.stories' : 'nav.archive')}>
+  {ITEMS[section].map((it, i) => <a href={it.href} aria-current={it.id === current ? 'page' : undefined} data-dir={i === here ? undefined : i < here ? 'prev' : 'next'}>{t(it.label)}</a>)}
+</nav>
+
+<script>
+  // On a phone the chip row scrolls sideways: bring the current segment into view so you can see where you are.
+  document.querySelectorAll<HTMLElement>('.subnav').forEach((nav) => {
+    const cur = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!cur || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - cur.offsetWidth) / 2;
+  });
+</script>

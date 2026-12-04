@@ -1,0 +1,316 @@
+---
+// Domů: the hero with an old picture of the family's village (web.json "obrazek_uvod", a key of doby.json
+// "obrazky"; none = no picture) and its red-pencil box,
+// doors (tree, Příběhy, the mini map, times), Osm rodů, then Z archivu: what the latest day added (Co přibylo), the
+// nearest anniversary from the registers next to an animated photo, Víte, že…? next to a family memory (photo and
+// memory change daily), and the invitation to add what is missing. No coverage grid here (decision 7: it lives in Archiv › Co hledáme).
+// Viewer-dependent parts: relation chips and the hero (one block per viewer, shown by ftApplyViewer through
+// data-path-for, like PathNav), the viewer's own lines first in Osm rodů (CSS keyed on html[data-viewer]).
+import Base from '../layouts/Base.astro';
+import Badge from '../components/person/Badge.astro';
+import Pencil from '../components/person/Pencil.astro';
+import Monogram from '../components/Monogram.astro';
+import '../styles/mista.css';
+import '../styles/person.css';   // .mem quote, .print tile
+import '../styles/home.css';
+import { site, DOPLNIT, SITE_NAME } from '../lib/site';
+import { VIEWER_IDS, addMemRel, lineOf, lineVars, portraitOf, records, relationMap, who, yearsOf } from '../lib/people';
+import { annivScore, dated, dayIndex, featuredFact, heroSet, homeClips, homeMemories, homePlace, lineCount, mainStory, storyOfLine, under } from '../lib/home-data';
+import { DAYS, dayCounts, dayWords } from '../lib/novinky';
+import { clipData, hasClip, printSet, printSrc } from '../lib/clips';
+import { memoryCredit } from '../lib/memories';
+import { familyText } from '../lib/clean';
+import { localized } from '../lib/translations';
+import { ERAS, dobyImage } from '../lib/eras';
+import { T_PEOPLE } from '../lib/time-data';
+import { factIn } from '../lib/facts';
+import TrNote from '../components/TrNote.astro';
+import { STORY_IMAGES, mdInline, story } from '../lib/stories';
+import { mapData } from '../lib/map-data';
+import { FIT, fit, geometry, radii, svgInner } from '../lib/map-core';
+import { inPlace, placeName } from '../lib/places';
+import { dateWords } from '../lib/dates';
+import { esc, memoryQuote, plainHtml, sentences } from '../lib/plain';
+import { img, link } from '../lib/links';
+import { eraPicture } from '../lib/thumbs';
+import { useT, type Key, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const cz = lang === 'cs' ? undefined : 'cs';
+
+/* ---------- hero: one block per viewer, from that viewer's own ancestors (see heroSet) */
+const postcard = site.config.obrazek_uvod ? dobyImage(site.config.obrazek_uvod, lang) : null;
+const heroes = VIEWER_IDS.map((id) => {
+  const v = site.viewers.find((x) => x.id === id);
+  const h = heroSet(v?.anchors ?? []);
+  const o = h.oldest;
+  return {
+    id, h, o, ours: !v?.anchors.length, name: o ? who(o.p.slug)!.name : '', place: o ? placeName(homePlace(o.p)) : '',
+    // A viewer who is in the tree (depth 0) opens the tree on themselves.
+    tree: v && v.anchors.some((a) => a.depth === 0) ? link.tree(lang, v.slug) : null,
+  };
+});
+const treeHrefs = JSON.stringify(Object.fromEntries(heroes.filter((x) => x.tree).map((x) => [x.id, x.tree])));
+
+/* ---------- doors */
+const st = story(mainStory(), lang);
+const storyPhoto = dobyImage((STORY_IMAGES[st.key] ?? [])[0]?.[1] ?? '');
+const md = mapData(lang);
+const MW = 300, MH = 120, mr = radii(md, 2.6, 5.2);
+const mini = svgInner(md, geometry(md, fit(md.places, MW, MH, FIT.strip[0], FIT.strip[1], FIT.strip[2]), MW, MH, mr), mr,
+  { interactive: false, arcs: true, labels: false, rMin: 2.6, rMax: 5.2 });
+// Tiny half fan of generations 1 to 3 in line tones: a picture of "your tree".
+const fanPaths = (() => {
+  const R = [0, 22, 40, 58], cx = 70, cy = 66;
+  const pt = (r: number, a: number) => [cx + r * Math.cos(a), cy - r * Math.sin(a)].map((v) => v.toFixed(1));
+  const out: { d: string; slot: number }[] = [];
+  for (let g = 1; g <= 3; g++) {
+    const n = 2 ** g;
+    for (let i = 0; i < n; i++) {
+      const a0 = Math.PI - (i * Math.PI) / n, a1 = Math.PI - ((i + 1) * Math.PI) / n, r0 = R[g - 1] + 2, r1 = R[g];
+      const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+      out.push({ d: `M${x0},${y0}A${r1},${r1} 0 0 0 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 0 1 ${x3},${y3}Z`, slot: Math.floor((i * 8) / n) + 1 });
+    }
+  }
+  return out;
+})();
+
+// Doby door: the ten eras as bands and nine real lives as bars in their line colours, picked evenly by birth year
+// so they step across the whole span.
+const TW = 140, TH = 70, T0 = ERAS[0].a, T1 = 1975;
+const tx = (y: number) => (((Math.min(y, T1) - T0) / (T1 - T0)) * TW).toFixed(1);
+const datedLives = T_PEOPLE.filter((p) => p.b && p.d && p.b.y >= T0 && !p.liv).sort((a, b) => a.b!.y - b.b!.y);
+const lifeBars = Array.from({ length: Math.min(9, datedLives.length) }, (_, i) => datedLives[Math.round((i * (datedLives.length - 1)) / 8)])
+  .map((p, i) => ({ x0: tx(p.b!.y), x1: tx(p.d!.y), y: (12 + i * 6).toFixed(1), c: p.c }));
+
+/* ---------- Osm rodů: the eight great-grandparents (k 8 to 15) */
+const lines = Array.from({ length: 8 }, (_, i) => 8 + i).map((k) => {
+  const p = Object.values(site.people).find((x) => x.k === k);
+  const line = lineOf(k);
+  if (!p || !line) return null;
+  const portrait = portraitOf(p.slug);
+  const own = storyOfLine(k);
+  return { k, p, w: who(p.slug)!, line, n: lineCount(k), place: placeName(homePlace(p)), portrait, clip: hasClip(p.slug),
+    story: own ? { href: link.story(lang, own.key), title: story(own, lang).title } : null };
+}).filter((x): x is NonNullable<typeof x> => !!x);
+// A viewer who does not descend from all eight lines sees their own first (labels shown, cards reordered by CSS on
+// html[data-viewer]); viewers with the same own lines share one rule. Everyone else keeps the plain order.
+const partial = new Map<string, { ids: string[]; mine: Set<number> }>();
+for (const v of site.viewers) {
+  if (!v.anchors.length) continue;
+  const mine = new Set(lines.filter((l) => v.anchors.some((a) => under(l.k, a))).map((l) => l.k));
+  if (mine.size === 0 || mine.size === lines.length) continue;
+  const group = [...mine].sort().join(',');
+  (partial.get(group) ?? partial.set(group, { ids: [], mine }).get(group)!).ids.push(v.id);
+}
+const linesCss = [...partial.values()].map(({ ids, mine }) => {
+  const sel = `:is(${ids.map((id) => `html[data-viewer="${id}"]`).join(',')}) .lcards`;
+  return `${sel} .lg-mine{display:block;order:0}${sel} .lg-other{display:block;order:2}`
+    + lines.map((l) => `${sel} .lcell[data-k="${l.k}"]{order:${mine.has(l.k) ? 1 : 3}}`).join('');
+}).join('\n');
+
+/* ---------- Z archivu */
+const cands = dated();
+const today = new Date();
+const best = cands.reduce<(typeof cands)[number] | null>((b, r) => (!b || annivScore(r.when.m, r.when.d, today) < annivScore(b.when.m, b.when.d, today) ? r : b), null);
+const annivData = cands.map((r) => [r.key, r.when.m, r.when.d, r.when.y]);
+const kindWord = (k: string) => t(`rec.kind_${k}` as Key);
+// What the latest day added, as Co přibylo shows it: the same count line (dayCounts in lib/novinky.ts), and up to three
+// thumbnails, AI clips first, then photos.
+const day = DAYS[0] ?? null;
+const counts = day ? dayCounts(day, t) : '';
+const thumbs = day ? [
+  ...day.clips.map((c) => ({ href: `${link.person(lang, c.slug)}#fotky`, src: c.thumb, alt: c.slugs.map((s) => who(s)!.name).join(', '), clip: true })),
+  ...day.photos.map((p) => ({ href: link.photos(lang, p.img), src: printSrc(p.img), alt: p.caption, clip: false })),
+].slice(0, 3) : [];
+const fact = (() => { const f = featuredFact(); return f ? { id: f.id, ...factIn(f, lang) } : null; })();
+const box = (k: string) => { const b = records.get(k)?.boxes[0] ?? [0, 0, 1, 1]; return ((b[0] + b[2]) / 2).toFixed(3); };
+
+// The animated photo and the memory of the day (home-data.ts dayIndex; scripts/home.ts redoes the pick on the visitor's day).
+const day0 = dayIndex();
+const clips = homeClips().map((c) => {
+  const doc = site.docs.find((d) => d.img === c.img);
+  const w = c.people.map((s) => who(s)).find((x) => x && !x.living) ?? who(c.people.find((s) => who(s)));
+  return { c, w: w!, caption: sentences(familyText(doc?.caption ?? ''))[0] ?? '' };
+});
+const clipPhotos = clips.map(({ c, caption }) => ({
+  src: img(c.img), caption, people: c.people.map((s) => who(s)).filter((x) => x).map((x) => ({ href: link.person(lang, x!.slug), name: x!.name })),
+  clip: clipData(c, lang),
+}));
+const mems = homeMemories().map((m) => ({
+  m, loc: localized(`memory:${m.id}`, { text: m.text, verbatim: m.verbatim }, lang), about: who(m.people.find((s) => who(s)))!,
+  by: t('memory.by', { who: memoryCredit(m.teller, lang) }), year: m.told.slice(0, 4),
+}));
+const tellers = [...new Set(mems.map((x) => x.m.teller.slug).filter((s): s is string => !!s))];
+
+const relJson = JSON.stringify(addMemRel(relationMap([...lines.map((l) => l.p.slug), ...tellers], lang), tellers)).replace(/</g, '\\u003c');
+---
+<Base lang={lang} path="/" nav="home">
+  <div class="home" data-pagefind-ignore>
+    <section class="h-hero wrap">
+      <div class="h-copy">
+        <p class="eyebrow">{t('site.subtitle')}</p>
+        <h1 data-vt-target="wordmark">{SITE_NAME}</h1>
+        {heroes.map((r) => (
+          <div class="h-says" data-path-for={r.id} hidden={r.id !== 'nobody'}>
+            <p class="lead">
+              {t(r.ours ? 'home.lead_ours' : 'home.lead_yours', { n: t.num(r.h.n), places: t.n('n.places_in', r.h.places), region: !site.config.mapa?.kraje?.B ? '' : r.h.wide ? t('home.region_wide') : (site.config.mapa.kraje.B_v ?? t('home.region_home')) }).replace(' .', '.')}
+              {r.o && <Fragment> <span set:html={t.g(r.o.seen ? 'home.oldest_seen' : r.place ? 'home.oldest' : 'home.oldest_np', r.o.p.sex, {
+                name: `<a href="${link.person(lang, r.o.p.slug)}" data-vt="person-name">${esc(r.name)}</a>`,
+                year: String(r.o.year), place: esc(inPlace(r.place, lang)), when: t(r.o.approx ? 'home.when_approx' : 'home.when_exact', { year: String(r.o.year) }),
+              })} /></Fragment>}
+            </p>
+            <p class="h-trust"><Badge kind="doc" lang={lang} /><span>{t('home.trust', { d: t.num(r.h.documented), n: t.num(r.h.n) })}</span></p>
+          </div>
+        ))}
+        <p class="h-cold"><span>{t('home.cold')}</span> <button class="btn ghost" type="button" data-pick>{t('viewer.none')}</button></p>
+      </div>
+      {postcard && (
+        <figure class="h-postcard">
+          <div class="h-print"><span class="h-print-in">
+            <img {...eraPicture(`/doby/${postcard.soubor}`)} sizes="(max-width: 767px) 92vw, 500px" fetchpriority="high" alt={postcard.popis} lang={postcard.cz ? 'cs' : undefined} width="798" height="498" />
+            <Pencil boxes={[[0.14, 0.56, 0.8, 0.88]]} class="h-pen pending" />
+            <span class="h-tag">{t('home.here')}</span>
+          </span></div>
+          <figcaption lang={postcard.cz ? 'cs' : undefined}>{postcard.popis} <span class="credit">{[postcard.licence].filter(Boolean).join(', ')}</span></figcaption>
+        </figure>
+      )}
+    </section>
+
+    <section class="wrap h-doors stagger" aria-label={t('home.doors')}>
+      <a class="door tap" href={link.tree(lang)} data-dir="past" data-viewer-href={treeHrefs}>
+        <span class="door-art"><svg class="door-fan" viewBox="0 0 140 70" aria-hidden="true">
+          {fanPaths.map((f) => <path d={f.d} style={`fill:var(--line-${f.slot})`} />)}<circle cx="70" cy="66" r="12" style="fill:var(--accent)" />
+        </svg></span>
+        <span class="door-k">{t('home.door_tree')}</span>
+        {heroes.map((r) => <span class="door-t" data-path-for={r.id} hidden={r.id !== 'nobody'}>{t('home.door_tree_t', { year: String(r.o?.year ?? '') })}</span>)}<span class="door-go arrow" aria-hidden="true"></span>
+      </a>
+      <a class="door tap" href={link.stories(lang)}>
+        <span class="door-art door-photo">{storyPhoto && <img {...eraPicture(`/doby/${storyPhoto.soubor}`)} sizes="280px" alt="" loading="lazy" />}</span>
+        <span class="door-k">{t('nav.stories')}</span>
+        <span class="door-t">{t('home.door_stories_t')}</span><span class="door-go arrow" aria-hidden="true"></span>
+      </a>
+      <a class="door tap" href={link.places(lang)}>
+        <span class="door-art door-map"><svg class="m-svg is-static h-mini" viewBox={`0 0 ${MW} ${MH}`} aria-hidden="true" set:html={mini} /></span>
+        <span class="door-k">{t('home.door_places')}</span>
+        <span class="door-t">{t('home.door_places_t', { places: t.n('n.places', site.places.length) })}</span><span class="door-go arrow" aria-hidden="true"></span>
+      </a>
+      <a class="door tap" href={link.era(lang)}>
+        <span class="door-art door-times"><svg viewBox={`0 0 ${TW} ${TH}`} aria-hidden="true">
+          {ERAS.map((e, i) => <rect x={tx(e.a)} y="4" width={(+tx(e.b) - +tx(e.a)).toFixed(1)} height={TH - 8} class={i % 2 ? 'b2' : 'b1'} />)}
+          {lifeBars.map((l) => <line x1={l.x0} x2={l.x1} y1={l.y} y2={l.y} style={`stroke:var(--line-${l.c})`} />)}
+        </svg></span>
+        <span class="door-k">{t('home.door_times')}</span>
+        <span class="door-t">{t('doby.lead')}</span><span class="door-go arrow" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <section class="wrap sec">
+      <div class="sec-h"><h2>{t('home.lines')}</h2></div>
+      {linesCss && <style is:inline set:html={linesCss} />}
+      <div class="lcards">
+        <p class="lgroup-k lg-mine">{t('home.lines_mine')}</p>
+        {lines.map((l) => (
+          <div class="lcell" data-k={l.k}>
+            <a class="lcard tap" href={link.person(lang, l.p.slug)} data-dir="past" style={lineVars(l.k)}>
+              <span class="lcard-top"><span class="lm" aria-hidden="true"></span><span class="lcard-line" lang={cz}>{l.line.name}</span><span class="lcard-n">{t.n('n.people', l.n)}</span></span>
+              {l.portrait
+                ? <span class:list={['cameo', { 'cameo-wrap': l.clip }]} data-vt="person-photo"><img src={l.portrait.src} alt="" loading="lazy" />{l.clip && <span class="cam-play" role="img" aria-label={t('clip.tile')}></span>}</span>
+                : <Monogram name={l.w.name} />}
+              <span class="lcard-name" data-vt="person-name">{l.w.name}</span>
+              <span class="lcard-meta"><span data-rel={l.p.slug}></span>{l.place && <span class="lcard-place"> · {l.place}</span>}</span>
+            </a>
+            {l.story && <a class="lstory" href={l.story.href} lang={cz}>{l.story.title} <span class="arrow" aria-hidden="true"></span></a>}
+          </div>
+        ))}
+        <p class="lgroup-k lg-other">{t('home.lines_other')}</p>
+      </div>
+    </section>
+
+    <section class="wrap sec">
+      <div class="sec-h"><h2>{t('home.archive')}</h2><a class="more" href={link.archive(lang)}>{t('home.archive_all')} <span class="arrow" aria-hidden="true"></span></a></div>
+      {day && (
+        <article class="block h-news">
+          <h3>{t('home.added', { date: dayWords(day.date, lang) })}</h3>
+          {counts && <p class="h-when muted">{counts}</p>}
+          {thumbs.length > 0 && (
+            <div class="nw-thumbs">
+              {thumbs.map((x) => <a href={x.href} class="nw-thumb"><img src={x.src} alt={x.alt} lang={cz} loading="lazy" />{x.clip && <span class="print-play" aria-hidden="true"></span>}</a>)}
+            </div>
+          )}
+          <p class="h-act"><a class="more" href={link.news(lang, day.date)}>{t('sub.archive_news')} <span class="arrow" aria-hidden="true"></span></a></p>
+        </article>
+      )}
+      <div class="h-pair">
+        <div class="h-anniv-wrap" data-anniv={JSON.stringify(annivData)} data-words={t('home.days')} data-ago={t('home.ago')}>
+          {cands.map((r) => {
+            const ago = today.getFullYear() - r.when.y;
+            const main = r.people.map((s) => who(s)).find((w) => !!w);
+            return (
+              <article class="block h-anniv" data-key={r.key} hidden={r !== best}>
+                <p class="eyebrow"><span class="h-when" data-m={r.when.m} data-d={r.when.d}>{dateWords({ y: 0, m: r.when.m, d: r.when.d, q: 'exact' }, lang).replace(/\s*0$/, '')}</span> · <span class="h-ago" data-y={r.when.y}>{t('home.ago', { n: String(ago) })}</span></p>
+                <h3 lang={cz} set:html={plainHtml(r.title, lang)} />
+                <p class="muted">{kindWord(r.kind)} · {dateWords(r.when, lang)}{main && <Fragment> · <a href={link.person(lang, main.slug)}>{main.name}</a></Fragment>}</p>
+                <a class="scan-thumb tap" href={link.record(lang, r.key)} data-record={r.key} style={`--cx:${box(r.key)}`} aria-label={t('person.show_entry', { title: r.title })}>
+                  <span class="st-in"><img src={img(r.key)} alt="" loading="lazy" data-ar /><Pencil boxes={r.boxes} class="thin" /></span>
+                </a>
+                <p class="h-act"><a class="btn ghost" href={link.record(lang, r.key)} data-record={r.key}>{t('home.show_entry')} <span class="arrow" aria-hidden="true"></span></a></p>
+              </article>
+            );
+          })}
+        </div>
+        {clips.length > 0 && (
+          <article class="block h-clip" data-daily data-photos={JSON.stringify(clipPhotos)}>
+            <p class="eyebrow">{t('clip.tile')}</p>
+            {clips.map(({ c, w, caption }, i) => (
+              <figure class="print has-clip h-clip-item" data-daily-item hidden={i !== day0 % clips.length}>
+                <button type="button" data-photo={i} aria-label={t('person.enlarge', { caption })}>
+                  <img src={printSrc(c.img, c)} srcset={printSet(c.img, c)} sizes="(max-width: 767px) 80vw, 540px" alt="" loading="lazy" /><span class="print-play" aria-hidden="true"></span>
+                </button>
+                <figcaption lang={cz}>{caption}</figcaption>
+                <p class="h-act"><a class="more" href={`${link.person(lang, w.slug)}#fotky`}>{w.name} <span class="arrow" aria-hidden="true"></span></a></p>
+              </figure>
+            ))}
+          </article>
+        )}
+      </div>
+      <div class="h-pair">
+        {fact && (
+          <article class="block h-fact">
+            <p class="eyebrow">{t('home.fact')}</p>
+            <h3 lang={fact.cz ? 'cs' : undefined}>{fact.title}</h3>
+            <p lang={fact.cz ? 'cs' : undefined} set:html={mdInline(sentences(fact.text.replace(/\s+/g, ' ')).slice(0, 3).join(' '), lang)} />
+            <TrNote lang={lang} notes={fact.draft ? ['draft'] : []} />
+            <a class="more" href={link.facts(lang, fact.id)}>{t('home.fact_more')} <span class="arrow" aria-hidden="true"></span></a>
+          </article>
+        )}
+        {mems.length > 0 && (
+          <article class="block h-mem" data-daily>
+            <p class="eyebrow">{t('memories.title')}</p>
+            {mems.map((x, i) => (
+              <figure class="mem" data-daily-item hidden={i !== day0 % mems.length}>
+                <blockquote class="mem-q" lang={x.loc.cz ? 'cs' : undefined}><p set:html={memoryQuote(x.loc.text, x.loc.verbatim, x.loc.cz ? 'cs' : lang, lang)} /></blockquote>
+                <figcaption class="mem-by" set:html={`${x.by}, <span class="num">${x.year}</span>`} />
+                <TrNote lang={lang} notes={x.loc.draft ? ['draft'] : []} />
+                <p class="h-act"><a class="more" href={`${link.person(lang, x.about.slug)}#vzpominky`}>{x.about.name} <span class="arrow" aria-hidden="true"></span></a></p>
+              </figure>
+            ))}
+          </article>
+        )}
+      </div>
+    </section>
+
+    {DOPLNIT && <p class="wrap h-add"><span>{t('home.add_q')}</span> <a class="btn ghost" href={link.add(lang)}>+ {t('dop.open')}</a></p>}
+  </div>
+
+  <dialog class="drawer" id="record-drawer" aria-labelledby="drawer-title"></dialog>
+  <dialog class="lightbox" id="lightbox" aria-label={t('lb.label')} data-prev={t('lb.prev')} data-next={t('lb.next')} data-close={t('picker.close')}></dialog>
+  <script type="application/json" id="rel-map" set:html={relJson} />
+</Base>
+
+<script>
+  import '../scripts/person.ts';
+  import '../scripts/home.ts';
+</script>

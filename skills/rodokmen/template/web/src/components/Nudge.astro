@@ -1,0 +1,34 @@
+---
+// First-visit hint for "Kdo jsi?": non-blocking, shown once per device soon after the first page
+// loads (or at the first scroll) when nobody is picked yet. src/scripts/shell.ts shows it and remembers that it was seen ("ft-nudge").
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const t = useT(Astro.props.lang);
+---
+<aside class="nudge" id="picker-nudge" aria-labelledby="nudge-title" hidden>
+  <p><strong id="nudge-title">{t('picker.title')}</strong> {t('nudge.text')}</p>
+  <div class="nudge-actions">
+    <button class="btn" type="button" data-nudge="open">{t('nudge.choose')}</button>
+    <button class="btn quiet" type="button" data-nudge="later">{t('nudge.later')}</button>
+  </div>
+</aside>
+
+<style>
+  .nudge {
+    position: fixed; z-index: 40; right: var(--gutter); bottom: var(--gutter); width: min(26rem, 100% - 2 * var(--gutter));
+    padding: var(--sp-4) var(--sp-5); background: var(--surface); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: var(--r-2); box-shadow: var(--e-2);
+  }
+  .nudge[hidden] { display: none; }
+  .nudge p { margin: 0 0 var(--sp-3); font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .nudge-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .nudge:not([hidden]) { animation: nudge-in var(--dur-overlay) var(--ease-enter); }
+  }
+  @keyframes nudge-in { from { opacity: 0; translate: 0 var(--travel-m); } }
+  @media (max-width: 767.98px) {
+    .nudge { left: var(--sp-3); right: var(--sp-3); width: auto;
+      bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + var(--sp-3)); }
+  }
+</style>

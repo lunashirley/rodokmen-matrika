@@ -1,0 +1,111 @@
+---
+// Strom: desktop a 180° half fan that re-roots on click, phone an ancestor ladder with a
+// mini-fan compass; one URL state, ?osoba=<slug>. Everything here is drawn at build time for the three siblings
+// (first paint needs no JS); src/scripts/strom.ts takes over for re-rooting, search, keyboard and the card.
+// Without JS: the fan is a picture whose segments link to person pages, the Seznam list shows below it, and the
+// ladder cards on phones are plain links.
+import Base from '../layouts/Base.astro';
+import '../styles/person.css';
+import '../styles/strom.css';
+import { fanData, fanFor } from '../lib/fan-data';
+import { useT, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const F = fanFor(lang);
+const s = F.s;
+const R0 = 520;                               // build-time radius; the island resizes to the window at once
+const fr = F.makeFrame(1, R0);
+const W = 2 * (R0 + 44), H = R0 + 42, cy = R0 + 36;
+const hub = F.hub(fr);
+const PF = F.PHONE_FAN;
+const json = JSON.stringify(fanData(lang)).replace(/</g, '\\u003c');
+// Viewers whose own line starts below the three: the page opens on them, so the overview must not flash first.
+const own = Object.entries(fanData(lang).me ?? {}).filter(([, k]) => k !== 1).map(([id]) => id).join(' ');
+---
+<Base lang={lang} path="/strom/" nav="tree" title={s.title}>
+  <div class="strom" id="strom" data-own={own}>
+    <section class="tr" aria-labelledby="tr-h1">
+      <div class="tr-bar">
+        <h1 id="tr-h1" class="tr-h1">{s.title}</h1>
+        <div class="tr-searchslot js-only"></div>
+        <div class="tr-actions js-only">
+          <button type="button" class="tr-btn" data-act="back" disabled><span aria-hidden="true">←</span> {s.back}</button>
+          <button type="button" class="tr-btn" data-act="start" disabled>{s.start}</button>
+          <span class="tr-seg" role="group" aria-label={s.view}>
+            <button type="button" data-mode="fan" aria-pressed="true">{s.fan}</button><button type="button" data-mode="list" aria-pressed="false">{s.list}</button>
+          </span>
+        </div>
+      </div>
+      <div class="tr-stage">
+        <svg class="tr-fan fan-mask" width={W} height={H} viewBox={`${-W / 2} ${-cy} ${W} ${H}`} role="group" aria-label={s.aria}>
+          <defs>
+            <pattern id="tr-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-line" /></pattern>
+            <pattern id="tr-cross" width="6" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="3" x2="6" y2="3" class="hatch-line" /><line x1="3" y1="0" x2="3" y2="6" class="hatch-line" /></pattern>
+          </defs>
+          <g class="segs" set:html={F.segsMarkup(fr)} />
+          <g class="labels" set:html={F.labelsMarkup(fr, 0)} />
+          <g class="overlay"></g>
+        </svg>
+        <a class:list={['tr-hub', 'is-root', { 'is-small': hub.small }]} tabindex="-1" aria-hidden="true"
+          style={`top:${cy}px;width:${Math.round(fr.hub * 1.85)}px;max-height:${Math.round(Math.max(fr.hub * 0.95, 62))}px;--hub-fg:${hub.fg}`}
+          set:html={hub.html} />
+        <div class="tr-tip" hidden></div>
+      </div>
+      <p class="tr-sr" id="tr-live" aria-live="polite"></p>
+      <div class="tr-card"><div class="tr-stemslot"></div><div class="tr-card-in" set:html={F.rootCard()} /></div>
+      <ul class="tr-legend" aria-label={s.legend}>
+        <li><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" class="lg-prob" /><rect x="1" y="1" width="20" height="12" fill="url(#tr-hatch)" /></svg>{s.leg_prob}</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" class="lg-prob" /><rect x="1" y="1" width="20" height="12" fill="url(#tr-cross)" /></svg>{t('strom.leg_mh')}</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" class="lg-unk" /></svg>{s.leg_unk}</li>
+        <li><svg width="22" height="14" aria-hidden="true"><rect x="1" y="10" width="20" height="3" class="lg-closed" /></svg>{s.leg_closed}</li>
+      </ul>
+      <div class="tr-list" set:html={F.listMarkup(1, { goto: true })} />
+    </section>
+
+    <section class="ld" aria-labelledby="ld-h1">
+      <h1 id="ld-h1" class="tr-sr">{s.phone_title}</h1>
+      <div class="ld-top">
+        <span class="tr-seg js-only" role="group" aria-label={s.view}>
+          <button type="button" data-mode="fan" aria-pressed="true">{s.ladder}</button><button type="button" data-mode="list" aria-pressed="false">{s.list}</button>
+        </span>
+      </div>
+      <button type="button" class="ld-fan js-only" aria-haspopup="dialog">
+        <svg class="fan-mask" width={PF.w} height={PF.h} viewBox={`${-PF.w / 2} ${-PF.h} ${PF.w} ${PF.h}`} aria-hidden="true" set:html={F.phoneFan(1)} />
+        <span class="ld-fan-k">{s.compass}</span>
+      </button>
+      <div class="ld-stemslot"></div>
+      <div class="ld-searchslot js-only"></div>
+      <div class="ld-body" set:html={F.ladderMarkup(1)} />
+      <div class="tr-list ld-list"></div>
+      <dialog class="ld-dlg" aria-labelledby="ld-dlg-h">
+        <div class="ld-dlg-in">
+          <h2 id="ld-dlg-h">{s.compass}</h2>
+          <svg class="ld-bigfan"></svg>
+          <button type="button" class="tr-btn ld-dlg-close">{s.close}</button>
+        </div>
+      </dialog>
+    </section>
+  </div>
+  <!-- Before first paint: JS is on (toolbar and search show, the list folds away); a fresh visit (not back or
+       forward) folds the fan so strom.ts can open it; a ?osoba= address, or a viewer whose own line starts deeper
+       (a parent, an aunt), hides the build-time fan until the island has drawn that person. -->
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('strom');
+      el.classList.add('is-live');
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (!nav || nav.type !== 'back_forward') el.classList.add('fan-will-open');
+      var v = document.documentElement.dataset.viewer;
+      if (/[?&]osoba=/.test(location.search) || (v && (' ' + el.dataset.own + ' ').indexOf(' ' + v + ' ') >= 0)) el.classList.add('is-pending');
+    })();
+  </script>
+  <script type="application/json" id="fan-data" set:html={json} />
+  <dialog class="drawer" id="record-drawer" aria-labelledby="drawer-title"></dialog>
+  <dialog class="lightbox" id="lightbox" aria-label={t('lb.label')} data-prev={t('lb.prev')} data-next={t('lb.next')} data-close={s.close}></dialog>
+</Base>
+
+<script>
+  import '../scripts/strom.ts';
+</script>

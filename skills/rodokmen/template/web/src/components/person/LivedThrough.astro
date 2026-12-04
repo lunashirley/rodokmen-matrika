@@ -1,0 +1,41 @@
+---
+// "Zažil: Velká válka · Nová republika, stará bída · …": the eras of Doby a life overlaps, each a link to that era's page (bring Doby forward). At most four; a long life drops the eras it only
+// touched. Era names, not event titles, because the eras have English versions (preklady/doby.en.json).
+import { lifeOf } from '../../lib/people';
+import { lifeSpan } from '../../lib/events';
+import { erasIn } from '../../lib/eras';
+import { link } from '../../lib/links';
+import { useT, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const t = useT(lang);
+const p = lifeOf(slug)!;   // an ancestor, or a late partner (LivingView)
+// Eras are decades wide, so an estimated life (from a marriage or a child's birth) is close enough here.
+const est = p.lifeEst;
+// eras: false = lived away from the tree's villages until after the eras (for example a partner who grew up abroad)
+const span = p.eras === false ? null : lifeSpan(p) ?? (est?.from && est.toQ !== 'living' ? { from: est.from, to: est.to ?? est.from + 70 } : null);
+const MAX = 4;
+// More than four: keep the wars and turning points lived as a grown-up (15+), then the eras with the most adult
+// years, then childhood turning points.
+const TURNS = new Set(['valka', 'valka2', 'republika', 'robota', 'skola']);
+let eras = span
+  ? erasIn(lang)
+      .map((e) => ({ e, from: Math.max(e.a, span.from), to: Math.min(e.b, span.to + 1) }))
+      .filter((x) => x.to - x.from >= 1)
+  : [];
+if (eras.length > MAX) {
+  const adult = (x: (typeof eras)[number]) => Math.max(0, x.to - Math.max(x.from, span!.from + 15));
+  const score = (x: (typeof eras)[number]) => (adult(x) > 0 ? Math.min(adult(x), 15) + (TURNS.has(x.e.id) ? 100 : 0) : (x.to - x.from) / 100 + (TURNS.has(x.e.id) ? 0.5 : 0));
+  const keep = new Set([...eras].sort((a, b) => score(b) - score(a)).slice(0, MAX));
+  eras = eras.filter((x) => keep.has(x));
+}
+---
+{eras.length > 0 && (
+  <p class="lived measure">
+    <span class="lived-k">{t.g('person.lived_through', p.sex === 'F' ? 'F' : 'M')}</span>
+    {eras.map(({ e }, i) => (
+      <Fragment>{i > 0 && <span class="lived-sep" aria-hidden="true"> · </span>}<a href={link.era(lang, e.id)} lang={e.cz && lang !== 'cs' ? 'cs' : undefined}>{e.name}</a></Fragment>
+    ))}
+  </p>
+)}
