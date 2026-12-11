@@ -97,6 +97,10 @@ Základní smyčka pro každou osobu:
    `python3 -I tools/portafontium.py obec "Obec"`, Praha: `tools/ahmp_search.sh` (do 30. 11. 2026, pak prohlížeč); SOA Praha, MZA Brno a SOA Třeboň
    jen v prohlížeči, ostatní v `reference/portaly.md`. Sňatek hledej nejdřív ve farnosti nevěsty. Je-li ke svazku
    rejstřík, začni jím.
+   **Než knihu otevřeš, zeptej se Mapy matrik:** `python3 -I tools/mapa_matrik.py obec "Obec" <rok> [N|O|Z]` vypíše
+   knihy obce s odhadem snímku z orientačních bodů jiných badatelů ([Mapa matrik](https://github.com/ondrnovy/mapa-matrik),
+   bez jmen); u známého svazku `mapa_matrik.py rok <url svazku> <rok>`. Odhad ověř na snímku. Nejvíc ušetří u portálů,
+   které jdou jen v prohlížeči (SOA Praha, MZA Brno, SOA Třeboň), kde je každý snímek práce navíc.
 4. **Stáhni snímek** do `pracovni/<svazek>/` a nech ho tam – před dalším stažením se podívej, jestli ho už nemáš.
    Najdi zápis, **přečti ho sám ze snímku** (přiblíž si výřez v plném rozlišení).
 5. **Zapiš nález** (vždy všech 6 kroků, i když to zdržuje):
@@ -283,6 +287,7 @@ a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od 
 | `soal_zoomify.py` | snímek SOA Litoměřice (knihu najdi v prohlížeči); ZA Opava jen v prohlížeči (`portaly.md`) |
 | `matricula_dl.sh`, `matricula_batch.sh` | snímky z Matriculy (Rakousko, Bavorsko, Polsko…) |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
+| `mapa_matrik.py obec <obec> [rok] [N|O|Z] / svazek <url> / rok <url> <rok>` | komunitní Mapa matrik: které knihy obec pokrývají a kde v knize začíná rok či ves (bez jmen, jen čtení) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |
 | `cache.py` | sdílená mezipaměť snímků; uložení snímku z prohlížeče |
