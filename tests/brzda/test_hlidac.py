@@ -69,6 +69,7 @@ PRIPADY = [
     ("Bash", f"python -I -X utf8 {SMISENY}", Z),
     ("Bash", f"python3 -I {GITHUB} .", P),
     ("Bash", f"python3 -I {os.path.join(SKILL, 'tools', 'verze.py')} .", P),
+    ("Bash", f"python3 -I {os.path.join(SKILL, 'tools', 'mapa_matrik.py')} obec Krakov 1787 N", P),   # Mapa matrik na github.io
     ("Bash", 'curl -s "https://www.portafontium.eu/register/soap-pn?q=Plaňany"', Z),
     ("Bash", "curl -s https://rodokmen.svamberk.net/", Z),
     ("Monitor", "while true; do curl -s https://example.com/stav; sleep 1; done", Z),
