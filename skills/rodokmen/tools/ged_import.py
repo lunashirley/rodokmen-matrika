@@ -278,7 +278,7 @@ def main():
     tree = ancestors(recs, start)
     if "--ged-id" in sys.argv:
         return ged_id(recs, tree, "--zapsat" in sys.argv)
-    queue = []
+    queue, zijici, odhad = [], [], {}
     if as_py:
         print("P = {")
     for k in sorted(tree):
@@ -296,10 +296,17 @@ def main():
         notes = [(recs.get(t.strip(), {}).get("val", "") if re.fullmatch(r"\s*@[^@]+@\s*", t) else t) for t in notes]   # sdílená poznámka @N1@
         notes = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip() for t in notes]
         notes = [n for n in notes if n]
-        b = next((year(d) for t, d, p, x in ev if t == "BIRT"), None)
-        dd = next((year(d) for t, d, p, x in ev if t == "DEAT"), None)
+        b = next((year(d) for tag in ("BIRT", "CHR") for t, d, p, x in ev if t == tag and year(d)), None)
+        dd = next((f"po {year(d)}" if d.startswith("po ") else year(d) for t, d, p, x in ev if t == "DEAT" and year(d)), None)
         y = f"{b}–{dd}" if b and dd else (f"* {b}" if b else (f"† {dd}" if dd else ""))
         if as_py:
+            letos, zemrel = datetime.date.today().year, any(t in ("DEAT", "BURI") for t, *_ in ev)
+            odhad[k] = b or odhad.get(k // 2, letos) - 30   # bez data narození podle dítěte, výchozí osoba asi žije
+            if odhad[k] > letos - 100 and zemrel and not dd:
+                y = f"{b}–?" if b else y
+            if odhad[k] > letos - 100 and not zemrel:
+                facts, notes = [], ["Žijící – údaje jen základní."]   # reference/soukromi.md
+                zijici.append(f"{k} {name(ind)}")
             note = " ".join(notes)   # !r = platný Python i pro uvozovky a „\“ ve jménech a poznámkách (osoby.py se spouští přes exec)
             ids = f", ged={ind['_id']!r}" + (f", uid={first(ind, '_UID').strip()!r}" if first(ind, "_UID").strip() else "")
             print(f' {k}: dict(n={name(ind)!r}, y={y!r}, st="fam", f={facts!r}, r=[]' + ids
@@ -319,6 +326,9 @@ def main():
                 break
     if as_py:
         print("}")
+        if zijici:
+            print(f"Zřejmě žijící ({len(zijici)}): {', '.join(zijici)}. V kostře mají jen jméno a rok narození, ostatní je ve "
+                  "výpisu bez --osoby. Kdo zemřel, tomu doplň úmrtí (neznámý rok: y=\"1930–?\") a poznámku smaž.", file=sys.stderr)
         return
     print("\nFRONTA ZÁPISŮ (nejmladší známá událost s místem; lhůty pro archiv: narození 100, sňatky a úmrtí 75 let):")
     now = datetime.date.today().year

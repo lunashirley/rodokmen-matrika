@@ -90,6 +90,17 @@ check("alias na vlastního předka (2 je předek 4) je chyba", "KÓD 1" in out a
 out = kontrola(P3, SAME={5: 3})
 check("alias z jiné větve je v pořádku", "vlastním předkem" not in out, out)
 
+# žijící bez poznámky „Žijící“ (na webu by byly všechny jejich údaje)
+def zijici(y, *f, **kw):
+    return "může žít" in kontrola({1: dict(n="Petr Novák", y=y, st="fam", f=list(f), **kw)})
+
+
+for y, f, kw, cekam in (("* 1980", ["učitel"], {}, True), ("* 1950–1955", [], {}, True), ("1960–", [], {}, True),
+                        ("* 1980", [], {"note": "Žijící – údaje jen základní."}, False), ("1930–?", [], {}, False),
+                        ("1930–1999", [], {}, False), ("* 1951", ["† po 1990"], {}, False), ("* 1880", [], {}, False),
+                        ("", [], {}, False)):
+    check(f"žijící: y={y!r} f={f} {'s poznámkou ' if kw else ''}→ {'hlásí' if cekam else 'nehlásí'}", zijici(y, *f, **kw) is cekam)
+
 # schválení předků bez obce na mapě
 P_DOC = {1: osoba("Petr Novák", "* 1990 Praha", st="doc")}
 P_DOC.update({7: osoba("Josef Kratochvíl", "* 1810 Neznámá Vesnice", st="doc")})

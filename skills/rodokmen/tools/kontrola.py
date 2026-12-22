@@ -23,6 +23,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 
 
+
+def muze_zit(p):
+    """Narození v posledních 100 letech bez úmrtí. „* 1950–1955“ je rozmezí narození, „1960–“ otevřený konec."""
+    y = p.get("y") or ""
+    konec = "†" in y or (not y.strip().startswith("*") and re.search(r"[–-]\s*[^\s–-]", y))
+    if konec or any(str(f).lstrip().startswith("†") for f in p.get("f", [])):
+        return False
+    m = re.search(r"\b(?:1[5-9]|20)\d\d\b", y)
+    return bool(m) and int(m[0]) > datetime.date.today().year - 100
+
+
 def jload(name, default):
     p = os.path.join(DATA, name)
     return json.load(open(p, encoding="utf-8-sig")) if os.path.exists(p) else default
@@ -155,6 +166,10 @@ def main():
         for r in p.get("r", []):
             if r not in keys:
                 err.append(f"osoba {k} ({p.get('n')}) cituje neexistující zápis '{r}'")
+        if muze_zit(p) and "žij" not in (p.get("note") or "").lower():
+            warn.append(f"osoba {k} ({p.get('n')}) může žít (narození v posledních 100 letech, úmrtí chybí) a její údaje jdou "
+                        f"na web – nech jen jméno a rok a dej note=\"Žijící – údaje jen základní.\"; "
+                        f"když zemřela a rok neznáš, y=\"1930–?\" (reference/soukromi.md)")
         if st == "doc" and not p.get("r"):
             warn.append(f"osoba {k} ({p.get('n')}) je 'doc' (doloženo), ale necituje žádný zápis")
     for s in SIDE:
