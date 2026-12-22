@@ -27,6 +27,7 @@ if w:
     w = w.replace("\\n", "\n")   # jako skutečný curl: \n v -w (zpětné lomítko + n) = nový řádek
     for i, part in enumerate(w.split("%{stderr}")):
         (sys.stdout if i == 0 else sys.stderr).write(part)
+sys.exit(int(os.environ.get("FAKE_EXIT", "0")))
 ''')
 if os.name == "nt":
     CURL = os.path.join(TMP, "fakecurl.cmd")
@@ -40,9 +41,10 @@ else:
 vysledky = []
 
 
-def curl(*args, kod="200", stav="a"):
+def curl(*args, kod="200", stav="a", exit="0"):
     open(LOG, "w").close()
-    env = dict(os.environ, SLUSNE_CURL=CURL, SLUSNE_STAV=os.path.join(TMP, "stav_" + stav), FAKE_LOG=LOG, FAKE_KOD=kod)
+    env = dict(os.environ, SLUSNE_CURL=CURL, SLUSNE_STAV=os.path.join(TMP, "stav_" + stav), FAKE_LOG=LOG, FAKE_KOD=kod,
+               FAKE_EXIT=exit)
     p = subprocess.run([sys.executable, "-I", SLUSNE, "curl", *args], capture_output=True, text=True, encoding="utf-8",
                        env=env)
     volani = [json.loads(r) for r in open(LOG, encoding="utf-8").read().splitlines()]
@@ -80,6 +82,17 @@ over("vlastní -w: výstup uživateli zůstane", out == "429", repr(out))
 over("vlastní -w: 429 web zastaví", k == 3 and "zastaven" in err, f"kód {k}")
 k2, _, err2, v2 = curl("-s", "https://digi.nacr.cz/prihlasky2/y", stav="b")
 over("po 429 další dotaz neodejde", k2 == 3 and not v2, f"kód {k2}")
+
+pokusy = [curl("-s", f"https://img.example.cz/{i}.jpg", kod="000", stav="c", exit="7") for i in range(4)]
+over("3 nepovedená spojení v samostatných příkazech web zastaví", [p[0] for p in pokusy] == [7, 7, 3, 3]
+     and not pokusy[3][3], f"kódy {[p[0] for p in pokusy]}")
+
+for i, (kod, konec) in enumerate((("000", "7"), ("000", "7"), ("200", "0"), ("000", "7"), ("000", "7"))):
+    k, out, err, v = curl("-s", f"https://img.example.cz/{i}.jpg", kod=kod, stav="d", exit=konec)
+over("úspěšný dotaz počítadlo vynuluje", k == 7 and "zastaven" not in err, f"kód {k}")
+
+k, out, err, v = curl("-s", "--retry", "5", "https://img.example.cz/x.jpg", stav="e")
+over("--retry se vypne (opakování by šlo mimo brzdu)", k == 0 and v[0][-2:] == ["--retry", "0"], str(v))
 
 print(f"\n{sum(vysledky)} z {len(vysledky)} testů prošlo")
 sys.exit(0 if all(vysledky) else 1)

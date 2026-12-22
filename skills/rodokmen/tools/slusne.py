@@ -14,8 +14,8 @@ Archivy blokují IP adresu po sérii rychlých dotazů (MZA, ZA Opava…). Nást
                                                                       403/429/503) – zastaví i skripty a nástroje
 
 Pravidla (pro každý web zvlášť, společně pro všechny procesy i projekty na počítači – mají jednu IP adresu):
-  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium a Slovakiana 1 za 10 s i snímky),
-    obrázky a dlaždice nejvýš 10 za s;
+  - dotazy (stránky, hledání, API) nejvýš 1 za 2 s (ZA Opava a digi.nacr.cz 1 za 4 s, Porta fontium a Slovakiana 1 za 10 s i snímky,
+    SOA Litoměřice 8 s mezi snímky), obrázky a dlaždice nejvýš 10 za s;
     omezuje se frekvence, ne souběh (vlákna stahování dlaždic nevadí),
   - po odpovědi 429/503 (u dotazu i 403), po stránce „zablokováno“ nebo po 3 nepovedených spojeních za sebou
     se web zastaví pro všechny procesy a nástroj hned skončí (kód 3). Nic se neopakuje, nic se neobchází.
@@ -38,6 +38,7 @@ DOTAZ, OBRAZEK = 2.0, 0.1            # výchozí rozestup v sekundách
 LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "kramerius.cbvk.cz": (10.0, 10.0),   # krajské Krameriusy (JVK, SVK Plzeň): po ~15 dotazech za 20 min 403 na hodinu (#189)
     "kramerius.svkpk.cz": (10.0, 10.0),
+    "images.soalitomerice.cz": (8.0, 0.1),   # po sérii snímků bez pauzy 429 a blokace až 8 h; viz PO_SNIMKU
     "archives.cz": (4.0, 0.3),       # ZA Opava (digi.archives.cz, images.archives.cz) – blokuje na 30 min, obrázky po ~6 snímcích 403
     "nominatim.openstreetmap.org": (1.1, 1.1),   # pravidla Nominatimu: nejvýš 1 dotaz za s
     "mza.cz": (4.0, 4.0),            # MZA Brno – skriptem jen hledání knih (ZAKAZ níže), blokuje i za rychlé dotazy na katalog
@@ -46,6 +47,8 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "portafontium.eu": (10.0, 10.0), # SOA Plzeň – robots.txt „Crawl-delay: 10“ (snímek IIIF je jeden požadavek)
     "slovakiana.sk": (10.0, 10.0),   # Slovakiana (SNA) – robots.txt „Crawl-delay: 10“, platí i pro API wcm.… a snímky content.…
 }
+# Zoomify: snímek = ImageProperties.xml a desítky dlaždic. Pauza (první číslo) patří mezi snímky, ne mezi dlaždice.
+PO_SNIMKU = {"images.soalitomerice.cz"}
 ZAKAZ = {                            # konec názvu webu: (cesty povolené skriptům, hláška pro ostatní)
     suffix: (re.compile(r"/actapublica/matrika/hledani"),
              "MZA od 2. 11. 2026 nepovoluje stahování skriptem. Skriptem jen hledání knih "
@@ -136,8 +139,11 @@ def _skupina(host):
     return host, (DOTAZ, OBRAZEK)
 
 
-def je_obrazek(url):
-    return bool(OBRAZEK_RE.search(url or ""))
+def je_obrazek(url, host=None):
+    url = url or ""
+    if url.endswith("/ImageProperties.xml") and (host or urlsplit(url).hostname) in PO_SNIMKU:
+        return False   # začátek dalšího snímku
+    return bool(OBRAZEK_RE.search(url))
 
 
 class _Zamek:
@@ -271,6 +277,8 @@ def pockej(url_nebo_host, obrazek=None):
             raise Zastaveno(KOD)
         slot = max(ted, st.get(klic, 0))
         st[klic] = slot + lim[1 if obrazek else 0]
+        if obrazek and skupina in PO_SNIMKU:
+            st["dalsi_dotaz"] = max(st.get("dalsi_dotaz", 0), slot + lim[0])   # nezkrátit už rezervované sloty
         st.pop("stop", None)
         _uloz(path, st)
     if slot > ted:
@@ -300,16 +308,28 @@ def zastav(host, duvod):
     raise Zastaveno(KOD)
 
 
-_selhani = {}
-
-
 def _spojeni_selhalo(host, e):
+    """Počítadlo je v souboru: každý `slusne.py curl` je nový proces a v paměti by začínal vždy od nuly."""
     skupina, _ = _skupina(host)
     if not skupina:
         return
-    _selhani[skupina] = _selhani.get(skupina, 0) + 1
-    if _selhani[skupina] >= 3:
+    path = _cesta(skupina)
+    with _Zamek(path + ".lock"):
+        ted = time.time()
+        casy = [t for t in _nacti(path + ".selhani").get("casy", []) if t > ted - STOPKY[0]] + [ted]
+        _uloz(path + ".selhani", {"casy": casy})
+    if len(casy) >= 3:
+        _zapomen_selhani(path)
         zastav(host, f"3 nepovedená spojení za sebou ({type(e).__name__}) – archiv neodpovídá nebo nás zablokoval")
+
+
+def _zapomen_selhani(path):
+    _pamet.pop(path + ".selhani", None)
+    if os.path.exists(path + ".selhani"):
+        try:
+            os.remove(path + ".selhani")
+        except OSError:   # právě ho drží jiný proces; smaže ho další odpověď
+            pass
 
 
 # Kramerius: 403 u stránek, OCR a obrázků neveřejného díla (autorský zákon, licence) není blokace – dílo jen není
@@ -322,7 +342,8 @@ def kontroluj_odpoved(host, status, obrazek, telo=None, cesta=None):
     skupina, _ = _skupina(host)
     if not skupina:
         return
-    _selhani.pop(skupina, None)
+    if status:   # curl hlásí nepovedené spojení jako kód 0
+        _zapomen_selhani(_cesta(skupina))
     if status == 403 and cesta and KRAMERIUS.search(host or "") and KRAMERIUS_DILO.search(cesta):
         print(f"slusne: HTTP 403 u {host} – dílo není veřejně dostupné (licence), nejde o blokaci; web nezastavuji. "
               "Neveřejná díla jdou číst jen v badatelně knihovny.", file=sys.stderr)
@@ -407,7 +428,7 @@ def _zapni():
     PRIMO = (C, getattr(http.client, "HTTPSConnection", C))   # odpověď z disku jen pro urllib (ne urllib3 a spol.)
 
     def putrequest(self, method, url, *a, **k):
-        self._slusne_obr = je_obrazek(url)
+        self._slusne_obr = je_obrazek(url, _host(self))
         self._slusne_cesta = url
         self._slusne_disk = self._slusne_ulozit = None
         zakaz(_host(self), url)
@@ -638,6 +659,8 @@ def _curl(args):
         extra = []
     else:
         extra = ["-w", (vlastni or "") + znacka]
+    if any(a.startswith("--retry") for a in args):   # opakování po 429/503 by šlo mimo brzdu
+        extra += ["--retry", "0"]
     p = _bez_prepisu(subprocess.run, [real, *args, *extra], stderr=subprocess.PIPE)
     err = p.stderr.decode("utf-8", "replace").replace("\r\n", "\n")   # curl na Windows píše do stderr \r\n
     kody = re.findall(r"^@@slusne (\d+) (\S*)$", err, re.M)
@@ -646,6 +669,8 @@ def _curl(args):
         kontroluj_odpoved(urlsplit(url).hostname, int(kod), je_obrazek(url), cesta=urlsplit(url).path)
     if p.returncode in (7, 28, 35, 56) and urls:   # nepřipojil se / timeout / spojení přerušeno
         _spojeni_selhalo(urlsplit(urls[0]).hostname, ConnectionError(f"curl kód {p.returncode}"))
+    elif p.returncode == 0 and urls and _skupina(urlsplit(urls[0]).hostname)[0]:   # i když kód odpovědi neznáme (starý curl, -w @soubor)
+        _zapomen_selhani(_cesta(_skupina(urlsplit(urls[0]).hostname)[0]))
     return p.returncode
 
 
