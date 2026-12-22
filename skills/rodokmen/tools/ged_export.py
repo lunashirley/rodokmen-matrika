@@ -358,17 +358,24 @@ def coord(v, pos, neg):
 
 def life_years(p, events):
     by = next((e["year"] for e in events if e["tag"] == "BIRT" and e["year"]), None)
-    dy = next((e["year"] for e in events if e["tag"] == "DEAT" and e["year"]), None)
+    # „† po 1990“ není rok úmrtí, rozhodne narození
+    dy = next((e["year"] for e in events if e["tag"] == "DEAT" and e["year"] and not e["date"].startswith("AFT")), None)
     died = any(e["tag"] == "DEAT" for e in events)
     y = (p.get("y") or "").strip()
     head, dash, tail = y.partition("–")
     if y.startswith("†"):
-        died, dy = True, dy or year(y)
-    elif dash and year(tail) and not re.search(r"\bpo\b", tail):
+        died, dy = True, dy or (None if re.search(r"\bpo\b", y) else year(y))
+    elif dash and year(tail) and not re.search(r"\bpo\b", tail) and not (y.startswith("*") and "†" not in y):   # „* 1950–1955“ = rozmezí narození
         died, dy = True, dy or year(tail)
     if by is None and not y.startswith(("†", "?")) and year(head):
         by = year(head)
     return by, dy, died
+
+
+def died_after(p, events):
+    """Rok z „† po 1990“ (zemřel až potom), jinak 0."""
+    return max([e["year"] for e in events if e["tag"] == "DEAT" and e["year"] and e["date"].startswith("AFT")]
+               + [int(x) for x in re.findall(r"[†–]\s*po\s+(\d{4})", p.get("y") or "")], default=0)
 
 
 def is_protected(p, events, now, est_birth=None):
@@ -377,6 +384,8 @@ def is_protected(p, events, now, est_birth=None):
         return True
     by, dy, died = life_years(p, events)
     by = by or est_birth
+    if now - died_after(p, events) < PROTECT_DEATH_YEARS:   # „† po 2010“: určitě nedávno
+        return True
     if died:
         if dy is not None:
             return now - dy < PROTECT_DEATH_YEARS
@@ -386,14 +395,21 @@ def is_protected(p, events, now, est_birth=None):
     return now - by < LIVING_BIRTH_YEARS
 
 
-def side_protected(n, now):
-    """Boční příbuzný „Josef Novák (1865–1920)“: chráněný, když může žít nebo zemřel nedávno."""
+def side_protected(n, now, t="", anchor_birth=None):
+    """Boční příbuzný „Josef Novák (1865–1920)“: chráněný, když může žít nebo zemřel nedávno. Bez let u jména rozhodne
+    „* rok“ v popisu `t`, jinak věk předka, u kterého je zapsaný (jeho dítě bývá až o 45 let mladší). „† rok“ v popisu
+    ochranu jen přidá – může patřit někomu jinému („vdova po Janovi († 1915)“)."""
     ys = [int(x) for x in re.findall(r"\b\d{4}\b", n)]
-    if not ys:
-        return False
-    if len(ys) == 1 and "†" not in n:
-        return now - ys[0] < LIVING_BIRTH_YEARS
-    return now - ys[-1] < RECENT_YEARS
+    if len(ys) > 1 or ys and "†" in n:
+        return now - ys[-1] < RECENT_YEARS
+    umrti, narozeni = (re.search(z + r"[^\d,;]*(?:\d{1,2}\.\s*){0,2}(\d{4})", t) for z in ("†", r"\*"))
+    if umrti and now - int(umrti[1]) < RECENT_YEARS:
+        return True
+    zije = re.search(r"(?i)\bžij(?:e|ící)\b", f"{n} {t}")
+    by = ys[0] if ys else int(narozeni[1]) if narozeni else None
+    if by:
+        return now - by < LIVING_BIRTH_YEARS + (20 if zije else 0)
+    return bool(zije) or anchor_birth is not None and now - anchor_birth < LIVING_BIRTH_YEARS + 45
 
 
 # ---------- export ----------
@@ -533,8 +549,9 @@ class Export:
                 if est is None and k < 8:     # výchozí osoba, rodiče, prarodiče bez jakéhokoli roku = mohou žít
                     est = self.now
             prot = not self.living and is_protected(p, events, self.now, est)
-            recent = not self.living and (dy or by or est or 0) > self.now - RECENT_YEARS
-            self.info[k] = dict(events=events, free=free, marr=marr, protected=prot, recent=recent, died=died)
+            recent = not self.living and (dy or died_after(p, events) or by or est or 0) > self.now - RECENT_YEARS
+            self.info[k] = dict(events=events, free=free, marr=marr, protected=prot, recent=recent, died=died,
+                                birth=by or est or (dy - 60 if dy else None))
             if prot:
                 self.stats["protected"] += 1
                 self.stats["rec_protected"].update(self.records_of(k))
@@ -772,7 +789,7 @@ class Export:
         for s in self.SIDE:
             if self.canon(s.get("k")) != k:
                 continue
-            if not self.living and side_protected(s.get("n", ""), self.now):
+            if not self.living and side_protected(s.get("n", ""), self.now, s.get("t", ""), self.info[k]["birth"]):
                 self.stats["side_skipped"] += 1
                 continue
             L += gtext(1, "NOTE", "Příbuzný: " + s.get("n", "") + (" – " + s["t"] if s.get("t") else ""))

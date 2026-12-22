@@ -437,6 +437,56 @@ def test_ochrana_bez_roku():
     shutil.rmtree(os.path.dirname(d), ignore_errors=True)
 
 
+ZIJICI_OSOBY = """P = {
+ 1: dict(n="Petr Vzor", y="* 1980", st="fam", f=[], r=[], note="Žijící – údaje jen základní."),
+ 2: dict(n="Jan Vzor", y="* 1950–1955", st="fam", f=["bydlí v Holicích"], r=[]),
+ 3: dict(n="Eva Malá", y="* 1951", st="fam", f=["† po 1990"], r=[]),
+ 4: dict(n="Karel Vzor", y="* 1885", st="fam", f=["† po 1920"], r=[]),
+ 5: dict(n="Marie Stará", y="* 1840–1845", st="fam", f=[], r=[]),
+ 6: dict(n="Otto Malý", y="* 1920", st="fam", f=["† po 2010"], r=[]),
+ 7: dict(n="Hana Malá", y="1922–po 2010", st="fam", f=[], r=[]),
+ 8: dict(n="Rudolf Vzor", y="* 1915", st="fam", f=["† po 1990, příčina: rakovina"], r=[], note="Rodinný spor o dům."),
+}
+SIDE = [
+ dict(k=4, n="Tomáš Vzor", t="bratr, žije v Brně", r=[]),
+ dict(k=4, n="Lenka Vzorová", t="sestra, * 3. 4. 1958 Holice, lékařka", r=[]),
+ dict(k=4, n="Alena Vzorová", t="sestra", r=[]),
+ dict(k=4, n="Milada Vzorová", t="sestra, * 1920, † 3. 4. 2015", r=[]),
+ dict(k=4, n="Hedvika Vzorová", t="sestra, vdova po Janovi († 1915)", r=[]),
+ dict(k=4, n="Bohumil Vzor (1920)", t="bratr, žije v Brně", r=[]),
+ dict(k=5, n="Emil Starý", t="bratr, † 1915 v Haliči", r=[]),
+ dict(k=5, n="Josef Starý", t="bratr, kovář, jeho potomci žijí v USA", r=[]),
+ dict(k=5, n="Václav Starý (1838–1901)", t="bratr", r=[]),
+]
+LINES = {}
+SAME = {}
+ISSUES = []
+HYPOTEZY = []
+"""
+
+
+def test_zijici_s_neurcitym_rokem():
+    """Rozmezí narození není úmrtí, „† po 1990“ není rok úmrtí a boční příbuzný bez let u jména může žít."""
+    d = projekt(False)
+    open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8").write(ZIJICI_OSOBY)
+    export(d)
+    ged, recs, files = nacti_zip(os.path.join(d, "pracovni", "rodokmen.zip"))
+    jmeno = {k: gi.first(recs[f"@I{k}@"], "NAME") for k in (2, 3, 4, 5, 6, 7, 8)}
+    ok("„* 1950–1955“ je rozmezí narození: chráněn", jmeno[2] == "Žijící osoba", jmeno)
+    ok("„† po 1990“ u narozené 1951: chráněna", jmeno[3] == "Chráněná osoba", jmeno)
+    ok("„† po 1920“ u narozeného 1885: exportován", jmeno[4].startswith("Karel"), jmeno)
+    ok("„* 1840–1845“: exportována", jmeno[5].startswith("Marie"), jmeno)
+    ok("„† po 2010“: zemřeli nedávno, chráněni i narození před 100 lety",
+       jmeno[6] == "Chráněná osoba" and "Hana" not in jmeno[7], jmeno)
+    ok("„† po 1990“ u narozeného 1915: exportován bez poznámky a příčiny úmrtí",
+       jmeno[8].startswith("Rudolf") and "rakovina" not in ged and "Rodinný spor" not in ged, ged)
+    ok("boční příbuzní, kteří mohou žít nebo zemřeli nedávno, v exportu nejsou",
+       not any(x in ged for x in ("Tomáš", "Lenka", "Alena", "Milada", "Hedvika", "Bohumil")), ged)
+    ok("staří boční příbuzní v exportu zůstali, i bez let u jména",
+       all(x in ged for x in ("Josef Starý", "Václav Starý", "Emil Starý")), ged)
+    shutil.rmtree(os.path.dirname(d), ignore_errors=True)
+
+
 def test_same_bez_radku():
     d = projekt(False)
     try:
@@ -604,6 +654,7 @@ if __name__ == "__main__":
     test_data()
     test_misto_snatku()
     test_ochrana_bez_roku()
+    test_zijici_s_neurcitym_rokem()
     test_import_bez_argumentu()
     test_ukazka()
     test_umely()
