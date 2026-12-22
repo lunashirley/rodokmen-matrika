@@ -483,12 +483,14 @@ def main():
                     # bez evidence nevíme, co je nakresleno: jako dřív rozhoduje, zda se zvyrazneni.json změnilo po snímku
                     stale = (bool(boxes) and hl_mtime > os.path.getmtime(dst)) if prvni_evidence \
                         else nakresleno.get(key, []) != boxes
+                hotovo = True
                 if stale:
                     if not (sub == "zdroje" and boxes and draw_boxes(src, dst, boxes, os.path.join(VYREZY, key + ".jpg"))):
                         shutil.copy2(src, dst)
+                        hotovo = not boxes
                     copied += 1
                 if sub == "zdroje":
-                    nakresleno[key] = boxes   # až po úspěšném nakreslení nebo zkopírování
+                    nakresleno[key] = boxes if hotovo else None   # None = rámeček se nenakreslil, příště znovu
     finally:   # i po pádu uložit, co už je hotové; zápis přes dočasný soubor, aby nezůstala půlka
         tmp = nakresleno_json + ".tmp"
         write(tmp, json.dumps(nakresleno, ensure_ascii=False, sort_keys=True))

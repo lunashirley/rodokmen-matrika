@@ -79,13 +79,26 @@ def main():
         check(f"evidence „{obsah}“ export nesrazí a obnoví se", r.returncode == 0 and isinstance(evidence(evid), dict),
               (r.stdout, r.stderr))
 
+    # rámeček nejde nakreslit (chybí výřez): na web jde snímek bez rámečku a zkouší se znovu, dokud výřez není
+    shutil.move(vyrez, vyrez + ".pryc")
+    zapis_ramecky(projekt, [[0.1, 0.1, 0.8, 0.8]])
+    export(projekt)
+    check("bez výřezu je na webu snímek bez rámečku", open(web, "rb").read() == open(plny, "rb").read())
+    shutil.move(vyrez + ".pryc", vyrez)
+    r, n = export(projekt)
+    check("jakmile výřez je, rámeček se dokreslí", open(web, "rb").read() != open(plny, "rb").read(), r.stdout)
+
     # pád kreslení (magick skončí chybou): snímek se nesmí zapsat jako nakreslený
     open(evid, "w").write("{}")
     zapis_ramecky(projekt, [[0.3, 0.3, 0.7, 0.7]])
     falesny = os.path.join(tmp, "bin")
     os.makedirs(falesny)
-    skript = os.path.join(falesny, "magick")
-    open(skript, "w").write(f'#!/bin/sh\ncase "$*" in *-draw*) exit 1;; esac\nexec "{shutil.which("magick")}" "$@"\n')
+    if os.name == "nt":
+        skript = os.path.join(falesny, "magick.bat")
+        open(skript, "w").write(f'@echo off\necho %* | findstr /C:"-draw" >nul && exit /b 1\n"{shutil.which("magick")}" %*\n')
+    else:
+        skript = os.path.join(falesny, "magick")
+        open(skript, "w").write(f'#!/bin/sh\ncase "$*" in *-draw*) exit 1;; esac\nexec "{shutil.which("magick")}" "$@"\n')
     os.chmod(skript, 0o755)
     r, n = export(projekt, dict(os.environ, PATH=falesny + os.pathsep + os.environ["PATH"]))
     check("pád kreslení export zastaví", r.returncode != 0, r.stdout)
