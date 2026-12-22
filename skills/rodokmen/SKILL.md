@@ -240,6 +240,10 @@ Když uživatel chce pustit víc sezení paralelně nebo když se sezení začno
 zámek), čísla deníku po blocích, krátký `STAV.md`, mapa mezer (`python3 -I tools/mezery.py`), validační kola po každých
 ~10–15 kolech, denní rozpočty archivů a nasazování jen na slovo uživatele v tom sezení.
 
+### Nezávislá kontrola (nabídni po uzavřené větvi a u milníku)
+Jiný pomocník na silnějším modelu přečte zápisy naslepo, porovná je s daty a projde vazby rodič–dítě. Stojí to
+kredity, proto se nejdřív zeptej. Postup a zadání: `reference/kontroly.md`.
+
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
 v 17. století. Zapiš to do `ISSUES`/`archivni_dotazy.md` (náhradní prameny: `metodika.md` → Mrtvé body) a jdi na jinou
@@ -331,6 +335,7 @@ celou stránku v plném rozlišení neotvírej (jde po dlaždicích, archiv by z
 | `ged_export.py` | export rodokmenu do GEDCOM (ZIP s obrázky, `--slozka` rozbalený; do MyHeritage s obrázky jen přes Family Tree Builder) – `data.md` |
 | `vyrez.py`, `ramecek.py`, `overit.py` | výřez zápisu (zlomky stránky), rámeček (zlomky výřezu, `--pozn` poznámka), ověření čtení na dvou polovinách |
 | `pole_zapisu.py` | klikací slova zápisu na webu: mřížka k odečtení míst, kontrola a uložení (`web.md`) |
+| `naslepo.py` | zápisy bez jmen souborů pro nezávislou kontrolu (`kontroly.md`) |
 | `zapis.py` | zápis do `data/*.json` a odkazů `r` v `osoby.py` beze změny formátu |
 | `mista.py` | místa pro mapu (OpenStreetMap) |
 | `napady.py` | náměty na zajímavosti z dat |
