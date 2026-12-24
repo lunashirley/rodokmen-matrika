@@ -21,7 +21,7 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 - Brzda zná Slovakianu (dotaz za 10 s) a skriptům nedovolí snímky sčítacích hárků ani karty hrobů na virtualnycintorin.sk.
   Obojí zakazuje robots.txt.
 
-**Díky: Boris Bosiak** za metodu „jdi za stádem“, tabulku jmen a přehled uherských pramenů
+**Díky: borisbosiak** za metodu „jdi za stádem“, tabulku jmen a přehled uherských pramenů
 ([borisbosiak/rodokmen-skill](https://github.com/borisbosiak/rodokmen-skill)), **jozefizso** za `cintoriny.py`
 (sarsonj/rodokmen-skill#117), **jperdochqu** za `pohrebiska.py` (#327), **jozefizso, mhaluska a milan-fabian** za Slovakianu, sčítání 1869
 a maďarské soupisy (#199, #192, #161), **martinkopac19, ondrajanak, ttencer a Mno-hime** za zkušenosti s hledáním na Slovensku (#295, #290, #174, #260).

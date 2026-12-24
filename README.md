@@ -124,7 +124,7 @@ Mluvte na něj klidně slovensky. Web pro rodinu zatím umí česky a anglicky, 
 
 | Před | Po |
 |---|---|
-| ![Matka se synem na poškrábané ferotypii z 19. století](docs/matrika/foto-pred.webp) | ![Stejná fotografie po obnově: škrábance zmizely, pihy, knoflíky i vzor šálu zůstaly](docs/matrika/foto-po.webp) |
+| ![Matka se synem na poškrábané ferotypii z 19. století](docs/matrika/foto-pred.webp) | ![Stejná fotografie po obnově: většina škrábanců zmizela, pihy, knoflíky i vzor šálu zůstaly](docs/matrika/foto-po.webp) |
 
 Řeknete „obnov tu fotku“ a Claude ji srovná, zbaví prachu a škrábanců a oživí vybledlý tón. Bez generativní AI, takže
 nikomu nepřikreslí tvář, kterou neměl. Škrábanec pozná podle toho, že nemá hnědý nádech staré fotky, a doplní ho

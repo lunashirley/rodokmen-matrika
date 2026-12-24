@@ -12,7 +12,8 @@ civilní matriky · Slovníček · Jména a pravopis · Postavení · Pasti · H
    a hárek sčítání 1930: celá domácnost s daty narození, rodišti a datem sňatku. Najdi v něm nejstarší osobu.
 2. **Obec → fara.** `matriky.genedict.net` (pole pro název obce) ukáže fary všech vyznání, roky dochovaných matrik, archiv
    a historické názvy. Hledá i uvnitř popisů, správný řádek poznáš podle obce a okresu. Zapiš si maďarský název
-   (Bytča = Nagybiccse), pod ním je ves ve všech uherských pramenech.
+   (Bytča = Nagybiccse), pod ním je ves ve všech uherských pramenech. Když genedict nestačí, hledej v místopisu Helységnévtár
+   (1877, 1913).
 3. **Křty, sňatky, úmrtí do ~1895:** FamilySearch, nejdřív index, pak snímky (oddíl Matriky).
 4. **Pojistka mezi matrikami:** sčítání 1869 (rok a místo narození každého v domě).
 5. **Před ~1780:** matka-fara, pak soupisy hospodářů 1828, urbář 1767–1774, 1720 a 1715. Dávají jména hospodářů, ne
@@ -28,7 +29,7 @@ Sbírka FamilySearch „Slovakia Church and Synagogue Books 1592–1935“, jen 
    „Grécko-katolícka …“, „Evanjelická …“). Najde i fary okolí, v závorce je obec, pod kterou je katalog vede. Hledání podle místa
    (`q.place`) a maďarské názvy často nenajdou nic nebo stejnojmennou obec v ČR. Filiální ves katalog nevede: najdi
    v indexu vzácné příjmení rodu a faru přečti z výsledku.
-2. **Natočené roky:** tabulka filmů v záznamu fary (`get_page_text`): druhy a roky, film, **DGS**. Název záznamu přeceňuje:
+2. **Natočené roky:** tabulka filmů v záznamu fary (`get_page_text`, nebo text řádků `tr` přes JavaScript): druhy a roky, film, **DGS**. Název záznamu přeceňuje:
    „Cirkevná matrika, 1762–1927“ má křty, sňatky i úmrtí jen do **1895** (do 1927 jen biřmování).
 3. **Index je neúplný:** hlavně křty, sňatků a úmrtí málo, před rokem 1800 skoro nic. Prázdný výsledek je
    NENALEZENO-ORIENT.
@@ -55,7 +56,8 @@ před ~1800 často cyrilicí, židovské knihy jsou až z 19. století (německy
 | **1767–1774** | tereziánský urbář: kdo ve vsi vlastnil půdu, kolik měl sedláků a želiarů; ve svazku i jména poddaných | `archives.hungaricana.hu/hu/urberi/` |
 | 1715, 1720 | jména poplatníků; bez šlechty, často bez želiarů a báňských obcí | `adatbazisokonline.mnl.gov.hu`, soupisy 1715 a 1720 |
 
-- **1930 na Slovakianě, jen v prohlížeči** (skriptům snímky zakazuje robots.txt, mezi kroky čekej aspoň 10 s): odmítni
+- **1930 na Slovakianě, jen v prohlížeči** (skriptům snímky zakazuje robots.txt; nejdřív se zeptej
+  uživatele, SKILL.md → Šetrně k archivům, mezi kroky čekej aspoň 10 s): odmítni
   cookies, hledej obec slovensky, zkontroluj okres. Číslo domu je v poli ulice za lomítkem (`-, -/68` = dům 68). Otevři nejdřív
   **„Prehľad sčítacieho obvodu“** (seznam domů a majitelů) a podle něj jdi rovnou na hárek. Hárek má **dvě strany**, na druhé
   je pokračování a dočasně nepřítomní. Přiblíž tlačítkem **+**, snímek obrazovky → `vyrez.py`. Zdroj: „Sčítanie ľudu 1930,
@@ -188,7 +190,8 @@ Latina je v `matriky.md`. Tady jen to, co se v matrikách a soupisech opakuje.
 - **Kniha je uherská, archiv slovenský:** maďarské lhůty (`metodika.md`) platí jen pro dnešní Maďarsko.
 
 ## Hroby, vojáci, vystěhovalci
-**Hroby** jsou u let 1900–1990 často jediný pramen online. Datum **1. 1.** bývá zástupné za neznámý den. Hrob bez matriky = stav `mh`.
+**Hroby** jsou u let 1900–1990 často jediný pramen online. Datum **1. 1.** bývá zástupné za neznámý den. Osoba známá
+jen z hrobu je `prob`, u faktu uveď zdroj „(podle hrobu, cintoriny.sk)“, web pak ukáže „Z náhrobku“.
 - `tools/cintoriny.py` (cintoriny.sk, i pár českých hřbitovů): `hledat --prijmeni Kováč --obec Nitra`, ženy i přes
   `--rodne`. `hrob <hřbitov:hrob>` ukáže všechny, kdo v něm leží. Hledá od začátku slova bez diakritiky.
 - `tools/pohrebiska.py` (pohrebiska.sk, pohrebiskasr.sk): jiné obce, hlavně Kysuce, Žilinsko, Turiec, Pohroní a východ.

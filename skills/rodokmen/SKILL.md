@@ -199,7 +199,7 @@ pro každý web pro všechny procesy na počítači.
   mobilní data), řekni to uživateli a dělej jinou práci. Stopka trvá 30 minut, po druhém odmítnutí do dalšího dne; žádá-li
   archiv delší pauzu, platí ta. Stav: `slusne.py stav`. `slusne.py odblokuj` jen když víš, že šlo o tvou chybu (špatná adresa).
 - **Než otevřeš knihy archivu, který nástroje odmítá, zeptej se** (SOA Praha, Třeboň, Litoměřice, AHMP, MZA, ZA Opava,
-  Národní archiv). Otevři jen úvodní stránku, přečti dnešní oznámení a řekni uživateli jednou větou, co v něm stojí
+  Národní archiv, Slovakiana). Otevři jen úvodní stránku, přečti dnešní oznámení a řekni uživateli jednou větou, co v něm stojí
   a že blokace může dopadnout na celou domácí síť. Pak ať vybere: **čteš ty v prohlížeči, nebo on sám**. Volbu zapiš do
   `STAV.md`; znovu se ptej, když se oznámení změní. Matriculu čte vždy on.
 - **Když čte uživatel,** je to stejně dobrá cesta. Dej mu kartu: odkaz na knihu, číslo snímku, co hledat (jméno, rok,

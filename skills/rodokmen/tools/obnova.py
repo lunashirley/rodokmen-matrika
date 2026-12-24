@@ -467,7 +467,7 @@ def zaznam(klic):
 def ma_original(klic, fotka):
     dok = os.path.join(glob.escape(os.path.join(ROOT, "dokumenty")), "")
     puvodni = zaznam(klic).get("fotka")
-    return bool(puvodni and not stejna_cesta(puvodni, fotka) or glob.glob(dok + klic + ".*")
+    return bool(puvodni and not stejna_cesta(puvodni, fotka) and not stejny_obsah(puvodni, fotka) or glob.glob(dok + klic + ".*")
                 or glob.glob(dok + os.path.join("originaly", klic + ".*")))
 
 

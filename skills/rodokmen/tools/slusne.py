@@ -101,8 +101,8 @@ for _h in ("digi.nacr.cz", "vademecum.nacr.cz"):   # Národní archiv: robots.tx
         "nástroj, hlavičky).")
 ZAKAZ["content.slovakiana.sk"] = (  # snímky sčítacích hárků: robots.txt „Disallow: /“ (12/2026)
     re.compile(r"(?!)"),
-    "Slovakiana snímky hárků skriptům zakazuje (robots.txt). Čti v prohlížeči na slovakiana.sk/scitacie-harky: přiblížit "
-    "a uložit snímek obrazovky (reference/slovensko.md, Sčítání a soupisy). Neobcházej to (jiná adresa, nástroj, hlavičky).")
+    "Slovakiana snímky hárků skriptům zakazuje (robots.txt). Se souhlasem uživatele čti v prohlížeči na slovakiana.sk/scitacie-harky: "
+    "přiblížit a uložit snímek obrazovky (reference/slovensko.md, Sčítání a soupisy). Neobcházej to (jiná adresa, nástroj, hlavičky).")
 ZAKAZ["virtualnycintorin.sk"] = (   # robots.txt „Disallow: /zosnuli/, /hrob/, /obec/“, po pár dotazech blokuje (12/2026)
     re.compile(r"(?!)"),
     "virtualnycintorin.sk karty hrobů robotům zakazuje (robots.txt). Ať hledá uživatel ve svém prohlížeči; ty použij "

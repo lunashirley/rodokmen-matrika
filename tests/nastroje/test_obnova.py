@@ -221,7 +221,8 @@ def test_druhe_ulozeni_a_stejna_fotka_ve_zdrojich_i_vyrezech(projekt):
     for d in ("zdroje", "vyrezy", "kniha/obrazky"):
         (projekt / d).mkdir(parents=True)
         (projekt / d / "foto.jpg").write_bytes(pred)
-    assert spust(projekt, "zkus", "zdroje/foto.jpg", "foto").returncode == 0
+    for d in ("vyrezy", "zdroje"):
+        assert spust(projekt, "zkus", f"{d}/foto.jpg", "foto").returncode == 0
     for _ in range(2):
         r = spust(projekt, "uloz", "foto")
         assert r.returncode == 0, r.stderr
