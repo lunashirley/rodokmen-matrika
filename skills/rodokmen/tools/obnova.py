@@ -15,8 +15,10 @@ Geometrie:
   --chran <oblast>          oči, ústa, šperky: prach, škrábance ani skvrny se jich nedotknou. Teprve s --chran se odstraní prach (tečka v oku
                             vypadá jako smítko); fotka bez lidí: --chran nic
   --skvrna <oblast>         jedna kaňka nebo odřenina: přechod z okolí. Ne přes chráněnou oblast, nejvýš 2 % fotky, všechny 5 %
-  --skrabance               i tenké čáry a drobky na celé fotce. Chraň i ruce, knoflíky, krajky a vzorované látky
+  --skrabance               škrábance a drobky na celé fotce. Na zhnědlé je pozná podle barvy; na černobílé bez nádechu
+                            jen podle tvaru, tam chraň i ruce, knoflíky, krajky a vzorované látky
   --vzor                    odstraní pravidelnou strukturu papíru (plástev, rastr) z celé fotky, i z chráněných míst
+  --zesvetli                ztmavlá fotka: zvedne stíny a střední tóny
   --bez-tonu                nechá barvy, kontrast a ostrost, jak jsou
 Pro oživení:
   --klip 16:9 | 9:16        navíc <klic>_klip.jpg: celá fotka na formátu klipu, zbytek tmavé pruhy
@@ -329,56 +331,111 @@ def prach(img, chran):
     return m
 
 
-def tenke(lum, n=13):
+def krajni(a, n, f):
+    """Nejmenší (np.minimum) nebo největší (np.maximum) hodnota ve čtverci n × n, n liché."""
+    for osa in (0, 1):
+        a = np.pad(a, [(n // 2, n // 2) if i == osa else (0, 0) for i in (0, 1)], mode="edge")
+        sirka = 1
+        while sirka < n:
+            k = min(sirka, n - sirka)
+            a = f(a[k:], a[:-k]) if osa == 0 else f(a[:, k:], a[:, :-k])
+            sirka += k
+    return a
+
+
+def tenke(lum, n):
     """O kolik jsou místa světlejší a o kolik tmavší než okolí, jen u kresby užší než n bodů (škrábance, drobky)."""
-    def posun(a, f):                                         # nejmenší / největší hodnota ve čtverci n × n
-        for osa in (0, 1):
-            p = np.pad(a, [(n // 2, n // 2) if i == osa else (0, 0) for i in (0, 1)], mode="edge")
-            a = p.take(range(a.shape[osa]), osa)
-            for i in range(1, n):
-                a = f(a, p[i:i + a.shape[0]] if osa == 0 else p[:, i:i + a.shape[1]])
-        return a
-    return (lum - posun(posun(lum, np.minimum), np.maximum),
-            posun(posun(lum, np.maximum), np.minimum) - lum)
+    return (lum - krajni(krajni(lum, n, np.minimum), n, np.maximum),
+            krajni(krajni(lum, n, np.maximum), n, np.minimum) - lum)
 
 
-def skrabance(img, chran):
-    """Tenké světlé i tmavé čáry a drobky mimo chráněné oblasti: doplní je z okolí. Nepozná je od krajky ani knoflíků,
-    proto jen na přání a s chráněnými oblastmi."""
-    lum = rozmaz(img.mean(2), 0.7)
-    m = np.zeros(lum.shape, bool)
-    for d, nejmin, krat in zip(tenke(lum), (12, 18), (3, 3.5)):
-        m |= d > (krat * rozmaz(d, 15)).clip(nejmin, 2.5 * nejmin)
-    m = soucet(m, 2) > 0
-    for ob in chran:
-        y0, y1, x0, x1 = na_body(ob, img.shape)
-        m[y0:y1, x0:x1] = False
+def tonova_krivka(img):
+    """Jak hnědá (červená minus modrá) je fotka v každém jasu. None, když nádech nemá, nebo není jednobarevná."""
+    lum, hneda = img.mean(2), img[..., 0] - img[..., 2]
+    pasmo = (lum.clip(0, 255) // 8).astype(int)
+    body = [(i * 8 + 4, *np.percentile(hneda[pasmo == i], (10, 60, 90)))
+            for i in range(32) if (pasmo == i).sum() > lum.size / 5000]
+    x, dole, stred, nahore = np.array(body).T
+    if np.ptp(stred) < 20 or np.median(nahore - dole) > 30:
+        return None
+    return lambda jas: np.interp(jas, x, stred)
+
+
+def dopln(img, m):
+    """Vyplní označená místa průměrem nejbližšího nepoškozeného okolí a zrnem, jaké má fotka kolem."""
     dobre = (~m).astype(float)
-    zrno = img.mean(2) - rozmaz(img.mean(2), 1.5)
-    zrno = np.sqrt(rozmaz(zrno ** 2 * dobre, 12) / rozmaz(dobre, 12).clip(1e-3))
+    lum = img.mean(2)
+    zrno = np.sqrt(rozmaz((lum - rozmaz(lum, 1.5)) ** 2 * dobre, 12) / rozmaz(dobre, 12).clip(1e-3))
     zbyva = m.copy()
     vys = img.copy()
-    for s in (2, 5, 12):                                     # co nejblíž; větší místa až z širšího okolí
+    for s in (1.5, 3, 6, 12, 25):                            # větší místa až z širšího okolí
         v = rozmaz(dobre, s)
-        ted = zbyva & (v > 0.12)
+        ted = zbyva & (v > (0.15 if s < 25 else 0.01))
         vys[ted] = (rozmaz(img * dobre[..., None], s) / v.clip(1e-6)[..., None])[ted]
         zbyva &= ~ted
-    m &= ~zbyva
+    m = m & ~zbyva
     vys[m] += (np.random.default_rng(0).normal(0, 1, m.shape) * zrno)[m][:, None]
     img[m] = vys[m]
     return m
 
 
-def srovnej_ton(img):
+def skrabance(img, chran):
+    """Škrábance a drobky mimo chráněné oblasti; vrací masku a zda rozhodla barva.
+    Zhnědlá fotka: škrábanec nemá její nádech, takže proužek látky, knoflík ani piha nevadí. Fotka bez nádechu: rozhoduje
+    jen tvar, a ten od knoflíku ani krajky škrábanec nepozná."""
+    lum = rozmaz(img.mean(2), 0.7)
+    krivka = tonova_krivka(img)
+    if krivka:
+        cizi = krivka(lum) - rozmaz(img[..., 0] - img[..., 2], 0.9)
+        svetla = tenke(lum, 31)[0]
+        jadro = (svetla > 12) & (cizi > 9)
+        m = soucet((svetla > 7) & (cizi > 5) & (soucet(jadro, 3) > 0), 1) > 0
+        bod = (tenke(lum, 9)[0] > 6) & (lum < 90)            # vpichy ve stínech, kde nádech není znát: malé a osamocené
+        m |= soucet(bod & (soucet(bod, 5) <= 22), 1) > 0
+    else:
+        m = np.zeros(lum.shape, bool)
+        for d, nejmin, krat in zip(tenke(lum, 13), (12, 18), (3, 3.5)):
+            m |= d > (krat * rozmaz(d, 15)).clip(nejmin, 2.5 * nejmin)
+        m = soucet(m, 2) > 0
+    for ob in chran:
+        y0, y1, x0, x1 = na_body(ob, img.shape)
+        m[y0:y1, x0:x1] = False
+    return dopln(img, m), krivka is not None
+
+
+def srovnej_barvu(img):
+    """Jednobarevná fotka: barevné zrno a modravý závoj po škrábancích zpět do nádechu fotky. Jas se nemění."""
+    krivka = tonova_krivka(img)
+    lum = img.mean(2)
+    pasmo = (lum.clip(0, 255) // 8).astype(int)
+    odstin = rozmaz(img - lum[..., None], 4)
+    if krivka:
+        plati = [i for i in range(32) if (pasmo == i).sum() > lum.size / 5000]
+        cil = np.stack([np.interp(lum, [i * 8 + 4 for i in plati],
+                                  [np.median((img[..., c] - lum)[pasmo == i]) for i in plati]) for c in range(3)], 2)
+        zavoj = ((krivka(lum) - (odstin[..., 0] - odstin[..., 2])) / 8).clip(0, 1)[..., None]
+        odstin = odstin * (1 - zavoj) + cil * zavoj
+    return lum[..., None] + odstin
+
+
+def srovnej_ton(img, zesvetlit=False):
     lum = median(img.mean(2), 5)                             # bez smítek, ta by určila bílou i černou
     lo, hi = np.percentile(lum, [0.2, 99.95])
     zisk = min(228 / max(hi - lo, 1), 1.8)                   # hodně vybledlou fotku nenatahovat až do šumu
     prumer = img.reshape(-1, 3).mean(0)
     barevnost = (img - lum[..., None] * prumer / prumer.mean()).std()
     if barevnost < 9:                                        # černobílá fotka: nádech napůl; barevné se nemění
-        img = img * (prumer.mean() / prumer) ** 0.5
+        img = srovnej_barvu(img)
+        lum = img.mean(2, keepdims=True)                     # odečíst od jasu, ne násobit kanály: stíny by zmodraly
+        img = lum + (img - lum) * 0.55
     img = 12 + (img - lo) * zisk
     x = (img / 255).clip(0, 1)
+    if zesvetlit:                                            # stíny a střed nahoru, bílá zůstane
+        jas = x.mean(2)
+        stin = (1 - jas / 0.4).clip(0, 1)
+        hladka = rozmaz(jas, 1.4)
+        jas2 = (jas - 0.6 * stin * (jas - hladka)).clip(1e-3, 1)     # zrno ve stínech by se zesvětlilo s nimi
+        x = (x * (jas2 ** 0.78 / jas.clip(1e-3)).clip(0, 3)[..., None]).clip(0, 1)
     img = 255 * (x + 0.04 * (x - 0.5) * (1 - np.abs(2 * x - 1)))
     img = img + 0.30 * (img - rozmaz(img, 1.6))
     return img + 0.12 * (img - rozmaz(img, 0.8)), barevnost < 9
@@ -413,7 +470,7 @@ def zkus(a):
     if sum((s[2] - s[0]) * (s[3] - s[1]) for s in a.skvrna or []) > 0.05:
         sys.exit("Skvrny mají dohromady přes 5 % fotky. Tolik obrazu nástroj nedoplňuje, nech je na fotce.")
     if a.skrabance and not a.chran:
-        sys.exit("--skrabance potřebuje --chran: tváře, ruce, knoflíky, krajky a vzory látek by jinak bral jako škrábance.")
+        sys.exit("--skrabance potřebuje --chran: aspoň oči a ústa (odlesk v oku vypadá jako drobek), nebo --chran nic.")
     puvodni = nacti(a.fotka)
     print(f"{a.fotka}: {puvodni.width} × {puvodni.height} px")
     im = narovnej(puvodni, a.rohy) if a.rohy else pootoc(puvodni, a.otoc) if a.otoc else puvodni
@@ -437,14 +494,18 @@ def zkus(a):
     os.makedirs(ZKOUSKY, exist_ok=True)
     maska = None
     if a.chran:
-        maska = skrabance(img, chran) if a.skrabance else np.zeros(img.shape[:2], bool)
-        maska |= prach(img, chran)
+        if a.skrabance:
+            maska, barvou = skrabance(img, chran)
+            print("  škrábance poznány podle " + ("barvy: nemají nádech fotky" if barvou else
+                  "tvaru: fotka nemá nádech, ohraď i ruce, knoflíky, krajky a vzorované látky"))
+        if not a.skrabance or not barvou:
+            maska = prach(img, chran) | (maska if a.skrabance else False)
         print(f"  prach{' a škrábance' if a.skrabance else ''}: {maska.sum()} bodů ({maska.mean():.1%}), červeně v "
               f"{a.klic}_prach.jpg" + (" – hodně, prohlédni, jestli nemizí kresba" if maska.mean() > 0.01 else ""))
     else:
         print("  prach: přeskočen, chybí --chran (oči a ústa, nebo nic)")
     if not a.bez_tonu:
-        img, cb = srovnej_ton(img)
+        img, cb = srovnej_ton(img, a.zesvetli)
         print("  tón: " + ("černobílá, nádech zmírněn napůl" if cb else "barevná, barvy beze změny") + ", kontrast a ostrost mírně")
     hotova = obrazek(img)
     for pripona in ("_prach.jpg", "_klip.jpg"):              # z předchozí zkoušky, k téhle nepatří
@@ -523,6 +584,7 @@ def main():
     z.add_argument("--skvrna", type=oblast, action="append")
     z.add_argument("--skrabance", action="store_true")
     z.add_argument("--vzor", action="store_true")
+    z.add_argument("--zesvetli", action="store_true")
     z.add_argument("--bez-tonu", action="store_true")
     z.add_argument("--klip", choices=("16:9", "9:16"))
     u = sub.add_parser("uloz")

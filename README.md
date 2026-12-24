@@ -106,11 +106,12 @@ U domů posunete čáru mezi mapou z 19. století a dnešním leteckým snímkem
 
 | Před | Po |
 |---|---|
-| ![Matka se synem na poškrábané ferotypii z 19. století](docs/matrika/foto-pred.webp) | ![Stejná fotografie po obnově: pozadí a oblečení bez škrábanců, tváře beze změny](docs/matrika/foto-po.webp) |
+| ![Matka se synem na poškrábané ferotypii z 19. století](docs/matrika/foto-pred.webp) | ![Stejná fotografie po obnově: škrábance zmizely, pihy, knoflíky i vzor šálu zůstaly](docs/matrika/foto-po.webp) |
 
 Řeknete „obnov tu fotku“ a Claude ji srovná, zbaví prachu a škrábanců a oživí vybledlý tón. Bez generativní AI, takže
-nikomu nepřikreslí tvář, kterou neměl. Obličejů se čištění nedotkne, proto na nich a na šálu pár škrábanců zůstalo.
-Výsledek nejdřív uvidíte vedle originálu a uloží se, až když ho schválíte.
+nikomu nepřikreslí tvář, kterou neměl. Škrábanec pozná podle toho, že nemá hnědý nádech staré fotky, a doplní ho
+z nejbližšího okolí. Očí a úst se čištění nedotkne, proto matce čárka u oka zůstala. Výsledek nejdřív uvidíte vedle
+originálu a uloží se, až když ho schválíte.
 
 *Skutečná fotka, skutečný výsledek nástroje: [Matka a dítě](https://commons.wikimedia.org/wiki/File:Mother_and_child,_ca._1856-1900._%284732550440%29.jpg),
 Fylkesarkivet i Sogn og Fjordane, bez známých autorských omezení. Obě strany mají stejný výřez.*

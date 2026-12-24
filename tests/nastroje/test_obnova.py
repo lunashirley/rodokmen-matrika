@@ -76,9 +76,23 @@ def test_skrabance_zmizi_mimo_chranene():
     img = cista.copy()
     img[np.abs(y - x) < 2] = 230
     pred = img.copy()
-    m = obnova.skrabance(img, [[0.5, 0.5, 1, 1]])
+    m, barvou = obnova.skrabance(img, [[0.5, 0.5, 1, 1]])
+    assert not barvou
     assert np.abs(img - cista)[20:190, 20:190].max() < 20
     assert (img[200:, 200:] == pred[200:, 200:]).all() and not m[200:, 200:].any()
+
+
+def test_na_zhnedle_fotce_zustane_prouzek_a_zmizi_skrabanec():
+    y, x = np.mgrid[0:500, 0:500]
+    jas = 60 + x / 4 + np.random.default_rng(3).normal(0, 2, x.shape)
+    jas[(y > 100) & (y < 106)] = 200                          # světlý proužek látky, má nádech fotky
+    img = jas[..., None] + (jas[..., None] - 40) * np.array([0.14, 0, -0.14])
+    pred = img.copy()
+    img[300:304] = 210                                        # škrábanec: holý kov bez nádechu
+    m, barvou = obnova.skrabance(img, [])
+    assert barvou and m[301, 20:480].all()
+    assert np.abs(img - pred)[300:304, 20:300].max() < 25
+    assert (img[98:108] == pred[98:108]).mean() > 0.99
 
 
 def test_prach_jen_mimo_chranenou_oblast():

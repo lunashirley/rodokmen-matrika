@@ -50,8 +50,9 @@ Tváře se nikdy nedokreslují: co na fotce není, chybí i po obnově. Balíky 
 2. Na výsledku najdi oči, ústa, šperky a jemné vzory a spusť znovu s `--chran` pro každé z nich, teprve pak se čistí
    prach. V `<klic>_prach.jpg` (červeně, co se nahradilo) ověř, že nemizí řetízek, knoflík ani krajka; jinak přidej
    další `--chran`.
-3. Poškrábaná fotka: `--skrabance` bere každou tenkou čáru, proto napřed ohraď i ruce, límce, knoflíky a vzorované
-   látky. Škrábance uvnitř ohrazených míst zůstanou. Dál podle potřeby `--skvrna` (kaňka, odřenina mimo tvář)
+3. Poškrábaná fotka: `--skrabance`. Na zhnědlé fotce pozná škrábance podle barvy a stačí ohradit oči a ústa. Napíše-li,
+   že poznává podle tvaru, ohraď i ruce, límce, knoflíky a vzorované látky. Škrábance uvnitř ohrazených míst zůstanou.
+   Ručně kolorovanou fotku takhle nečisti. Ztmavlá fotka: `--zesvetli`. Dál podle potřeby `--skvrna` (kaňka, odřenina mimo tvář)
    a `--vzor` (plástev papíru, rastr tisku; porovnej vlasy a látky). Velké skvrny a chybějící kusy nech být a řekni to.
 4. Ukaž `<klic>_pred_po.jpg`. Po schválení `obnova.py uloz <klic>`: web, kniha i GEDCOM vezmou obnovenou. Originál
    zůstane v `dokumenty/`; byl-li jen v `zdroje/`, přesune se do `dokumenty/originaly/`, které git přeskočí (řekni
