@@ -1,10 +1,11 @@
 ---
 name: rodokmen
 description: >-
-  Průvodce tvorbou rodokmenu z českých matrik a rodinného webu pro lidi bez zkušeností s genealogií i programováním.
+  Průvodce tvorbou rodokmenu z českých a slovenských matrik a rodinného webu pro lidi bez zkušeností s genealogií i programováním.
   Použij, když chce uživatel začít nebo pokračovat v rodokmenu, hledat předky v matrikách (ARON, archivy),
   číst a přepisovat matriční zápisy, psát zajímavosti a příběh rodu nebo postavit a zveřejnit rodinný web s vějířem předků,
-  mapou a zápisy. Spouštěcí fráze: „rodokmen“, „předci“, „matriky“, „chci zjistit, odkud pochází moje rodina“.
+  mapou a zápisy. Spouštěcí fráze: „rodokmen“, „předci“, „matriky“, „chci zjistit, odkud pochází moje rodina“,
+  „slovenskí predkovia“.
 ---
 
 # Rodokmen z matrik + rodinný web
@@ -16,7 +17,7 @@ uživatel dodává znalost rodiny, rozhoduje sporná místa a schvaluje, co jde 
 **Složka tohoto skillu** (dále `SKILL_DIR`) je ta, kterou ti systém ukázal při načtení skillu („Base directory“).
 Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `reference/` (podrobné návody – čti je, až je potřebuješ):
 `instalace.md` (příprava počítače, Windows), `matriky.md` (čtení matrik, pasti), `portaly.md` (archivy), `metodika.md`
-(spojování záznamů, ztotožnění, kdy je „nenalezeno“ opravdu nenalezeno, zaseknutá větev, mrtvé body, prameny mimo ČR), `data.md` (formát dat, import a export stromu), `pribehy.md`,
+(spojování záznamů, ztotožnění, kdy je „nenalezeno“ opravdu nenalezeno, zaseknutá větev, mrtvé body, prameny mimo ČR), `slovensko.md` (Slovensko a Uhry: prameny, zákon, maďarské zápisy), `data.md` (formát dat, import a export stromu), `pribehy.md`,
 `web.md`, `kniha.md`, `soukromi.md`, `rodina.md` (rozhovory, vzpomínky, fotky, arch otázek), `pomocnici.md` (zadání a ověření
 pomocníků), `provoz.md` (velký projekt: víc sezení, kola, předávání, validace) a `sprava.md` (poznámky pro správce skillu).
 **Nejsi Claude Code** (Antigravity, Codex, ChatGPT)? Nejdřív přečti `reference/jine_nastroje.md`, hlavně zkoušku hlídače sítě.
@@ -24,7 +25,7 @@ pomocníků), `provoz.md` (velký projekt: víc sezení, kola, předávání, va
 oddílu, který potřebuješ (u `portaly.md` jen archiv, se kterým právě pracuješ).
 
 ## Jak mluvit s uživatelem
-- **Česky, stručně, lidsky.** Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
+- **Česky, stručně, lidsky** (slovensky mluvícímu slovensky). Žádný žargon bez vysvětlení (Kekulé, N/O/Z, apu…). Místo „commitnu“ řekni „uložím“.
 - Na každém konci kroku řekni: co jsi zjistil, co to znamená pro rodokmen a co navrhuješ dál (1–3 možnosti).
 - Ptej se jen na věci, které ví jen on (rodina, rozhodnutí, souhlas). Technické volby udělej sám.
 - Radost z objevu je důležitá: když najdeš něco zajímavého (řemeslo, nemanželské dítě, epidemie, svatba
@@ -92,7 +93,8 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
 
 ## Fáze 2 – Matriky, generace po generaci
 Podrobný postup čtení: `reference/matriky.md`. Archivy: `reference/portaly.md`. Sporná ztotožnění, mrtvé body,
-prameny mimo ČR: `reference/metodika.md`.
+prameny mimo ČR: `reference/metodika.md`. **Předek ze Slovenska:** nejdřív `reference/slovensko.md`, platí tam jiné lhůty, archivy
+i jazyk zápisů.
 
 Základní smyčka pro každou osobu:
 1. **Vyber cíl a začni od nejmladšího zápisu.** Vezmi nejmladšího předka bez dokladu a hledej jeho **nejmladší
@@ -327,6 +329,7 @@ celou stránku v plném rozlišení neotvírej (jde po dlaždicích, archiv by z
 | `sdileni.py` | Mapa matrik a index matrik: kde v knize hledat, co už je přečtené; sdílení bodů a zápisů (`reference/sdileni.md`) |
 | `ebadatelna.py` | SOA Praha: trvalý odkaz, náhled a výřez ze snímku uloženého z prohlížeče (stahovat nesmí) |
 | `ahmp_odkaz.py` | převod starých odkazů AHMP (`permalink?xid=…&scan=…`) na nový tvar `permalink/<kniha>/<uuid snímku>` podle mapy |
+| `cintoriny.py`, `pohrebiska.py` | hroby na slovenských hřbitovech (`slovensko.md` → Hroby) |
 | `anno.py`, `anno_snap.py`, `kramerius.py` | noviny: ANNO (rakouské, `--ztraty` = seznamy ztrát 1914–1919), Kramerius (české) |
 | `mapa_knihy.py` | mapa knihy po vsích a montáž sloupce jmen (`matriky.md`) |
 | `folio.py` | folio nebo strana → číslo snímku z několika známých dvojic (`matriky.md`) |

@@ -186,6 +186,7 @@ jen bez Doplnit a odkazu pro rodinu.
 | `precteno.py` | bez sítě zjistí, jestli projekt daný snímek nebo svazek už četl |
 | `sdileni.py` | Mapa matrik a index matrik: co už přečetli jiní (autor ondrnovy) |
 | `mezery.py` | mapa mezer: kolik předků známe v každé generaci a čtvrtině stromu, kde chybí rodič |
+| `cintoriny.py`, `pohrebiska.py` | hroby na slovenských hřbitovech; Slovensko má i vlastní návod `reference/slovensko.md` |
 | `kniha.py` | sestaví tištěnou knihu (HTML, pak PDF přes Chrome nebo Edge) |
 | `kniha_podklady.py` | stáhne do knihy staré mapy obcí, reliéf a řeky |
 | `sazba.py` | česká a slovenská typografie pro tisk |

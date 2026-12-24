@@ -13,6 +13,10 @@ Komunitní sdílení ve verzi 1.3.0 (tools/sdileni.py, reference/sdileni.md) je 
   a https://github.com/pe-pan/matriky-index.
 Nezávislá kontrola čtení ve verzi 1.9.0 (tools/naslepo.py, reference/kontroly.md) je převzatá s drobnými úpravami z pull requestu
   https://github.com/sarsonj/rodokmen-skill/pull/316 (gabbocz).
+Slovensko ve verzi 1.11.0 (reference/slovensko.md): metoda pro stěhující se rodiny, tabulka jmen, staré názvy měsíců a přehled
+  pramenů vycházejí z forku rodokmen v2 (borisbosiak, MIT, viz výše).
+Hroby na Slovensku ve verzi 1.11.0: tools/cintoriny.py (jozefizso) a tools/pohrebiska.py (jperdochqu)
+  jsou převzaté z https://github.com/sarsonj/rodokmen-skill/pull/117 a https://github.com/sarsonj/rodokmen-skill/pull/327.
 Výzkumné postupy forku rodokmen v2 zčásti přebírají z genealogy-research
   https://github.com/sliday/genealogy-research
   Copyright (c) 2026 Stas Kulesh – MIT License.

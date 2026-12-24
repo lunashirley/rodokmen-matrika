@@ -21,7 +21,7 @@ u každého zápisu zvlášť** (§ 25b zákona 301/2000 Sb.): zápis starší 1
 se týká, nebo člen rodiny (manžel, partner, rodiče, děti, sourozenci, prarodiče, vnuci, pravnuci) s doložením
 příbuzenství. Žádej o **doslovný výpis** – na rozdíl od rodného či oddacího listu obsahuje i okrajové poznámky
 (pozdější sňatek, úmrtí, legitimaci). Stejné lhůty platí pro sbírku listin a druhopisy do roku 1958. Slovensko má jiná
-pravidla (`metodika.md` → Prameny mimo ČR, Slovensko). Zapiš do `archivni_dotazy.md`.
+pravidla (`slovensko.md` → Zákon a žádosti). Zapiš do `archivni_dotazy.md`.
 Úřední doslovný výpis zapiš jako zápis (`druh` N/O/Z, do shrnutí „doslovný výpis z matričního úřadu“, sken listiny do
 `dokumenty/`). Pro knihu, která ještě není v archivu, platí jako doklad; až bude online, porovnej ho se snímkem.
 Katalogy archivů uvádějí **i svazky, které jsou ještě na úřadě**: v detailu „Technická poznámka: MATRIKA JE DOSUD
@@ -206,6 +206,8 @@ Co ze snímků na disku rozhodnout nejde, zapiš jako úkol (kniha, snímek, pot
   dvě strany.
 
 ### Slovníček (lat. / něm. → česky)
+Maďarština: `slovensko.md` → Slovníček.
+
 | výraz | význam |
 |---|---|
 | *natus / geboren*, *baptisatus / getauft* | narozen, pokřtěn |
@@ -217,7 +219,7 @@ Co ze snímků na disku rozhodnout nejde, zapiš jako úkol (kniha, snímek, pot
 | *patrini / Pathen*, *testes / Zeugen*, *obstetrix / Hebamme* | kmotři, svědci, porodní bába |
 | *agricola, rusticus / Bauer* | sedlák, rolník |
 | *Häusler*, *domuncularius* | domkář |
-| *Inwohner / inquilinus*, *podruh* | podruh (bydlel v cizím domě) |
+| *Inwohner / inquilinus*, *podruh* | podruh (bydlel v cizím domě); v Uhrách želiar, často s vlastním domem |
 | *Gärtner* (na vsi) | zahradník = malý usedlík, ne nutně pěstitel |
 | *Inleute*, *Taglöhner* | podruzi, nádeníci |
 | *Bürger*, *civis* | měšťan |

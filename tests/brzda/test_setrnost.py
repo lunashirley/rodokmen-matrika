@@ -27,11 +27,18 @@ def brzda(tmp_path, monkeypatch):
 @pytest.mark.parametrize("url", [
     "https://digi.soalitomerice.cz/digitalnibadatelna/", "https://images.soalitomerice.cz/ximage/a/ImageProperties.xml",
     "https://digi.nacr.cz/prihlasky2/", "https://vademecum.nacr.cz/vademecum/",
-    "https://data.matricula-online.eu/de/", "https://img.data.matricula-online.eu/x"])
+    "https://data.matricula-online.eu/de/", "https://img.data.matricula-online.eu/x",
+    "https://content.slovakiana.sk/imageserver-proxy/public/x/default.jpg", "https://www.virtualnycintorin.sk/hrob/1"])
 def test_zakazane_archivy(brzda, url):
     with pytest.raises(SystemExit):
         brzda.pockej(url)
     assert not brzda.cekani
+
+
+def test_slovakiana_ma_odstup_10_s(brzda):
+    for _ in range(2):
+        brzda.pockej("https://slovakiana.sk/scitacie-harky")
+    assert sum(brzda.cekani) >= 10
 
 
 @pytest.mark.parametrize("host, zacatek", [

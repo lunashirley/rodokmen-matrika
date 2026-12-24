@@ -1,6 +1,6 @@
 <h1 align="center">Rodokmen Matrika</h1>
 
-<p align="center"><b>Rodokmen z českých matrik, rodinný web a tištěná kniha.</b><br>
+<p align="center"><b>Rodokmen z českých a slovenských matrik, rodinný web a tištěná kniha.</b><br>
 Vy znáte rodinu, Claude čte matriky. Skill pro Claude Code, připravený i pro Antigravity a Codex.</p>
 
 <p align="center">
@@ -14,6 +14,7 @@ Vy znáte rodinu, Claude čte matriky. Skill pro Claude Code, připravený i pro
   <a href="#jak-začít"><b>Jak začít</b></a> ·
   <a href="#každý-údaj-vede-k-zápisu-v-matrice">Zápisy</a> ·
   <a href="#web-pro-rodinu">Web</a> ·
+  <a href="#předci-ze-slovenska">Slovensko</a> ·
   <a href="#staré-fotky">Fotky</a> ·
   <a href="#kniha-k-tisku">Kniha</a> ·
   <a href="#soukromí">Soukromí</a> ·
@@ -25,7 +26,7 @@ Vy znáte rodinu, Claude čte matriky. Skill pro Claude Code, připravený i pro
   <img src="docs/matrika/banner.jpg" width="880" alt="Vějíř předků na rodinném webu, stránka osoby na telefonu a otevřená tištěná kniha na kapitole rodu Novákových">
 </p>
 
-Vyprávíte Claudovi, co o rodině víte. On prochází digitalizované archivy, čte kurent i latinu a ke každému předkovi
+Vyprávíte Claudovi, co o rodině víte. On prochází digitalizované archivy, čte kurent, latinu i maďarské zápisy ze Slovenska a ke každému předkovi
 uloží výřez původního zápisu s přepisem a překladem. Z toho pak postaví web, kterým si rodina může procházet, a knihu,
 kterou vytisknete třeba babičce. Genealogii ani programování umět nemusíte.
 
@@ -33,8 +34,9 @@ Vychází ze skillu [**Rodokmen** Jindřicha Šaršona](https://github.com/sarso
 
 *Na snímcích a videích je vymyšlená rodina Novákových. Je součástí skillu, můžete si ji sami pustit.*
 
-*In English: a Claude Code skill that builds a family tree from Czech parish registers and turns it into a private
-family website and a printed family book. It speaks Czech and works with Czech archives. Setup for Google Antigravity
+*In English: a Claude Code skill that builds a family tree from Czech and Slovak parish registers and turns it into a private
+family website and a printed family book. It speaks Czech (and Slovak in conversation) and knows the archives of both countries,
+including Hungarian-language records from before 1918. Setup for Google Antigravity
 and OpenAI Codex is included but not yet tested in either app. A fork of
 [sarsonj/rodokmen-skill](https://github.com/sarsonj/rodokmen-skill) (MIT).*
 
@@ -101,6 +103,22 @@ U domů posunete čáru mezi mapou z 19. století a dnešním leteckým snímkem
   &nbsp;&nbsp;&nbsp;
   <img src="docs/matrika/mobil-mapa.webp" width="250" alt="Mapa obcí na telefonu">
 </p>
+
+## Předci ze Slovenska
+
+Do roku 1918 to byly Uhry: zápisy jsou latinsky a maďarsky, platí jiný zákon a archivy snímky matrik na web nedávají.
+Claude proto postupuje jinak než v Česku:
+
+- **Od obce k faře.** Zjistí, která fara vaši ves zapisovala, jak se ves jmenovala maďarsky a které roky se dochovaly. Matriky
+  zhruba do roku 1895 pak čte na FamilySearch (účet je zdarma, přihlásíte se sami).
+- **Mezera mezi matrikami a pamětí rodiny.** Sčítání lidu 1930 ukáže celou domácnost s daty narození, hroby na slovenských
+  hřbitovech doplní zbytek.
+- **Kde matriky končí.** Soupisy hospodářů z let 1715, 1720, 1767 a 1828, zdarma online.
+- **Rodina, která se stěhovala.** Pastýř nebo čeledín měnil vsi podle svého pána. Claude zjistí, komu ves patřila, najde
+  jeho další vsi a projde jejich fary.
+- **Žádost na úřad.** Řekne, kdo má ze zákona na výpis nárok, a připraví ji slovensky.
+
+Mluvte na něj klidně slovensky. Web pro rodinu zatím umí česky a anglicky, tištěná kniha i slovensky.
 
 ## Staré fotky
 
@@ -187,7 +205,7 @@ Co čekat:
 
 </details>
 
-**Aktuální verze: 1.10.0 (25. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
+**Aktuální verze: 1.11.0 (25. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
 po verzích jsou v [CHANGELOG.md](CHANGELOG.md).
 
 ## Jak to probíhá
@@ -202,7 +220,7 @@ po verzích jsou v [CHANGELOG.md](CHANGELOG.md).
 | 6. Kniha (volitelně) | řeknete, pro koho je | sestaví PDF k tisku u vás v počítači |
 
 Počítejte s několika večery a s placeným tarifem Claude (oddíl [Co budete potřebovat](#co-budete-potřebovat)).
-Matriky jsou online jen do určitého data: narození starší než 100 let, sňatky a úmrtí 75 let. Mladší údaje se
+České matriky jsou online jen do určitého data: narození starší než 100 let, sňatky a úmrtí 75 let. Slovenské zhruba do roku 1895. Mladší údaje se
 žádají na matričním úřadě; Claude řekne, kdy je to potřeba.
 
 ## Co budete potřebovat
@@ -269,7 +287,7 @@ Skill je text (návod pro Clauda) a skripty v Pythonu a JavaScriptu. Všechno si
 <summary><b>Na které servery skripty chodí</b></summary>
 
 - archivní portály, které to nezakazují (ARON, Porta fontium, v MZA jen hledání knih), indexy (Geneteka, PM Genealogie),
-  noviny (ANNO, Kramerius) a OpenStreetMap (Nominatim, souřadnice obcí);
+  noviny (ANNO, Kramerius), slovenské hřbitovy (cintoriny.sk, pohrebiska.sk, pohrebiskasr.sk) a OpenStreetMap (Nominatim, souřadnice obcí);
 - nově mapové služby: CENIA `gis.cenia.cz` (staré mapy), ČÚZK `ags.cuzk.gov.cz` (letecké snímky), AWS
   `s3.amazonaws.com` (reliéf), Overpass `overpass-api.de` a `overpass.kumi.systems` (řeky a města do knihy);
 - `api.github.com` (je nová verze skillu?), při instalaci webu registr npm;

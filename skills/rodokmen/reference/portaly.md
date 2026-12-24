@@ -20,7 +20,7 @@ Když obec v portálu není, ověř nejdřív okres, pak teprve piš „není on
 „Claude in Chrome – snímky obrazovky a výřezy“, pracuješ-li v prohlížeči. Celý soubor má přes 70 KB.
 
 Adresy u nevyzkoušených portálů ověř při prvním použití (portály se mění). Pro pohraničí a mimo ČR viz `metodika.md`
-(Matricula pro Rakousko/Německo, Geneteka pro Polsko, FamilySearch pro Slovensko) a níže.
+(Matricula pro Rakousko/Německo, Geneteka pro Polsko) a níže. **Slovensko:** `slovensko.md`.
 
 **Claude in Chrome – výstup JavaScriptu** (platí pro všechny portály):
 - Výstup, který obsahuje adresu s parametry (`?`, `&`, `=`) nebo dlouhý hex, rozšíření zahodí jako
@@ -501,7 +501,7 @@ takže vede rovnou ke knize a straně. U MZA (10–15 snímků denně) se vyplat
 - Přihlášení je potřeba i na hledání v indexech. **České matriky:** sbírka „Czech Republic, Church
   Books“ (`/search/collection/1804263`) je zindexovaná jen zčásti, mimo jiné z oblastí ZA Opava, SOA Litoměřice, Třeboň
   a Zámrsk (dva badatelé, 12/2026). **U těchto archivů ji zkus dřív, než začneš listovat:** příjmení v dobovém pravopisu,
-  jméno otce, obec fary, roky. Prázdný výsledek je jen NENALEZENO-ORIENT. Slovensko hlavně křty.
+  jméno otce, obec fary, roky. Prázdný výsledek je jen NENALEZENO-ORIENT.
 - Seznam okresů ve sbírce projdi celý: některá fara tam stojí zvlášť vedle svého okresu a má v něm jiné svazky.
 - Smíš ho navrhnout; pracuj jen v kartě, kterou uživatel otevřel a kde se sám přihlásil, a **jen na běžných stránkách**:
   vyplň hledání a čti výsledky (`get_page_text`). Vnitřní rozhraní webu nevolej (žádný `fetch`): podmínky zakazují hromadné
@@ -526,21 +526,7 @@ takže vede rovnou ke knize a straně. U MZA (10–15 snímků denně) se vyplat
 - **Zvláštnosti hledání v indexu:** rozsah let někdy ignoruje; ukáže nejvýš 1000 výsledků, zužte proto dotaz
   filtrem (pohlaví, místo, rodiče); pohřby a sňatky s odhadnutým rokem narození a bez místa při filtru místa zmizí, hledej
   je zvlášť. Hledání v ručním písmu (full-text) nejdřív vyzkoušej na pár vzácných jménech, než mu uvěříš.
-- **Slovensko** (sbírka „Slovakia Church and Synagogue Books 1592–1935“; bez účtu FamilySearch to nejde):
-  1. **Fara:** katalog `https://www.familysearch.org/search/catalog/results?q.keywords=Farský úrad <obec>` (také
-     „Grécko-katolícka …“, „Evanjelická …“). Najde i fary celého okolí – v závorce za farou je obec, pod kterou je
-     katalog vede. Hledání podle místa (`q.place`) a maďarské názvy obcí často nenajdou nic nebo stejnojmennou obec v ČR.
-  2. **Natočené roky:** v záznamu fary přečti tabulku filmů (`browser_evaluate`, jen text, bez odkazů):
-     `[...document.querySelectorAll('tr')].map(r => [...r.cells].map(c => c.innerText.trim()).join(' | '))`
-     → Poznámka (druhy a roky) | Film | **DGS**. Název záznamu přeceňuje: „Cirkevná matrika, 1762–1927“ má křty,
-     sňatky i úmrtí jen do **1895** (do 1927 jen biřmování). Po ~1895 vedl stát civilní matriky – mladší zápisy jsou
-     ve státním archivu nebo na matričním úřadě (na Slovensku státní matriky 100 let od posledního zápisu; církevní knihy v archivu po 90 letech od zápisu), ne online.
-  3. **Index je neúplný** (hlavně křty) a jména zkomolená, u dvou křestních jmen bývá jen jedno; `q.anyPlace`
-     výsledky nefiltruje, jen řadí. Hledej přes rodiče a bez křestního jména, jinak listuj snímky filmu (DGS výše;
-     nejdřív rejstřík „Zoznam krstov A–Z“, bývá na začátku knihy).
-  4. **1900–1940:** doklady od rodiny (rodné listy dětí uvádějí i prarodiče), náhrobky a evidence hrobů (Košice:
-     gisplan.kosice.sk; cintoriny.sk jen část obcí). Rusíni vedení po 1950 jako pravoslavní mají starší zápisy
-     v řeckokatolických knihách.
+- **Slovensko:** postup, roky a pasti sbírky v `slovensko.md` → Matriky.
 - **Snímek do projektu:** přibliž zápis a ulož snímek obrazovky, nebo ať uživatel stáhne celý snímek tlačítkem Download
   (ty ho nestahuj). Soubor přijde do `~/Downloads` jako `<id snímku>.jpg`, chvíli může mít příponu `.tmp`. Přesuň **jen
   soubor s očekávaným názvem**, nikdy „nejnovější soubor ve Stažených“ (je tam i cizí). Dál `vyrez.py`. Dřív uložený snímek
@@ -572,6 +558,8 @@ takže vede rovnou ke knize a straně. U MZA (10–15 snímků denně) se vyplat
   Plná fotka zdarma jen u novějších záznamů. **Find a Grave** dává výzvu Cloudflare hned – jen to, co otevře uživatel.
 - **Brno:** `gis.brno.cz/mapa/hrbitovy/` (Hledat → Pohřbený, příjmení od 3 znaků, roky; výsledek až po tlačítku Hledat,
   „Nic nenalezeno“ = nula). Hrobové mapy obcí (gisonline.cz a podobné, WebGL) se ve skrytém panelu nevykreslí.
+- **Slovensko:** `tools/cintoriny.py` a `tools/pohrebiska.py`, viz `slovensko.md` → Hroby. V cintoriny.sk je i pár českých
+  hřbitovů (Motol, Strašnice, Vodňany).
 - **Válečné pomníky:** vets.cz (stránky obcí `/vpm/mista/okres/<id>-<okres>/` → `/vpm/mista/obec/<id>-<obec>/`, nápisy
   pomníků v textu). Chybí-li muž ze seznamu padlých na pomníku své obce, je to otázka pro rodinu (vrátil se?).
 - **Padlí v 1. světové válce, VÚA:** `vuapraha.cz/databaze-vha/` – formulář volá `POST /wp-json/mo/v1/archive-database/html`

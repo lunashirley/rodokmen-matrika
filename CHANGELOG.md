@@ -6,6 +6,26 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.11.0 – 25. 12. 2026
+
+**Nové: předci ze Slovenska** (aktualizuj projekt)
+- Návod `reference/slovensko.md`: od obce k faře a jejím matrikám, sčítání 1930 a 1869, soupisy hospodářů 1715, 1720, 1767 a 1828,
+  kdo má podle slovenského zákona nárok na výpis, jak číst uherské matriky, maďarský slovníček, jména a pravopis,
+  postavení poddaných, hroby, vojáci a vystěhovalci. Slovenské části ostatních návodů jsou teď na tomhle jednom místě.
+- **Rodina, která se stěhovala:** pastýře a čeledíny hledá Claude podle majitele vsi. Zjistí, komu ves patřila, vypíše jeho další
+  vsi a v jejich farách čte jen roky, kdy děti „chybí“.
+- **Hroby na Slovensku:** `cintoriny.py` (cintoriny.sk) a `pohrebiska.py` (pohrebiska.sk, pohrebiskasr.sk).
+- Slovensky mluvícímu odpovídá slovensky.
+
+**Šetrnost**
+- Brzda zná Slovakianu (dotaz za 10 s) a skriptům nedovolí snímky sčítacích hárků ani karty hrobů na virtualnycintorin.sk.
+  Obojí zakazuje robots.txt.
+
+**Díky: Boris Bosiak** za metodu „jdi za stádem“, tabulku jmen a přehled uherských pramenů
+([borisbosiak/rodokmen-skill](https://github.com/borisbosiak/rodokmen-skill)), **jozefizso** za `cintoriny.py`
+(sarsonj/rodokmen-skill#117), **jperdochqu** za `pohrebiska.py` (#327), **jozefizso, mhaluska a milan-fabian** za Slovakianu, sčítání 1869
+a maďarské soupisy (#199, #192, #161), **martinkopac19, ondrajanak, ttencer a Mno-hime** za zkušenosti s hledáním na Slovensku (#295, #290, #174, #260).
+
 ## 1.10.0 – 25. 12. 2026
 
 **Nové: obnova starých fotek** (aktualizuj projekt)

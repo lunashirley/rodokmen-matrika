@@ -49,6 +49,7 @@ LIMITY = {                           # konec názvu webu: (dotaz, obrázek)
     "mza.cz": (4.0, 4.0),            # MZA Brno – skriptem jen hledání knih (ZAKAZ níže), blokuje i za rychlé dotazy na katalog
     "aron.vychodoceskearchivy.cz": (2.0, 2.0),   # ARON: celý sken (2–4 MB) jedním požadavkem; dlaždice imgx.… dál 0,1 s
     "portafontium.eu": (10.0, 10.0), # SOA Plzeň – robots.txt „Crawl-delay: 10“ (snímek IIIF je jeden požadavek)
+    "slovakiana.sk": (10.0, 10.0),   # robots.txt „Crawl-delay: 10“ (12/2026)
     "geneteka.genealodzy.pl": (120.0, 120.0),   # robots.txt „Crawl-delay: 120“
 }
 ZAKAZ = {                            # konec názvu webu: (cesty povolené skriptům, hláška pro ostatní)
@@ -98,6 +99,14 @@ for _h in ("digi.nacr.cz", "vademecum.nacr.cz"):   # Národní archiv: robots.tx
         "Národní archiv (digi.nacr.cz, vademecum.nacr.cz) nástroje nepouští (robots.txt) – vlastní skripty nepoužívej. "
         "Se souhlasem uživatele hledej a čti v prohlížeči – reference/portaly.md, Národní archiv. Neobcházej to (jiný User-Agent, "
         "nástroj, hlavičky).")
+ZAKAZ["content.slovakiana.sk"] = (  # snímky sčítacích hárků: robots.txt „Disallow: /“ (12/2026)
+    re.compile(r"(?!)"),
+    "Slovakiana snímky hárků skriptům zakazuje (robots.txt). Čti v prohlížeči na slovakiana.sk/scitacie-harky: přiblížit "
+    "a uložit snímek obrazovky (reference/slovensko.md, Sčítání a soupisy). Neobcházej to (jiná adresa, nástroj, hlavičky).")
+ZAKAZ["virtualnycintorin.sk"] = (   # robots.txt „Disallow: /zosnuli/, /hrob/, /obec/“, po pár dotazech blokuje (12/2026)
+    re.compile(r"(?!)"),
+    "virtualnycintorin.sk karty hrobů robotům zakazuje (robots.txt). Ať hledá uživatel ve svém prohlížeči; ty použij "
+    "cintoriny.py a pohrebiska.py (reference/slovensko.md, Hroby). Neobcházej to (jiný nástroj, hlavičky).")
 ZAKAZ["matricula-online.eu"] = (    # robots.txt: snímky (?pg=) nikomu, „User-agent: ClaudeBot / Disallow: /“ (12/2026)
     re.compile(r"(?!)"),
     "Matricula zakazuje nástrojům snímky a Claudovi celý web (robots.txt) – skripty ani Claude in Chrome nepoužívej. "
