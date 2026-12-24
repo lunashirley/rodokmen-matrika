@@ -108,6 +108,9 @@ VOLNE = ("localhost", "127.0.0.1", "::1", "0.0.0.0", "netlify.app", "netlify.com
 # Jedno jméno pro všechny archivy. „rodokmen“ v něm musí zůstat (archivy podle něj nástroj zakazují nebo povolují),
 # tvar „Mozilla/5.0 (compatible; …)“ taky: bez něj Porta fontium vrací 403.
 UA = "Mozilla/5.0 (compatible; rodokmen; +https://github.com/lunashirley/rodokmen-matrika)"
+# Overpass (OpenStreetMap) naopak jméno s „Mozilla“ odmítá (406) a chce prosté jméno programu.
+UA_PROSTE = "rodokmen (+https://github.com/lunashirley/rodokmen-matrika)"
+PROSTE = ("overpass-api.de", "overpass.kumi.systems")
 STOPKA = 30 * 60                     # po 1. odmítnutí; po dalším během OKNO je pro ten den konec (_konec_stopky)
 OKNO = 24 * 3600
 NOC = 8 * 3600
@@ -263,6 +266,11 @@ def _ohlas(skupina, st):
     if skupina not in _ohlaseno:   # z vláken stahování jen jednou
         _ohlaseno.add(skupina)
         print(_hlaska(skupina, st), file=sys.stderr)
+
+
+def jmeno(host):
+    """Jméno, kterým se nástroj webu představí."""
+    return UA_PROSTE if (host or "").lower() in PROSTE else UA
 
 
 def zakaz(host, url):
@@ -516,7 +524,7 @@ def _zapni():
         if getattr(self, "_slusne_disk", None):
             return None
         if getattr(self, "_slusne_jmeno", False):
-            putheader(self, "User-Agent", UA)
+            putheader(self, "User-Agent", jmeno(_host(self)))
         return endheaders(self, *a, **k)
 
     def send_(self, data, *a, **k):
@@ -714,7 +722,7 @@ def _curl(args):
         if any(re.match(r"(?i)(-\w*H|--header=)?\s*user-agent\s*:", a) for a in args):
             print("slusne: jméno nástroje se nemění – vynech hlavičku User-Agent.", file=sys.stderr)
             return 2
-        args = [*args, "-A", UA]   # platí poslední -A
+        args = [*args, "-A", jmeno(urlsplit(urls[0]).hostname)]   # platí poslední -A
     for u in urls:
         pockej(u)
     # vlastní -w: brzda ho spojí se svou značkou (curl použije jen poslední -w); -w @soubor a starý curl beze značky

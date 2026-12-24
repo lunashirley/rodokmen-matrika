@@ -6,6 +6,14 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.8.1 – 24. 12. 2026
+
+**Opravy** (aktualizuj projekt)
+- **Klepnutí na slovo v přepisu vždy ukáže jeho místo na snímku.** Když bylo vybrané slovo se dvěma místy a myš klepla
+  na slovo s jedním, nestalo se nic (#9).
+- **Mapa v knize má zase řeky a města.** Server OpenStreetMap začal odmítat jméno, kterým se nástroj představuje, a kniha
+  vyšla bez nich. Pokud máte takovou knihu, stačí ji nechat vytvořit znovu (#9).
+
 ## 1.8.0 – 24. 12. 2026
 
 **Nové: web, který se víc ukáže a víc se ptá** (aktualizuj projekt)

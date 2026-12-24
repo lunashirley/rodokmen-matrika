@@ -81,6 +81,7 @@ export function scanViewer(root: HTMLElement, ms: (token: string) => number) {
     const end = () => { if (turn !== run) return; run++; cam = to; holes = holesTo; dim.style.display = active < 0 ? 'none' : ''; render(); };
     dim.style.display = active < 0 && holes[0] === ALL ? 'none' : '';
     if (!time || !from) { end(); return; }
+    holes = holesTo.map(() => start as Box);   // as many as the mask has, in case something renders before the first frame
     const hop = Math.hypot(to.x - from.x, to.y - from.y) * Math.min(from.k, to.k) / size()[0];
     const lift = Math.min(0.4, Math.max(0, hop - 0.5) * 0.3), t0 = performance.now();
     const tick = (now: number) => {
@@ -125,11 +126,11 @@ export function scanViewer(root: HTMLElement, ms: (token: string) => number) {
   }
   function show(i: number, opt: { instant?: boolean; reveal?: boolean } = {}) {
     active = i;
+    pencil(gInk, boxesOf(i));   // before any render(): it pairs the outlines with the places of the active field
     setHover(-1);
     spots.forEach((s) => s.setAttribute('aria-pressed', String(i >= 0 && s.dataset.f === fields[i].id)));
     whole.setAttribute('aria-pressed', String(i < 0));
     stage.classList.toggle('can-pan', i >= 0);
-    pencil(gInk, boxesOf(i));
     gInk.classList.toggle('drawing', !opt.instant && ms('--dur-draw') > 0);
     caption();
     fly(target(i), i < 0 ? [ALL] : px[i], opt.instant);
