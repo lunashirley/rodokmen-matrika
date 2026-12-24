@@ -6,6 +6,14 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.10.0 – 25. 12. 2026
+
+**Nové: obnova starých fotek** (aktualizuj projekt)
+- Stačí říct „obnov tu fotku“. Claude srovná fotku vyfocenou nakřivo, odstraní prach a strukturu papíru, oživí vybledlý tón
+  a ukáže srovnání před a po. Uloží ji, až když ji schválíte, originál zůstane. Do webu i knihy pak jde obnovená.
+- Bez generativní AI: nikomu se nedokresluje tvář. Na oči a ústa čištění prachu nesáhne a velké poškození na fotce zůstane.
+- Nástroj `obnova.py`, postup v `reference/rodina.md`. Potřebuje balíky `numpy` a `Pillow`, Claude je nabídne doinstalovat.
+
 ## 1.9.0 – 24. 12. 2026
 
 Nápady a opravy od lidí, kteří používají původní [rodokmen-skill](https://github.com/sarsonj/rodokmen-skill). Čísla

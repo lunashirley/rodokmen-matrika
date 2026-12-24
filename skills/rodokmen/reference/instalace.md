@@ -6,7 +6,7 @@
 Zkontroluj: `python3 --version` (≥ 3.9), `node --version` (≥ 22.12, kvůli Astru 7), `magick -version` (ImageMagick 7; je-li jen verze 6
 s příkazem `convert`, nástroje ji mimo Windows použijí samy), `git --version`.
 Jen pro volitelné kroky webu: reliéf pod mapou (`web/tools/build_relief.py`) potřebuje Python balíky `numpy` a `Pillow`,
-klikací slova u zápisů (`tools/pole_zapisu.py`) `Pillow`,
+klikací slova u zápisů (`tools/pole_zapisu.py`) `Pillow`, obnova starých fotek (`tools/obnova.py`) `numpy` a `Pillow`,
 zmenšení písem (`web/tools/fonts_cz.py`, jen po aktualizaci písem) `fonttools`. Nainstaluj je až ve chvíli, kdy je
 uživatel chce: `python3 -m pip install --user numpy Pillow`.
 Co chybí, pomoz nainstalovat. Instalace systémových věcí nech uživatele potvrdit; interaktivní příkazy mu dej
