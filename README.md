@@ -14,6 +14,7 @@ Vy znáte rodinu, Claude čte matriky. Skill pro Claude Code, připravený i pro
   <a href="#jak-začít"><b>Jak začít</b></a> ·
   <a href="#každý-údaj-vede-k-zápisu-v-matrice">Zápisy</a> ·
   <a href="#web-pro-rodinu">Web</a> ·
+  <a href="#staré-fotky">Fotky</a> ·
   <a href="#kniha-k-tisku">Kniha</a> ·
   <a href="#soukromí">Soukromí</a> ·
   <a href="docs/co-je-jinak.md">Co je jinak</a> ·
@@ -100,6 +101,19 @@ U domů posunete čáru mezi mapou z 19. století a dnešním leteckým snímkem
   &nbsp;&nbsp;&nbsp;
   <img src="docs/matrika/mobil-mapa.webp" width="250" alt="Mapa obcí na telefonu">
 </p>
+
+## Staré fotky
+
+| Před | Po |
+|---|---|
+| ![Matka se synem na poškrábané ferotypii z 19. století](docs/matrika/foto-pred.webp) | ![Stejná fotografie po obnově: pozadí a oblečení bez škrábanců, tváře beze změny](docs/matrika/foto-po.webp) |
+
+Řeknete „obnov tu fotku“ a Claude ji srovná, zbaví prachu a škrábanců a oživí vybledlý tón. Bez generativní AI, takže
+nikomu nepřikreslí tvář, kterou neměl. Obličejů se čištění nedotkne, proto na nich a na šálu pár škrábanců zůstalo.
+Výsledek nejdřív uvidíte vedle originálu a uloží se, až když ho schválíte.
+
+*Skutečná fotka, skutečný výsledek nástroje: [Matka a dítě](https://commons.wikimedia.org/wiki/File:Mother_and_child,_ca._1856-1900._%284732550440%29.jpg),
+Fylkesarkivet i Sogn og Fjordane, bez známých autorských omezení. Obě strany mají stejný výřez.*
 
 ## Kniha k tisku
 

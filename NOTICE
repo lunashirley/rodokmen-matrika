@@ -33,6 +33,11 @@ Ukázkový snímek na úvodní stránce webu (template/ukazka_vyrezy/foto_ukazka
   Maréchal-Ferrant au travail“, J. Sorel, Rennes, 10. léta 20. století, neznámý autor, volné dílo,
   https://commons.wikimedia.org/wiki/File:Bretagne-Marechal_ferrant.jpg, výřez, upravené barvy.
 
+Ukázka obnovy fotky v README (docs/matrika/foto-pred.webp, foto-po.webp): „Mother and child, ca. 1856-1900“, ferotypie,
+  neznámý fotograf, Fylkesarkivet i Sogn og Fjordane, bez známých autorských omezení,
+  https://commons.wikimedia.org/wiki/File:Mother_and_child,_ca._1856-1900._%284732550440%29.jpg, výřez,
+  „po“ je výsledek nástroje tools/obnova.py.
+
 Písma tištěné knihy Newsreader a Hanken Grotesk: SIL Open Font License 1.1, licence ve skills/rodokmen/template/kniha/pisma/.
 Statické řezy (Light, Regular, Medium, SemiBold, Italic) jsou vyrobené z variabilních písem nástrojem fontTools
 (varLib.instancer); písma nemají vyhrazený název (Reserved Font Name), licence se nemění.

@@ -59,6 +59,28 @@ def test_narovna_i_z_nepresnych_rohu(projekt):
     assert abs(np.ptp(xs) / np.ptp(ys) - 1) < 0.05, "kruh není kulatý, poměr stran nesedí"
 
 
+@pytest.mark.parametrize("naklon", [10, 25])
+def test_pomer_stran_pri_naklonu_mobilu(naklon):
+    f, a = 1000.0, np.radians(naklon)
+    r = []
+    for x, y in ((-300, -400), (300, -400), (300, 400), (-300, 400)):       # fotka 600 × 800 nakloněná dozadu
+        z = 1500 + y * np.sin(a)
+        r.append(np.array([f * x / z, f * y * np.cos(a) / z]) + (600, 800))
+    W, H = obnova.rozmery(r, f, np.array([600, 800]))
+    assert abs(W / H - 0.75) < 0.01
+
+
+def test_skrabance_zmizi_mimo_chranene():
+    y, x = np.mgrid[0:400, 0:400]
+    cista = np.repeat((90 + x / 8 + np.random.default_rng(2).normal(0, 2, x.shape))[..., None], 3, 2)
+    img = cista.copy()
+    img[np.abs(y - x) < 2] = 230
+    pred = img.copy()
+    m = obnova.skrabance(img, [[0.5, 0.5, 1, 1]])
+    assert np.abs(img - cista)[20:190, 20:190].max() < 20
+    assert (img[200:, 200:] == pred[200:, 200:]).all() and not m[200:, 200:].any()
+
+
 def test_prach_jen_mimo_chranenou_oblast():
     img = np.full((300, 300, 3), 120.0)
     img[60:63, 60:63] = img[200:203, 200:203] = 235
@@ -97,6 +119,8 @@ def test_vzor_papiru_zmizi_a_kresba_zustane():
 
 @pytest.mark.parametrize("volby, hlaska", [
     (["--skvrna", "0.1,0.1,0.5,0.5"], "2 %"),
+    (["--skvrna", "0.1,0.1,0.2,0.29", "--skvrna", "0.3,0.1,0.4,0.29", "--skvrna", "0.5,0.1,0.6,0.29"], "5 %"),
+    (["--skrabance"], "--chran"),
     (["--chran", "0.4,0.4,0.6,0.6", "--skvrna", "0.55,0.55,0.62,0.62"], "chráněné"),
     (["--rohy", "0,0 0,1 1,1 1,0"], "po směru"),
     (["--orez", "10,10,200,200"], "zlomky"),
@@ -108,40 +132,58 @@ def test_odmitne(projekt, volby, hlaska):
     assert not (projekt / "pracovni").exists()
 
 
-def test_uloz_necha_original_a_neprepise_cizi(projekt):
+def test_uloz_original_nejde_na_web(projekt):
     cesta, _ = sken(projekt)
-    assert spust(projekt, "uloz", "foto").returncode, "bez zkoušky není co uložit"
-    assert spust(projekt, "zkus", cesta, "foto", "--orez", "0.1,0.1,0.9,0.9").returncode == 0
+    pred = cesta.read_bytes()
+    assert spust(projekt, "uloz", "svatba").returncode, "bez zkoušky není co uložit"
+    assert spust(projekt, "zkus", cesta, "svatba", "--orez", "0.1,0.1,0.6,0.9").returncode == 0
+    r = spust(projekt, "uloz", "svatba")
+    assert r.returncode == 0, r.stderr
+    zkouska = (projekt / "pracovni/obnova/svatba.jpg").read_bytes()
+    assert (projekt / "zdroje/svatba.jpg").read_bytes() == (projekt / "vyrezy/svatba.jpg").read_bytes() == zkouska
+    assert cesta.read_bytes() == pred and not (projekt / "kniha").exists()
+    assert spust(projekt, "zkus", "zdroje/svatba.jpg", "svatba").returncode, "obnovená fotka se znovu neobnovuje"
+
+
+def test_uloz_presune_original_ze_zdroju_a_zalohuje(projekt):
+    cesta, _ = sken(projekt)
+    pred = cesta.read_bytes()
+    for d in ("zdroje", "vyrezy"):
+        (projekt / d).mkdir()
+    cesta.replace(projekt / "zdroje/foto.jpg")
+    (projekt / "vyrezy/foto.jpg").write_bytes(b"starsi vyrez")
+    assert spust(projekt, "zkus", "zdroje/foto.jpg", "foto").returncode == 0
     r = spust(projekt, "uloz", "foto")
     assert r.returncode == 0, r.stderr
-    zkouska = (projekt / "pracovni/obnova/foto.jpg").read_bytes()
-    assert (projekt / "vyrezy/foto.jpg").read_bytes() == zkouska == (projekt / "kniha/obrazky/foto.jpg").read_bytes()
-    original = projekt / "zdroje/foto.jpg"
-    assert Image.open(original).size == Image.open(cesta).size
-    pred = original.read_bytes()
-    r = spust(projekt, "uloz", "foto")
-    assert r.returncode and "Originál nepřepíšu" in r.stderr
-    assert spust(projekt, "zkus", "zdroje/foto.jpg", "foto").returncode == 0
+    assert (projekt / "dokumenty/originaly/foto.jpg").read_bytes() == pred
+    zalohy = {f.read_bytes() for f in (projekt / "pracovni/obnova/zaloha").iterdir()}
+    assert zalohy == {pred, b"starsi vyrez"}
+
+
+def test_kniha_dostane_obnovenou_i_vedle_stejnojmenneho_originalu(projekt):
+    cesta, _ = sken(projekt)
+    spust(projekt, "zkus", cesta, "foto")
     assert spust(projekt, "uloz", "foto").returncode == 0
-    assert original.read_bytes() == pred
-    assert spust(projekt, "zkus", "vyrezy/foto.jpg", "foto").returncode, "upravená fotka se znovu neupravuje"
+    assert (projekt / "kniha/obrazky/foto.jpg").read_bytes() == (projekt / "vyrezy/foto.jpg").read_bytes()
 
 
-def test_original_bez_polohy(projekt):
+def test_ulozena_bez_polohy(projekt):
     cesta, _ = sken(projekt)
     im = Image.open(cesta)
     exif = Image.Exif()
     exif[0x0112] = 6                                          # na výšku focený mobil
     exif.get_ifd(0x8825)[1] = "N"
-    im.save(cesta, exif=exif)
+    im.save(cesta, exif=exif, comment=b"49.1N 16.6E")
     assert spust(projekt, "zkus", cesta, "foto").returncode == 0
     assert spust(projekt, "uloz", "foto").returncode == 0
-    ulozeny = Image.open(projekt / "zdroje/foto.jpg")
-    assert ulozeny.size == (im.height, im.width) and not ulozeny.getexif()
+    ulozena = Image.open(projekt / "zdroje/foto.jpg")
+    assert ulozena.size == (im.height, im.width) and not ulozena.getexif() and "comment" not in ulozena.info
 
 
 def test_klip_ma_format_a_celou_fotku(projekt):
     cesta, _ = sken(projekt)
     assert spust(projekt, "zkus", cesta, "foto", "--klip", "9:16").returncode == 0
-    f, k = (Image.open(projekt / "pracovni/obnova" / n) for n in ("foto.jpg", "foto_klip.jpg"))
+    f, k = (Image.open(projekt / "pracovni/obnova" / n).copy() for n in ("foto.jpg", "foto_klip.jpg"))
+    assert spust(projekt, "zkus", cesta, "foto").returncode == 0
+    assert not (projekt / "pracovni/obnova/foto_klip.jpg").exists(), "klip ze staré zkoušky"
     assert abs(k.width / k.height - 9 / 16) < 0.002 and k.width >= f.width and k.height >= f.height

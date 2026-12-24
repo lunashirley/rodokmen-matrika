@@ -39,7 +39,7 @@ přezdívky v datech.
 2. Uživatel vybere: nejlepší na web jen se zemřelými, fotky žijících **jen do knihy nebo vůbec** (ne do `dokumenty.json`),
    pokud uživatel s dotčenými nerozhodne jinak.
 3. **Obnova bez generativní AI** (`tools/obnova.py`, postup níže): narovnat, prach, struktura papíru, tón. Originál
-   zůstane v `zdroje/`, obnovená jde do `vyrezy/`. Ukaž před/po a uživatel vybere.
+   zůstane v `dokumenty/`, na web a do knihy jde obnovená. Ukaž před/po a uživatel vybere.
 4. Náhrobky: oříznout na vlastní kámen bez jmen sousedů. Fotky hrobů od cizích lidí (BillionGraves) na web nepatří.
 5. Snímky obrazovky archivů a skeny kronik jsou materiál s právy archivu: do knihy, na web jen po dotazu.
 
@@ -50,15 +50,18 @@ Tváře se nikdy nedokreslují: co na fotce není, chybí i po obnově. Balíky 
 2. Na výsledku najdi oči, ústa, šperky a jemné vzory a spusť znovu s `--chran` pro každé z nich, teprve pak se čistí
    prach. V `<klic>_prach.jpg` (červeně, co se nahradilo) ověř, že nemizí řetízek, knoflík ani krajka; jinak přidej
    další `--chran`.
-3. Podle potřeby `--skvrna` (kaňka, odřenina mimo tvář) a `--vzor` (plástev papíru, rastr tisku; porovnej vlasy a látky).
-   Velké skvrny a chybějící kusy nech být a řekni to.
-4. Ukaž `<klic>_pred_po.jpg`. Po schválení `obnova.py uloz <klic>`: web i kniha vezmou obnovenou, originál zůstane.
-   Do popisku v `dokumenty.json` stačí „obnovená fotografie“.
+3. Poškrábaná fotka: `--skrabance` bere každou tenkou čáru, proto napřed ohraď i ruce, límce, knoflíky a vzorované
+   látky. Škrábance uvnitř ohrazených míst zůstanou. Dál podle potřeby `--skvrna` (kaňka, odřenina mimo tvář)
+   a `--vzor` (plástev papíru, rastr tisku; porovnej vlasy a látky). Velké skvrny a chybějící kusy nech být a řekni to.
+4. Ukaž `<klic>_pred_po.jpg`. Po schválení `obnova.py uloz <klic>`: web, kniha i GEDCOM vezmou obnovenou. Originál
+   zůstane v `dokumenty/`; byl-li jen v `zdroje/`, přesune se do `dokumenty/originaly/`, které git přeskočí (řekni
+   uživateli, ať je zálohuje). Do popisku v `dokumenty.json` stačí „obnovená fotografie“.
 
 ## Oživené fotky (AI video) – jen na přání uživatele
 Některé rodiny to milují, jiné ne. Nabídni jednou, rozhoduje uživatel.
 - Oživuj jen **obnovenou** fotku (klip z originálu se musel dělat znovu). Tvar klipu připraví `obnova.py zkus … --klip`
-  (16:9 skupina, 9:16 portrét), generátor pak nic neořízne. Zadání: jemný úsměv, přirozené mrkání, bez zoomu, páry se na sebe podívají, žádný text.
+  (16:9 skupina, 9:16 portrét), generátor pak nic neořízne. Zadání: jemný úsměv, přirozené mrkání, bez zoomu,
+  páry se na sebe podívají, žádný text.
 - **Nikdy do klipu nevkládej text ani titulky** (ani „Oživeno AI“). Použití AI uveď v popisku a v úvodu knihy.
 - Generátor odmítá dětské fotky skutečných lidí, i když jsou dnes staří: jeden poctivý pokus, pak konec, nic
   neobcházej. „Vysoký provoz“ odmítnutí není. Stažení každého klipu schvaluje uživatel.

@@ -3,18 +3,20 @@
 
 Použití:
   obnova.py zkus <fotka.jpg> <klic> [volby]   vyzkouší: pracovni/obnova/<klic>.jpg a vedle <klic>_pred_po.jpg
-  obnova.py uloz <klic>                       schválenou zkoušku uloží: vyrezy/ (web), kniha/obrazky/ (tisk),
-                                              originál beze změny obrazu do zdroje/
+  obnova.py uloz <klic>                       schválenou zkoušku uloží do zdroje/ a vyrezy/ (web, kniha, GEDCOM);
+                                              originál zůstane v dokumenty/, na web se nedostane
 Geometrie:
   --rohy "x,y x,y x,y x,y"  rohy fotky na snímku (levý horní, pravý horní, pravý dolní, levý dolní) jako zlomky 0..1,
-                            stačí od oka: hranu nástroj doměří sám, narovná perspektivu a zachová poměr stran
+                            stačí od oka: hranu nástroj doměří sám, narovná perspektivu a poměr stran
+                            dopočítá podle náklonu mobilu
   --otoc <stupně>           jen pootočí (kladně = proti směru hodinových ručiček), když hrany fotky nejsou vidět
   --orez x0,y0,x1,y1        ořez narovnané fotky (zlomky)
 Čištění (oblasti = zlomky VÝSLEDKU, ne snímku; x0,y0,x1,y1, volbu lze opakovat):
-  --chran <oblast>          oči, ústa, šperky: na ně čištění nesáhne. Teprve s --chran se odstraní prach (tečka v oku
+  --chran <oblast>          oči, ústa, šperky: prach, škrábance ani skvrny se jich nedotknou. Teprve s --chran se odstraní prach (tečka v oku
                             vypadá jako smítko); fotka bez lidí: --chran nic
-  --skvrna <oblast>         jedna kaňka nebo odřenina: přechod z okolí. Ne přes chráněnou oblast, nejvýš 2 % fotky
-  --vzor                    odstraní pravidelnou strukturu papíru (plástev, rastr)
+  --skvrna <oblast>         jedna kaňka nebo odřenina: přechod z okolí. Ne přes chráněnou oblast, nejvýš 2 % fotky, všechny 5 %
+  --skrabance               i tenké čáry a drobky na celé fotce. Chraň i ruce, knoflíky, krajky a vzorované látky
+  --vzor                    odstraní pravidelnou strukturu papíru (plástev, rastr) z celé fotky, i z chráněných míst
   --bez-tonu                nechá barvy, kontrast a ostrost, jak jsou
 Pro oživení:
   --klip 16:9 | 9:16        navíc <klic>_klip.jpg: celá fotka na formátu klipu, zbytek tmavé pruhy
@@ -22,7 +24,7 @@ Pro oživení:
 Každý bod výsledku pochází z fotky nebo z průměru jejího okolí, nic se nedomýšlí. Výsledek má nejvýš 1800 px.
 Potřebuje Pillow a numpy (reference/instalace.md).
 """
-import argparse, io, json, os, re, shutil, sys
+import argparse, filecmp, glob, io, json, os, re, shutil, sys, time
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -71,7 +73,11 @@ def nacti(cesta):
     try:
         im = Image.open(cesta)
         icc = im.info.get("icc_profile")
+        f35 = im.getexif().get_ifd(0x8769).get(0xA405) or 28
         im = ImageOps.exif_transpose(im)
+        if "A" in im.getbands() or "transparency" in im.info:
+            im = im.convert("RGBA")
+            im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB")
         if im.mode in ("I;16", "I;16B", "I"):      # 16bitový sken; Pillow by ho při převodu ořízl do bílé
             im = Image.fromarray((np.asarray(im).astype(float) / 257).clip(0, 255).astype(np.uint8))
         if icc and im.mode == "RGB":               # fotky z mobilu mívají širší barvy než web
@@ -80,7 +86,9 @@ def nacti(cesta):
                                                ImageCms.createProfile("sRGB"))
             except ImageCms.PyCMSError:
                 pass
-        return im.convert("RGB")
+        im = im.convert("RGB")
+        im.info = {"ohnisko": float(f35) / 43.27 * np.hypot(*im.size)}   # v bodech; bez údaje 28 mm jako běžný mobil
+        return im
     except (OSError, SyntaxError, ValueError) as e:
         sys.exit(f"Fotku {cesta} nejde otevřít: {e}")
 
@@ -88,6 +96,13 @@ def nacti(cesta):
 # ── pomocné filtry ──
 def rozmaz(a, s):
     """Gaussovo rozmazání v desetinných číslech (Pillow umí jen celé odstíny)."""
+    if s >= 4:                                               # třikrát čtvercový průměr: pro velká s totéž, a rychle
+        if a.ndim == 3:
+            return np.stack([rozmaz(a[..., c], s) for c in range(a.shape[2])], 2)
+        r = max(1, round((np.sqrt(4 * s * s + 1) - 1) / 2))
+        for _ in range(3):
+            a = soucet(a, r) / (2 * r + 1) ** 2
+        return a
     k = int(3 * s + 0.5)
     g = np.exp(-np.arange(-k, k + 1) ** 2 / (2 * s * s))
     g /= g.sum()
@@ -193,13 +208,28 @@ def strany(r):
     return (d[0] + d[2]) / 2, (d[1] + d[3]) / 2
 
 
+def rozmery(r, ohnisko, stred):
+    """Skutečný poměr stran: šikmo focená fotka je v obraze zkrácená, průměr délek stran by tváře zploštil."""
+    A, c = [], []
+    for (u, v), p in zip([(0, 0), (1, 0), (1, 1), (0, 1)], r):
+        x, y = (np.array(p) - stred) / ohnisko
+        A += [[u, v, 1, 0, 0, 0, -x * u, -x * v], [0, 0, 0, u, v, 1, -y * u, -y * v]]
+        c += [x, y]
+    k = np.linalg.solve(np.array(A), np.array(c))
+    pomer = np.linalg.norm(k[[0, 3, 6]]) / np.linalg.norm(k[[1, 4, 7]])
+    W, H = strany(r)
+    return round(np.sqrt(W * H * pomer)), round(np.sqrt(W * H / pomer))
+
+
 def narovnej(im, rohy):
     w, h = im.size
+    ohnisko = im.info["ohnisko"]
     r = [np.array([x * w, y * h]) for x, y in rohy]
     mira = min(1, MAX / max(strany(r)))
     if mira < 1:
         im = im.resize((round(w * mira), round(h * mira)), Image.LANCZOS)
         r = [x * mira for x in r]
+        ohnisko *= mira
     lum = np.asarray(im, float).mean(2)
     hrany = []
     for i, jmeno in enumerate(("horní", "pravá", "dolní", "levá")):
@@ -209,7 +239,7 @@ def narovnej(im, rohy):
         print(f"  {jmeno} hrana: " + (f"změřená ({m[2]:.0%} míst sedí, posun {m[3]:.0f} px)" if m else
                                       "není zřetelná, beru zadané rohy – zkontroluj ji na výsledku"))
     nove = [prusecik(hrany[i - 1], hrany[i]) for i in range(4)]
-    W, H = (round(x) for x in strany(nove))
+    W, H = rozmery(nove, ohnisko, np.array(im.size) / 2)
     A, c = [], []
     for (u, v), (x, y) in zip([(0, 0), (W, 0), (W, H), (0, H)], nove):
         A += [[u, v, 1, 0, 0, 0, -x * u, -x * v], [0, 0, 0, u, v, 1, -y * u, -y * v]]
@@ -299,8 +329,48 @@ def prach(img, chran):
     return m
 
 
+def tenke(lum, n=13):
+    """O kolik jsou místa světlejší a o kolik tmavší než okolí, jen u kresby užší než n bodů (škrábance, drobky)."""
+    def posun(a, f):                                         # nejmenší / největší hodnota ve čtverci n × n
+        for osa in (0, 1):
+            p = np.pad(a, [(n // 2, n // 2) if i == osa else (0, 0) for i in (0, 1)], mode="edge")
+            a = p.take(range(a.shape[osa]), osa)
+            for i in range(1, n):
+                a = f(a, p[i:i + a.shape[0]] if osa == 0 else p[:, i:i + a.shape[1]])
+        return a
+    return (lum - posun(posun(lum, np.minimum), np.maximum),
+            posun(posun(lum, np.maximum), np.minimum) - lum)
+
+
+def skrabance(img, chran):
+    """Tenké světlé i tmavé čáry a drobky mimo chráněné oblasti: doplní je z okolí. Nepozná je od krajky ani knoflíků,
+    proto jen na přání a s chráněnými oblastmi."""
+    lum = rozmaz(img.mean(2), 0.7)
+    m = np.zeros(lum.shape, bool)
+    for d, nejmin, krat in zip(tenke(lum), (12, 18), (3, 3.5)):
+        m |= d > (krat * rozmaz(d, 15)).clip(nejmin, 2.5 * nejmin)
+    m = soucet(m, 2) > 0
+    for ob in chran:
+        y0, y1, x0, x1 = na_body(ob, img.shape)
+        m[y0:y1, x0:x1] = False
+    dobre = (~m).astype(float)
+    zrno = img.mean(2) - rozmaz(img.mean(2), 1.5)
+    zrno = np.sqrt(rozmaz(zrno ** 2 * dobre, 12) / rozmaz(dobre, 12).clip(1e-3))
+    zbyva = m.copy()
+    vys = img.copy()
+    for s in (2, 5, 12):                                     # co nejblíž; větší místa až z širšího okolí
+        v = rozmaz(dobre, s)
+        ted = zbyva & (v > 0.12)
+        vys[ted] = (rozmaz(img * dobre[..., None], s) / v.clip(1e-6)[..., None])[ted]
+        zbyva &= ~ted
+    m &= ~zbyva
+    vys[m] += (np.random.default_rng(0).normal(0, 1, m.shape) * zrno)[m][:, None]
+    img[m] = vys[m]
+    return m
+
+
 def srovnej_ton(img):
-    lum = img.mean(2)
+    lum = median(img.mean(2), 5)                             # bez smítek, ta by určila bílou i černou
     lo, hi = np.percentile(lum, [0.2, 99.95])
     zisk = min(228 / max(hi - lo, 1), 1.8)                   # hodně vybledlou fotku nenatahovat až do šumu
     prumer = img.reshape(-1, 3).mean(0)
@@ -321,16 +391,29 @@ def cesta_klice(klic):
     return os.path.join(ZKOUSKY, klic)
 
 
+def stejna_cesta(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def stejny_obsah(a, b):
+    return os.path.exists(a) and os.path.exists(b) and filecmp.cmp(a, b, shallow=False)
+
+
 def zkus(a):
     ven = cesta_klice(a.klic)
-    if os.path.abspath(a.fotka) == os.path.join(ROOT, "vyrezy", a.klic + ".jpg"):
-        sys.exit(f"Obnovuj z originálu (dokumenty/ nebo zdroje/{a.klic}.jpg), ne z už upraveného vyrezy/{a.klic}.jpg.")
+    vyrez, zdroj = (os.path.join(ROOT, d, a.klic + ".jpg") for d in ("vyrezy", "zdroje"))
+    if stejna_cesta(a.fotka, vyrez) or stejna_cesta(a.fotka, zdroj) and stejny_obsah(zdroj, vyrez):
+        sys.exit(f"{a.fotka} je už upravená fotka. Obnovuj z originálu (dokumenty/ nebo dokumenty/originaly/).")
     chran = [c for c in a.chran or [] if c]
     for s in a.skvrna or []:
         if (s[2] - s[0]) * (s[3] - s[1]) > 0.02:
             sys.exit("Skvrna je větší než 2 % fotky. Tolik obrazu by se muselo domyslet, to nástroj nedělá.")
         if any(s[0] < c[2] and c[0] < s[2] and s[1] < c[3] and c[1] < s[3] for c in chran):
             sys.exit("Skvrna zasahuje do chráněné oblasti (tvář). Zmenši ji, nebo ji na fotce nech.")
+    if sum((s[2] - s[0]) * (s[3] - s[1]) for s in a.skvrna or []) > 0.05:
+        sys.exit("Skvrny mají dohromady přes 5 % fotky. Tolik obrazu nástroj nedoplňuje, nech je na fotce.")
+    if a.skrabance and not a.chran:
+        sys.exit("--skrabance potřebuje --chran: tváře, ruce, knoflíky, krajky a vzory látek by jinak bral jako škrábance.")
     puvodni = nacti(a.fotka)
     print(f"{a.fotka}: {puvodni.width} × {puvodni.height} px")
     im = narovnej(puvodni, a.rohy) if a.rohy else pootoc(puvodni, a.otoc) if a.otoc else puvodni
@@ -354,15 +437,19 @@ def zkus(a):
     os.makedirs(ZKOUSKY, exist_ok=True)
     maska = None
     if a.chran:
-        maska = prach(img, chran)
-        print(f"  prach: {maska.sum()} bodů ({maska.mean():.2%}), červeně v {a.klic}_prach.jpg"
-              + (" – hodně, prohlédni, jestli nemizí kresba" if maska.mean() > 0.01 else ""))
+        maska = skrabance(img, chran) if a.skrabance else np.zeros(img.shape[:2], bool)
+        maska |= prach(img, chran)
+        print(f"  prach{' a škrábance' if a.skrabance else ''}: {maska.sum()} bodů ({maska.mean():.1%}), červeně v "
+              f"{a.klic}_prach.jpg" + (" – hodně, prohlédni, jestli nemizí kresba" if maska.mean() > 0.01 else ""))
     else:
         print("  prach: přeskočen, chybí --chran (oči a ústa, nebo nic)")
     if not a.bez_tonu:
         img, cb = srovnej_ton(img)
         print("  tón: " + ("černobílá, nádech zmírněn napůl" if cb else "barevná, barvy beze změny") + ", kontrast a ostrost mírně")
     hotova = obrazek(img)
+    for pripona in ("_prach.jpg", "_klip.jpg"):              # z předchozí zkoušky, k téhle nepatří
+        if os.path.exists(ven + pripona):
+            os.remove(ven + pripona)
     hotova.save(ven + ".jpg", quality=93)
     if maska is not None:
         ukaz = np.asarray(hotova).copy()
@@ -395,18 +482,29 @@ def uloz(a):
         fotka = None
     if not fotka or not os.path.exists(ven + ".jpg"):
         sys.exit(f"Zkouška {a.klic} není. Nejdřív: obnova.py zkus <fotka> {a.klic}")
-    original = os.path.join(ROOT, "zdroje", a.klic + ".jpg")
-    if os.path.exists(original):
-        if os.path.normcase(os.path.realpath(original)) != os.path.normcase(os.path.realpath(fotka)):
-            sys.exit(f"zdroje/{a.klic}.jpg už existuje a zkouška vznikla z jiného souboru ({fotka}). Originál nepřepíšu: "
-                     f"spusť zkoušku znovu ze zdroje/{a.klic}.jpg, nebo zvol jiný klíč.")
-    else:
+    if not os.path.exists(fotka):
+        sys.exit(f"Originál {fotka} už na místě není. Bez něj neukládám, vrať ho a spusť zkoušku znovu.")
+    dok = os.path.join(ROOT, "dokumenty")
+    if not os.path.realpath(fotka).startswith(os.path.realpath(dok) + os.sep):
+        original = os.path.join(dok, "originaly", a.klic + os.path.splitext(fotka)[1].lower())
+        if os.path.exists(original) and not stejny_obsah(original, fotka):
+            sys.exit(f"dokumenty/originaly/ už má pod klíčem {a.klic} jinou fotku. Originál nepřepíšu, zvol jiný klíč.")
         os.makedirs(os.path.dirname(original), exist_ok=True)
-        nacti(fotka).save(original, quality=95)              # bez EXIF, tedy i bez polohy z mobilu
-    for slozka in ("vyrezy", os.path.join("kniha", "obrazky")):
-        os.makedirs(os.path.join(ROOT, slozka), exist_ok=True)
-        shutil.copyfile(ven + ".jpg", os.path.join(ROOT, slozka, a.klic + ".jpg"))
-    print(f"uloženo: vyrezy/{a.klic}.jpg (web), kniha/obrazky/{a.klic}.jpg (kniha); originál zdroje/{a.klic}.jpg")
+        shutil.copyfile(fotka, original)
+        fotka = original
+    cile = ["zdroje", "vyrezy"]
+    if glob.glob(os.path.join(glob.escape(dok), a.klic + ".*")):
+        cile.append(os.path.join("kniha", "obrazky"))        # kniha.py by jinak vzala stejnojmenný originál z dokumenty/
+    for slozka in cile:
+        cil = os.path.join(ROOT, slozka, a.klic + ".jpg")
+        os.makedirs(os.path.dirname(cil), exist_ok=True)
+        if os.path.exists(cil) and not stejny_obsah(cil, ven + ".jpg"):
+            zaloha = os.path.join(ZKOUSKY, "zaloha", f"{time.strftime('%Y%m%d-%H%M%S')}_{os.path.basename(slozka)}_{a.klic}.jpg")
+            os.makedirs(os.path.dirname(zaloha), exist_ok=True)
+            shutil.copyfile(cil, zaloha)
+            print(f"  předchozí {slozka}/{a.klic}.jpg: záloha {os.path.relpath(zaloha, ROOT)}".replace(os.sep, "/"))
+        shutil.copyfile(ven + ".jpg", cil)
+    print(f"uloženo: {', '.join(f'{c}/{a.klic}.jpg' for c in cile)}; originál {os.path.relpath(fotka, ROOT)}".replace(os.sep, "/"))
 
 
 def main():
@@ -423,6 +521,7 @@ def main():
     z.add_argument("--orez", type=oblast)
     z.add_argument("--chran", type=chranena, action="append")
     z.add_argument("--skvrna", type=oblast, action="append")
+    z.add_argument("--skrabance", action="store_true")
     z.add_argument("--vzor", action="store_true")
     z.add_argument("--bez-tonu", action="store_true")
     z.add_argument("--klip", choices=("16:9", "9:16"))
