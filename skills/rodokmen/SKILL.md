@@ -215,7 +215,8 @@ pro každý web pro všechny procesy na počítači.
   Postupná smyčka `fetch` jen pro snímky, které opravdu čteš, a jen tam, kde ji `portaly.md` u archivu uvádí.
 - **Odmítnutí v prohlížeči:** 403, 429, 503, „Příliš mnoho požadavků“, „Pardon Our Interruption“, odpověď s `incidentId`,
   opakované odhlašování nebo „obrázek“, který je ve skutečnosti HTML (`file <snímek>`; hodně stejně malých souborů, třeba
-  po 6 kB, jsou blokační stránky). Když se snímek nenačte, podívej se do síťových požadavků. Přišlo-li
+  po 6 kB, jsou blokační stránky). Když se snímek nenačte, podívej se do síťových požadavků; odmítnutí
+  přijde i jen u stylů a ikon, zatímco stránka vypadá v pořádku. Přišlo-li
   hned za ověřením, které uživatel právě prošel, otevři stránku jednou znovu. Jinak, nebo když to nepomůže, ho zapiš brzdě
   (`python3 -I tools/slusne.py zastav <web> "HTTP 403 v prohlížeči"`, zastaví na 30 minut i skripty a pomocníky), řekni
   to uživateli a dělej jinou práci.
@@ -241,8 +242,8 @@ zámek), čísla deníku po blocích, krátký `STAV.md`, mapa mezer (`python3 -
 ~10–15 kolech, denní rozpočty archivů a nasazování jen na slovo uživatele v tom sezení.
 
 ### Nezávislá kontrola (nabídni po uzavřené větvi a u milníku)
-Jiný pomocník na silnějším modelu přečte zápisy naslepo, porovná je s daty a projde vazby rodič–dítě. Stojí to
-kredity, proto se nejdřív zeptej. Postup a zadání: `reference/kontroly.md`.
+Pomocník na silném modelu přečte zápisy naslepo (bez jmen v názvech souborů), porovná je s daty a projde vazby
+rodič–dítě. Stojí to kredity, proto se nejdřív zeptej. Postup a zadání: `reference/kontroly.md`.
 
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi

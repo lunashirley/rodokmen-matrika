@@ -498,8 +498,11 @@ takže vede rovnou ke knize a straně. U MZA (10–15 snímků denně) se vyplat
   tam patří jen to, co jsi sám přečetl na snímku.
 
 ## FamilySearch (přes uživatelův přihlášený prohlížeč)
-- Přihlášení je potřeba i na hledání v indexech. České matriky jsou zindexované jen zčásti: sbírka „Czech Republic, Church
-  Books“ (`/search/collection/1804263`) má uvádět přes 11 milionů záznamů (12/2026, neověřeno po přihlášení). Slovensko hlavně křty.
+- Přihlášení je potřeba i na hledání v indexech. **České matriky:** sbírka „Czech Republic, Church
+  Books“ (`/search/collection/1804263`) je zindexovaná jen zčásti, mimo jiné z oblastí ZA Opava, SOA Litoměřice, Třeboň
+  a Zámrsk (dva badatelé, 12/2026). **U těchto archivů ji zkus dřív, než začneš listovat:** příjmení v dobovém pravopisu,
+  jméno otce, obec fary, roky. Prázdný výsledek je jen NENALEZENO-ORIENT. Slovensko hlavně křty.
+- Seznam okresů ve sbírce projdi celý: některá fara tam stojí zvlášť vedle svého okresu a má v něm jiné svazky.
 - Smíš ho navrhnout; pracuj jen v kartě, kterou uživatel otevřel a kde se sám přihlásil, a **jen na běžných stránkách**:
   vyplň hledání a čti výsledky (`get_page_text`). Vnitřní rozhraní webu nevolej (žádný `fetch`): podmínky zakazují hromadné
   stahování i obcházení omezení přístupu.
@@ -599,6 +602,10 @@ A když osoba „chybí“ v očekávaných matrikách (stěhovala se se službo
 - **Kramerius:** NK (API v5) a krajské knihovny (API v7) dají vedle obrázku i `TEXT_OCR` a ALTO (u některých stránek
   ALTO chybí). U neveřejných děl jen krátké úryvky kolem slova – stačí na ano/ne, ne na čtení, a neobcházej to.
   Místní vlastivědné knihy (kantoři, kroniky obcí) jsou dobrý zdroj pro učitele a rodáky.
+- **Obecní a školní kroniky** řeknou, co matriky ne: živnosti, povodně, války, stěhování, kdo bydlel v kterém domě. Bývají ve
+  státním okresním archivu ve fondu „Archiv obce <ves>“, škola a národní výbor mají vlastní fond. Naskenované je mají
+  ZA Opava (ověřeno), podle uživatelů i Třeboň, Praha, Plzeň, Litoměřice, Zámrsk a zčásti MZA; platí pravidla daného
+  archivu výše. Zkus i web obce. Mladší než asi 70 let archivy často neukážou. Do rodinného webu piš vlastními slovy.
 - **Vojáci 1. světové války – seznamy ztrát** (ANNO, plný text): `python3 -I tools/anno.py '"Příjmení Jméno"' 1914 1919 3 --snip --ztraty`
   (jen `vll` Verlustliste, `vlv` abecední rejstřík s číslem seznamu, `nvv` Nachrichten über Verwundete; jiné listy
   `ANNO_TITLE=ptb,wrz`). Záznam: hodnost, pluk, setnina, **domovská obec, ročník**, raněn/zajat/padl – např.

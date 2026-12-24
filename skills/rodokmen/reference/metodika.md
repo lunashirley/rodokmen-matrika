@@ -142,7 +142,9 @@ Konkrétní situace (před 1784, Vídeň, USA, voják…) jsou níže v Mrtvých
 3. **Okruh rodiny a sousedů:** opakující se svědci a kmotři.
 4. **Boční příbuzní:** sňatky a úmrtí sourozenců (uvádějí rodiče i rodné příjmení matky), nevlastní sourozenci,
    druhý sňatek.
-5. **Rozšiř místo:** sousední a filiální farnosti, mateřská fara, fara nevěsty, vsi téhož panství.
+5. **Rozšiř místo:** sousední a filiální farnosti, mateřská fara, fara nevěsty, vsi téhož panství. U hraniční řeky
+   (Slezsko × Morava) i fara na druhém břehu: jiná diecéze, jiné signatury, v hledání „v okolí“ snadno chybí.
+   Úmrtí kolem roku 1900, které doma není: knihy zemřelých nemocnic a ústavů v kraji.
 6. **Rozšiř čas:** posun věku (`matriky.md` → Odhad roků), pozdě zapsané křty.
 7. **Jiný druh pramene:** sčítání, soupis duší, biřmování, ohlášky, gruntovní a sirotčí knihy, vojenské
    a vystěhovalecké záznamy, hroby, noviny.
@@ -160,7 +162,7 @@ Hledání, které se stejnými parametry nic nenašlo, neopakuj. **Nejdřív hle
   stejného jména) nebo se oženili jinde.
 - **Oddací zápis čti celý:** rodiče, *defunctus* (zesnulý rodič), původ, služba (*in servitio apud*), svědci,
   dispens, předchozí manžel vdovy.
-- **Sňatek nenalezen:** fara nevěsty, městská fara, roky před začátkem knihy, druhé sňatky (*viduus / vidua*) obou.
+- **Sňatek nenalezen:** nejdřív ověř čtení příjmení a obce nevěsty u křtů všech dětí (jiní písaři), pak fara nevěsty, městská fara, roky před začátkem knihy, druhé sňatky (*viduus / vidua*) obou.
 - **Jeden otec, dvě manželky:** stejný muž je otcem ve dvou manželstvích → hledej jeho sňatek jako vdovce. Může to
   schovávat i předka, který je v rodokmenu dvakrát.
 - **Slova o příbuzenství v zápisu:** *gener, socer, privignus, vitricus* (slovníček v `matriky.md`), *generi N.* (zeť N.)
@@ -170,8 +172,8 @@ Hledání, které se stejnými parametry nic nenašlo, neopakuj. **Nejdřív hle
   dítě narozené v roce, který v knize chybí.
 - **Ohlášky** (*liber promulgationum*) se vedly zvlášť, jmenují obě fary a zachovaly se i tam, kde má oddací kniha mezeru.
 - **Originál a druhopis:** chybí-li strana v jednom, bývá ve druhém (jako pramen se ale počítají jednou).
-- **Dispens z příbuzenství → společný předek:** dispens uvádí stupeň příbuzenství snoubenců; spočítej, které přiřazení
-  rodičů ten stupeň dává. Chybí-li dispens tam, kde by strom dával 3. nebo 4. stupeň, je to slabý protidoklad.
+- **Dispens z příbuzenství → společný předek:** dispens uvádí stupeň příbuzenství snoubenců (2. = společný děda nebo
+  babička, 3. = praděd nebo prababička, 4. = o generaci výš); spočítej, které přiřazení rodičů ten stupeň dává. Chybí-li dispens tam, kde by strom dával 3. nebo 4. stupeň, je to slabý protidoklad.
 - **Krizové roky:** rok, kdy je úmrtí aspoň 1,8× víc než medián let y−2 až y+2, je epidemie nebo hlad; vysvětlí shluky
   úmrtí i chybějící zápisy.
 - **Vzácné příjmení, které se do vsi přiženilo:** rozložení výskytů v indexech podle kraje a doby. Shluk jinde dřív,

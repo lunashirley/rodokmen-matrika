@@ -11,6 +11,8 @@ Komunitní sdílení ve verzi 1.3.0 (tools/sdileni.py, reference/sdileni.md) je 
   https://github.com/sarsonj/rodokmen-skill/pull/185
   (ondrnovy, s příspěvky Jiri Hajek a Brodek), napojení na https://github.com/ondrnovy/mapa-matrik
   a https://github.com/pe-pan/matriky-index.
+Nezávislá kontrola čtení ve verzi 1.9.0 (tools/naslepo.py, reference/kontroly.md) je převzatá s drobnými úpravami z pull requestu
+  https://github.com/sarsonj/rodokmen-skill/pull/316 (gabbocz).
 Výzkumné postupy forku rodokmen v2 zčásti přebírají z genealogy-research
   https://github.com/sliday/genealogy-research
   Copyright (c) 2026 Stas Kulesh – MIT License.

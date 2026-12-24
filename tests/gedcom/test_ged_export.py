@@ -48,6 +48,53 @@ def export(d, *args):
     return r.stdout
 
 
+def test_povolani_a_umrti():
+    """Podněty z původního repozitáře (sarsonj/rodokmen-skill #324, #308): řemeslo, zemřelí bez „†“, křest, závorka."""
+    for fakt, cekam in (
+            ("uhlíř", ("uhlíř", "")),
+            ("pasekář v Lhotě čp. 57 (1858)", ("pasekář", "1858")),
+            ("pasekář v Lhotě (1883, 1886)", ("pasekář", "")),            # víc let: datum by tvrdilo jen jeden
+            ("v Lhotě, uhlíř (1880)", ("uhlíř", "1880")),
+            ("arcibiskupský hajný v Lhotě (1922)", ("arcibiskupský hajný", "1922")),
+            ("domkář v Lhotě (1818, křest syna Jakuba)", ("domkář", "")),
+            ("čtvrtník v Lhotě čp. 8 (1878)", ("čtvrtník", "1878")),
+            ("z Lhoty", None), ("poddaný panství Lhota", None), ("evangelík", None),
+            ("ze Lhoty, dcera Martina, kováře", None), ("kmotr Jan Malý, kovář", None), ("vdova po Janovi, selka", None),
+            ("„rolník v Lhotě“ ve sňatku syna 1929", None), ("Kovář z Lhoty", None), ("kovářská rodina", None)):
+        ok(f"povolání: {fakt}", ge.occupation(fakt) == cekam, repr(ge.occupation(fakt)))
+    mista = ge.Places({"Lhota": {"lat": 50, "lon": 15}})
+    e = ge.parse_fact("* (pokř.) 26. 9. 1850 Lhota", mista)
+    ok("(pokř.) = křest s datem", (e["gtag"], e["date"]) == ("CHR", "26 SEP 1850") and e["plac"].startswith("Lhota"), repr(e))
+    e = ge.parse_fact("* a pokř. 3. 5. 1820 Lhota", mista)
+    ok("„* a pokř.“ neztratí datum", (e["gtag"], e["date"], e["notes"]) == ("BIRT", "3 MAY 1820", ["narození i křest"]), repr(e))
+    e = ge.parse_fact("† (pohřbena) 29. 1. 1912 Lhota", mista)
+    ok("(pohřbena) = pohřeb", (e["gtag"], e["date"]) == ("BURI", "29 JAN 1912"), repr(e))
+    e = ge.parse_fact("× 1780 Margareta Kabelková", mista, ("Markéta (Margareta) Kabelková",))
+    ok("jméno partnera v závorce není místo", e["plac"] == "", repr(e))
+    e = ge.parse_fact("× 1780 Mladá, Marie Malá", ge.Places({}), ("Marie Malá (mladší)",))
+    ok("poznámka v závorce není jméno partnera", e["plac"] == "Mladá", repr(e))
+
+    d = projekt(False)
+    with open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8") as f:
+        f.write("P = " + repr({
+            1: dict(n="Petr Malý", y="* 1980", st="fam", f=["* 1980 Lhota"], note="Žijící – údaje jen základní."),
+            2: dict(n="Karel Malý", y="1890–1960", st="prob", f=["* 1890 Lhota"]),
+            3: dict(n="Anna Nová", y="* 1921", st="prob", f=["* 1921 Lhota"]),
+            4: dict(n="Jan Malý", y="* 1850", st="prob", f=["* 1850 Lhota", "uhlíř (1880)"]),
+            6: dict(n="Josef Nový", y="1880–?", st="prob", f=["* 1880 Lhota", "† ?"]),
+        }) + "\nSAME = {}\nSIDE = []\nLINES = {}\nISSUES = []\nHYPOTEZY = []\n")
+    for volby in ([], ["--zijici"]):
+        export(d, "--bez-obrazku", "--prepsat", *volby)
+        ged = open(os.path.join(d, "pracovni", "rodokmen.ged"), encoding="utf-8-sig").read().replace("\r", "")
+        osoba = {int(m[1]): m[2] for m in re.finditer(r"0 @I(\d+)@ INDI\n(.*?)(?=\n0 )", ged, re.S)}
+        ok(f"{volby}: narozen 1850 bez „†“ = zemřelý", "1 DEAT Y" in osoba[4], osoba[4])
+        ok(f"{volby}: rok úmrtí jen v poli y", "1 DEAT\n2 DATE 1960" in osoba[2], osoba[2])
+        ok(f"{volby}: „†“ ve faktech se nezdvojí", osoba[6].count("1 DEAT") == 1, osoba[6])
+        ok(f"{volby}: žijící ani narozená 1921 za zemřelou neplatí", "DEAT" not in osoba[1] and "DEAT" not in osoba[3],
+           osoba[1] + osoba[3])
+        ok(f"{volby}: řemeslo s rokem a celým faktem", "1 OCCU uhlíř\n2 DATE 1880\n2 NOTE uhlíř (1880)" in osoba[4], osoba[4])
+
+
 def test_vystup():
     """Kam se export zapíše: výchozí název podle kořene, nepřepisuje, ne do web/, přípona, upozornění na cloud."""
     d = projekt(True)
@@ -664,6 +711,7 @@ def test_import_bez_argumentu():
 
 if __name__ == "__main__":
     test_data()
+    test_povolani_a_umrti()
     test_misto_snatku()
     test_ochrana_bez_roku()
     test_zijici_s_neurcitym_rokem()

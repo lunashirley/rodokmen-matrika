@@ -152,8 +152,10 @@ Co ze snímků na disku rozhodnout nejde, zapiš jako úkol (kniha, snímek, pot
   sloupců rejstříku, např. rodič – jméno – rok – folio: `--sloupce 0.3,0.55,0.8`; jednu stranu dvoustrany vybere
   `--vyrez 0,0,0.5,1`). **Negativní výsledek z rejstříku zapiš až po takovém čtení.**
 - Ozdobná velká písmena v rejstřících 17. a 18. století řadí jména jinam, než čekáš: **Š psané jako „St“ / „Sſt“**
-  (Sſtiepanek = Štěpánek), W místo V a O (Wawra, Wotawa), C/K a G/K zaměněné. Než napíšeš „pod písmenem není“, projdi
-  i písmena, pod která mohl písař jméno zařadit.
+  (Sſtiepanek = Štěpánek), W místo V a O (Wawra, Wotawa), C/K a G/K zaměněné. Slyšet stejně, psát jinak: O-/A-, přidané H- nebo W-,
+  „Rz“ = Ř. Než napíšeš „pod písmenem není“, projdi i písmena, pod která mohl písař jméno zařadit, a do deníku napiš,
+  **která písmena** jsi četl.
+- **Děti v rejstříku zemřelých jen jako „N.“** otevři, než o synovi napíšeš „odešel, tady nezemřel“.
 - Kurentový rejstřík: totéž, plné rozlišení a pruhy (`--sloupce`). **Dopisované řádky** se snadno přečtou špatně
   (Franziska × Heinrich, strana 131 × 151) – údaj z rejstříku vždy ověř v matrice.
 - **Počáteční písmeno příjmení ověřuj vždy**, i když si jsi jistý – chybné čtení bývá sebejisté a běžné příjmení není
@@ -198,7 +200,8 @@ Co ze snímků na disku rozhodnout nejde, zapiš jako úkol (kniha, snímek, pot
 - **Krátká slova s velkým dopadem čti dvakrát:** *filius / filia, uxor, vidua / viduus, gener, socer, privignus,
   defunctus, legitimus* (slovníček níže).
 - **Popisku svazku nevěř naslepo:** jeden film nebo svazek mívá víc knih a roky v katalogu nesedí. Před čtením
-  otevři první snímky i cílové snímky.
+  otevři první snímky i cílové snímky, a než svazek vyřadíš, i pár napříč (film vedený jako „Burials“ měl i křty a
+  sňatky; kniha dělená po obcích mívá první roky společné pro celou faru). Pozdější opisy a indexy po vsích nejsou úplné.
 - Řádek seznamu (rejstřík, sčítací arch) čti **i s druhou stranou nebo pokračovacím listem**; sčítací archy mají
   dvě strany.
 

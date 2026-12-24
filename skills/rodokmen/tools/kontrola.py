@@ -3,7 +3,7 @@
 
 Použití: kontrola.py [--vse]
 Vypíše CHYBY (rozbijí web nebo jsou věcně špatně) a UPOZORNĚNÍ (něco chybí, doplnit); upozornění a informací
-vypíše nejvýš 15 od každého, --vse všechny. Návratový kód 1, pokud jsou chyby.
+vypíše nejvýš 15 od každého, --vse všechny a dlouhé výčty v nich celé. Návratový kód 1, pokud jsou chyby.
 """
 import ast, datetime, json, os, re, sys, unicodedata
 if sys.argv[1:2] in (["-h"], ["--help"]):   # nápověda místo pádu
@@ -72,11 +72,15 @@ JMENA_ZENA = {"Elisabeth", "Elisabet", "Agnes", "Ruth", "Gertrud", "Edith", "Jud
 JMENA_OBOJI = {"Nikola", "Andrea", "Saša", "Sasa", "Luca", "Mika", "Kim", "Jona", "Elia", "Noa"}   # rozhodne příjmení
 
 
+# „Vrba (křestní jméno nečteno)“, ne „Anna Malá (druhé křestní jméno nečteno)“
+NEZNAME_KRESTNI = re.compile(r"\((?![^)]*druh[éá])[^)]*(?:křestní[^)]*(?:nečt|nečit|nezn|nezji|chyb|\?)|(?:nečt|nečit|nezn|nezji)\w*\s+křestní)")
+
+
 def vypada_na_zenu(jmeno):
     """Podle prvního křestního jména (a příjmení na -ová): True žena, False muž, None nejde poznat (zkratka, „N. N.“,
     „neuveden“, jméno mužské i ženské bez příjmení na -ová, mužské jméno s příjmením na -ová)."""
     slova = re.sub(r"\(.*?\)", "", jmeno or "").split()
-    if not slova or "neuveden" in jmeno or not slova[0].isalpha() or len(slova[0]) < 2:
+    if not slova or "neuveden" in jmeno or NEZNAME_KRESTNI.search(jmeno) or not slova[0].isalpha() or len(slova[0]) < 2:
         return None
     krestni = slova[0]
     zensky_tvar = len(slova) > 1 and slova[-1].endswith("ová")   # Nováková × Novák
@@ -198,6 +202,11 @@ def znacky_na_snimcich(klice, prepisy):
 
 def main():
     err, warn, info = [], [], []
+    vse = "--vse" in sys.argv[1:]
+
+    def vycet(polozky, n):   # dlouhý výčet uvnitř jednoho upozornění: prvních n, s --vse všechny
+        return "; ".join(polozky if vse else polozky[:n]) + ("" if vse or len(polozky) <= n else " …")
+
     ns = {}
     try:
         exec(open(os.path.join(DATA, "osoby.py"), encoding="utf-8-sig").read(), ns)
@@ -495,7 +504,7 @@ def main():
                   for d, ks in sorted(slabe.items())]
         info.append(f"{sum(map(len, slabe.values()))} předků je doc nebo fam, ale k osobě 1 vedou přes slabší "
                     "článek, takže jejich napojení je jen pravděpodobné – napiš to do note („napojení pravděpodobné, vede přes …“): "
-                    + "; ".join(clanky[:5]) + (" …" if len(clanky) > 5 else ""))
+                    + vycet(clanky, 5))
     bez_carky, mimo_mista = [], []
     for k, p in P.items():   # sňatek „× Jméno“ má jmenovat partnera na sousedním čísle (k ^ 1, SAME vzít v úvahu)
         satky = [kmeny(bez_obce(f)) for f in p.get("f", []) if isinstance(f, str) and f.startswith("×")]
@@ -531,13 +540,12 @@ def main():
                 mimo_mista.append(f"{k}: „{f}“ (místo „{misto}“)")
     if bez_carky:
         warn.append(f"{len(bez_carky)} sňatků bez čárky mezi místem a partnerem (do exportu GEDCOM by se jméno mohlo "
-                    "dostat do místa) – oprav v data/osoby.py na „× datum místo, partner“: " + "; ".join(bez_carky[:5])
-                    + (" …" if len(bez_carky) > 5 else ""))
+                    "dostat do místa) – oprav v data/osoby.py na „× datum místo, partner“: " + vycet(bez_carky, 5))
     if mimo_mista:
         warn.append(f"{len(mimo_mista)} sňatků s místem, které není v mista.json – export GEDCOM ho nepozná "
                     "(bez čárky místo vynechá, s čárkou vezme text, jak je). Je-li to obec, přidej ji "
                     "(mista.py pridej); je-li v místě jméno nebo jiný text, přepiš fakt na „× datum obec, partner“ "
-                    "(nejasné se zeptej uživatele): " + "; ".join(mimo_mista[:8]) + (" …" if len(mimo_mista) > 8 else ""))
+                    "(nejasné se zeptej uživatele): " + vycet(mimo_mista, 8))
     doplnky = []   # „† 1944 Holice tuberkulóza“ → „† 1944 Holice, tuberkulóza“ (doplněk za místem vždy za čárkou)
     for k, p in P.items():
         for f in p.get("f", []):
@@ -564,8 +572,7 @@ def main():
                 doplnky.append(f"{k}: „{f}“ → „… {misto}, {' '.join(zbytek)}“")
     if doplnky:
         warn.append(f"{len(doplnky)} faktů (*, †) s doplňkem za místem bez čárky (v exportu GEDCOM by u obce mimo "
-                    "mista.json skončil v místě) – oprav v data/osoby.py na „* datum místo, doplněk“: " + "; ".join(doplnky[:5])
-                    + (" …" if len(doplnky) > 5 else ""))
+                    "mista.json skončil v místě) – oprav v data/osoby.py na „* datum místo, doplněk“: " + vycet(doplnky, 5))
 
     # Číslo domu v zápisu: za „čp.“, „č.“, „čís.“, „No“, „N.“, „N°“, „Nro“, „Nr.“, „Haus“, „domu“, v poli „[Dům] …“
     # nebo hned za obcí z mista.json („z Břilic 23“). Datum („5. 1. 1767“, „23. února“, „9. 9bris“), věk, rok
@@ -712,7 +719,6 @@ def main():
             nahoru.append(f"deník: NENALEZENO bez štítku -DOKLAD nebo -ORIENT v řádcích {', '.join(bez[:5])}"
                         + (f" a dalších {len(bez) - 5}" if len(bez) > 5 else ""))
     warn[:0] = nahoru
-    vse = "--vse" in sys.argv[1:]
     for e in err:
         print("CHYBA:", e)
     for stitek, radky in (("upozornění", warn), ("informace", info)):

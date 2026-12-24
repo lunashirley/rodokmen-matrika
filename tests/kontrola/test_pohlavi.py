@@ -26,6 +26,8 @@ PRIPADY = [
     ("Franta Dvořák", False), ("Jarda Malý", False), ("Uwe Schmidt", False),
     ("Nikola Tesla", None), ("Andrea Rossi", None), ("Jan Nováková", None), ("Ota Nováková", None),
     ("otec neuveden", None), ("matka neuvedena", None), ("N. N.", None), ("", None), ("? Novák", None),
+    ("Vrba (křestní jméno nečteno)", None), ("Vrba (neznámé křestní jméno)", None),
+    ("Anna Malá (druhé křestní jméno nečteno)", True), ("Jan Vrba (křestní list 1890)", False),
 ]
 chyby = [(j, ocek, k.vypada_na_zenu(j)) for j, ocek in PRIPADY if k.vypada_na_zenu(j) is not ocek]
 for j, ocek, dost in chyby:

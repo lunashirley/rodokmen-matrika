@@ -6,6 +6,33 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.9.0 – 24. 12. 2026
+
+Nápady a opravy od lidí, kteří používají původní [rodokmen-skill](https://github.com/sarsonj/rodokmen-skill). Čísla
+issues a PR níže vedou tam.
+
+**Nové: druhý čtenář, který nezná odpověď** (aktualizuj projekt)
+- Claude nabídne kontrolu, při které zápisy přečte ještě jednou někdo, kdo neví, co v nich má být. Dostane obrázky bez jmen
+  v názvu, teprve pak své čtení porovná s daty a projde vazby mezi rodiči a dětmi. Stojí to kredity, proto se předem zeptá.
+  **Díky: gabbocz** za nástroj `naslepo.py` i návod `kontroly.md` (sarsonj/rodokmen-skill#316).
+
+**Opravy** (aktualizuj projekt)
+- **GEDCOM: předci z 18. a 19. století už nejsou „žijící“.** Kdo neměl v datech úmrtí, toho MyHeritage ukázala jako žijícího.
+  Teď jde ven jako zemřelý, když se narodil před víc než 110 lety nebo to říkají jeho roky.
+- **GEDCOM: povolání je opravdu povolání.** „Z Lhoty“ už zaměstnání není a „pasekář v Lhotě (1858)“ ano, i s rokem.
+- **GEDCOM:** „* (pokř.) 26. 9. 1850“ a „* a pokř. 3. 5. 1820“ neztratí datum. **Díky: panpropiska-svg** za rozbor
+  i návrh oprav (sarsonj/rodokmen-skill#324).
+- **GEDCOM:** jméno partnera v závorce („Markéta (Margareta)“) neskončí v místě sňatku. **Díky: michalbilka-source**
+  (sarsonj/rodokmen-skill#308).
+- **`kontrola.py`:** u „Vrba (křestní jméno nečteno)“ nehádá pohlaví (**díky: Clamier**, sarsonj/rodokmen-skill#317) a `--vse`
+  vypíše dlouhé výčty celé (**díky: vitakrejci**, sarsonj/rodokmen-skill#305).
+
+**Návody**
+- **Hledání:** rejstřík FamilySearch pro Opavu, Litoměřice, Třeboň a Zámrsk zkusit dřív než listování; příjmení i pod
+  jiným prvním písmenem; fara na druhém břehu hraniční řeky; děti zapsané jen jako „N.“; nemocnice a ústavy; co říká
+  stupeň dispensu; obecní kroniky. **Díky: flaiming, vitakrejci, mikerCZ, panpropiska-svg a jirislezak-smba**
+  (sarsonj/rodokmen-skill#309, #306, #329, #326, #310).
+
 ## 1.8.1 – 24. 12. 2026
 
 **Opravy** (aktualizuj projekt)

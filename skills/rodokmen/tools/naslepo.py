@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Připraví zápisy ke čtení naslepo pro nezávislou kontrolu (postup a zadání: reference/kontroly.md). Bez sítě. Do data/ zapisuje jen zkontrolovano.json (který zápis byl v jaké kontrole).
+"""Připraví zápisy ke čtení naslepo pro nezávislou kontrolu (postup a zadání: reference/kontroly.md).
+Bez sítě. Do data/ zapisuje jen zkontrolovano.json (který zápis byl v jaké kontrole).
 
 Použití:
-  naslepo.py <složka> --od <commit>      zápisy přidané od daného uložení (malá kontrola po case)
+  naslepo.py <složka> --od <commit>      zápisy přidané od daného uložení (malá kontrola)
   naslepo.py <složka> --audit <počet>    výběr zápisů přímých předků (velký audit); co už bylo
                                          v dřívější kontrole (data/zkontrolovano.json), se vynechá (--znovu = nevynechávat)
   naslepo.py <složka> <klíč> [<klíč>…]   jen vyjmenované zápisy
@@ -19,7 +20,7 @@ for _s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8
         _s.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DRUH = {"N": "narození/křest", "O": "sňatek", "Z": "úmrtí", "I": "index / rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
+DRUH = {"N": "narození/křest", "O": "sňatek", "Z": "úmrtí", "G": "pozemková kniha", "I": "index / rejstřík", "S": "sčítání lidu", "J": "jiný pramen"}
 
 
 def data(name):

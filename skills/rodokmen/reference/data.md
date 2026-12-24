@@ -167,6 +167,7 @@ nebo `{244@}` (odkaz i s věkem v době události). `kontrola.py` hlídá vzpom�
   (data přidání si web bere z historie gitu, proto ukládej po krocích).
 
 ## Markdown poznámky
+- `zkontrolovano.json` – které zápisy už prošly nezávislou kontrolou (zapisuje `naslepo.py`, `kontroly.md`).
 - `research_log.md` – tabulka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, nové řádky na konec, i negativní.
   Na web nejde (je pracovní a jmenuje i cizí lidi); odkazy „deník N“ export z veřejných textů odstraní.
   Ve víc sezeních čísla po blocích (`provoz.md`).
@@ -249,7 +250,9 @@ U `--slozka` nahradí `--prepsat` jen `rodokmen.ged` a `media/`; složku s jiný
 - Rodiny se odvozují z čísel (otec 2k, matka 2k+1), aliasy `SAME` jsou jedna osoba, zástupní rodiče („otec neuveden“)
   se nevyváží. Fakta se převádějí na události: `*`, `×` (sňatek v rodině), `†`; datum do tvaru GEDCOM (`asi` → ABT,
   `před` → BEF, `po` → AFT, `mezi … a …` → BET), obec podle `mista.json` (název z OpenStreetMap a souřadnice),
-  `čp.` do adresy, závorky do poznámky. Ostatní fakta jsou povolání nebo poznámka. `SIDE` → poznámka u osoby,
+  `čp.` do adresy, závorky do poznámky. Povolání je jen řemeslo v 1. pádě malým písmenem („pasekář v Lhotě (1858)“),
+  ostatní fakta jsou poznámky. Kdo nemá „†“, ale zemřel podle `y` nebo se narodil před víc než 110 lety, jde ven jako
+  zemřelý. `SIDE` → poznámka u osoby,
   stav `st` → kvalita citací a poznámka „Původ údajů“. `LINES`, `ISSUES` a `HYPOTEZY` se nevyvážejí.
 - Prameny: svazek = `SOUR` (archiv jako `REPO`), zápis = citace se snímkem, shrnutím, přepisem a výřezem. Zápis se cituje
   u události jen při shodě druhu a roku – křest syna v `r` otce není otcovo narození, ten se cituje u osoby.

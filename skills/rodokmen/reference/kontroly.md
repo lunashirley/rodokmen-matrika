@@ -19,8 +19,8 @@ Spotřeba (orientačně): malá kontrola 8 zápisů asi 350 tisíc tokenů a 7 m
 - **Ověření:** nálezy projde na snímcích další pomocník – kontroloři se v jednotlivých čteních taky mýlí.
 - U každého zápisu zkontroluj, že všechny jmenované osoby jsou v datech.
 
-Zkušenost z jednoho projektu: 173 zápisů (9 pomocníků po 20, 2 na vazby, ověření) asi 96 USD, 309 oprav;
-žádná vazba rodič–dítě nepadla.
+Zkušenosti: 173 zápisů (9 pomocníků po 20, 2 na vazby, ověření) přineslo 309 oprav, žádná vazba rodič–dítě nepadla.
+V jiném projektu asi 70 zápisů a čtyři čtenáři opravili několik špatně čtených příjmení.
 
 ## Postup hlavní konverzace
 1. Ulož projekt (git), ať kontrolor čte ustálená data. Během kontroly do `data/` nepiš.

@@ -19,10 +19,13 @@ tolik neubývají.
 - Pomocník píše jen do `pracovni/pom_<větev>/`, **do `data/` nikdy**. Zapisuješ ty; výstupy nemaž, dokud nejsou vytěžené.
 - **Záporný výsledek pomocníka („prošel jsem snímky 20–60, není tam“) není hotový výsledek** – chybné „není“ schová
   předka natrvalo. Přijmi ho jen s dokladem: u každého snímku první a poslední jméno a rozsah dat, čtené ve zvětšení
-  (celá strana zmenšená na obrazovku nestačí); navazující úseky ať se o snímek překrývají. Do zadání mu napiš strukturu
+  (celá strana zmenšená na obrazovku nestačí); navazující úseky ať se o snímek překrývají. U úseku, na kterém něco stojí,
+  chtěj výpis všech zápisů (datum, otec, matka, dítě) a porovnej počet s ročním součtem faráře („Summa“), když ho kniha má. Do zadání mu napiš strukturu
   pramene (co je v kterém sloupci, jestli je rejstřík jen zemřelých, nebo společný). V deníku rozliš úsek prošlý
   **s dokladem** a jen **orientačně** – „už prošlé, znovu nehledat“ platí jen pro první. Čtení knihy bez rejstříku
   (hledání naslepo) dej silnějšímu modelu, ne levnějšímu.
+- **Čtení bez nápovědy:** názvy výřezů prozrazují jméno. Kdo má číst nezávisle, dostane obrázky z `naslepo.py`
+  (`kontroly.md`).
 - **Jejich čtení vždy ověř sám na snímku** (`python3 -I tools/overit.py <snímek> x0,y0,x1,y1 pracovni/over`, zlomky
   0–1, rozdělí zápis na dvě čitelné poloviny), než ho zapíšeš jako `doc`. Uživateli to vysvětli správně: je to stejný
   model, jde o princip čtyř očí – pomocník nemá kontext (dvě rodiny stejného jména ve vsi).
