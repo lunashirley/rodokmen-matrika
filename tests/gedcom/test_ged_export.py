@@ -73,6 +73,8 @@ def test_povolani_a_umrti():
     ok("jméno partnera v závorce není místo", e["plac"] == "", repr(e))
     e = ge.parse_fact("× 1780 Mladá, Marie Malá", ge.Places({}), ("Marie Malá (mladší)",))
     ok("poznámka v závorce není jméno partnera", e["plac"] == "Mladá", repr(e))
+    e = ge.parse_fact("× 1850 Dolní Lhota, Jan Kos", ge.Places({}), ("Jan Kos (ze Lhoty)",))
+    ok("obec v závorce neuřízne místo sňatku", e["plac"] == "Dolní Lhota", repr(e))
 
     d = projekt(False)
     with open(os.path.join(d, "data", "osoby.py"), "w", encoding="utf-8") as f:
@@ -80,6 +82,8 @@ def test_povolani_a_umrti():
             1: dict(n="Petr Malý", y="* 1980", st="fam", f=["* 1980 Lhota"], note="Žijící – údaje jen základní."),
             2: dict(n="Karel Malý", y="1890–1960", st="prob", f=["* 1890 Lhota"]),
             3: dict(n="Anna Nová", y="* 1921", st="prob", f=["* 1921 Lhota"]),
+            8: dict(n="Matěj Malý", y="asi 1720–1785", st="prob", f=[]),
+            16: dict(n="Vít Malý", y="doložen 1680–1712", st="prob", f=[]),
             4: dict(n="Jan Malý", y="* 1850", st="prob", f=["* 1850 Lhota", "uhlíř (1880)"]),
             6: dict(n="Josef Nový", y="1880–?", st="prob", f=["* 1880 Lhota", "† ?"]),
         }) + "\nSAME = {}\nSIDE = []\nLINES = {}\nISSUES = []\nHYPOTEZY = []\n")
@@ -89,6 +93,8 @@ def test_povolani_a_umrti():
         osoba = {int(m[1]): m[2] for m in re.finditer(r"0 @I(\d+)@ INDI\n(.*?)(?=\n0 )", ged, re.S)}
         ok(f"{volby}: narozen 1850 bez „†“ = zemřelý", "1 DEAT Y" in osoba[4], osoba[4])
         ok(f"{volby}: rok úmrtí jen v poli y", "1 DEAT\n2 DATE 1960" in osoba[2], osoba[2])
+        ok(f"{volby}: odhad není datum úmrtí", all("1 DEAT Y" in osoba[k] and "2 DATE" not in osoba[k] for k in (8, 16)),
+           osoba[8] + osoba[16])
         ok(f"{volby}: „†“ ve faktech se nezdvojí", osoba[6].count("1 DEAT") == 1, osoba[6])
         ok(f"{volby}: žijící ani narozená 1921 za zemřelou neplatí", "DEAT" not in osoba[1] and "DEAT" not in osoba[3],
            osoba[1] + osoba[3])

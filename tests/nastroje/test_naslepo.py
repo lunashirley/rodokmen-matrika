@@ -47,5 +47,7 @@ def test_neprepise_hotovou_kontrolu_a_odmitne_neznamy_zapis(projekt):
     assert naslepo(projekt, k, "--audit", "1").returncode == 0
     r = naslepo(projekt, k, "--audit", "1")
     assert r.returncode != 0 and "zvol jinou složku" in r.stderr
+    r = naslepo(projekt, projekt / "web" / "public" / "k", "--audit", "1")
+    assert r.returncode != 0 and not (projekt / "web" / "public" / "k").exists()
     r = naslepo(projekt, projekt / "pracovni" / "x", "neexistuje")
     assert r.returncode != 0 and "Neznámé zápisy" in r.stderr

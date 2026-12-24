@@ -93,8 +93,10 @@ def main():
     if len(args) < 2 or args[0].startswith("-"):
         sys.exit(__doc__.strip())
     slozka = os.path.abspath(args[0])
-    if os.path.exists(os.path.join(slozka, "klic.json")):
-        sys.exit(f"{slozka} už obsahuje připravenou kontrolu – zvol jinou složku.")
+    if os.path.isdir(slozka) and os.listdir(slozka):
+        sys.exit(f"{slozka} není prázdná (třeba dřívější kontrola) – zvol jinou složku.")
+    if os.path.relpath(slozka, ROOT).split(os.sep)[0] in ("web", "data"):
+        sys.exit("Obrázky pro kontrolu nepatří do web/ ani data/ – zvol složku v pracovni/.")
     zaznamy = {z["klic"]: z for z in data("zaznamy.json")}
     prepisy = data("prepisy.json")
     if args[1] == "--od" and len(args) == 3:

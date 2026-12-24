@@ -243,8 +243,8 @@ def _stems(text):
 
 
 def _partner_words(name):
-    """Jméno partnera i s podobou v závorce („Markéta (Margareta) Malá“), bez poznámek („(mladší)“)."""
-    return re.sub(r"\(([^)]*)\)", lambda m: " ".join(w for w in m[1].split() if w[:1].isupper()), name or "")
+    """Jméno partnera i s podobou v závorce („Markéta (Margareta) Malá“), bez poznámek („(mladší)“, „(ze Lhoty)“)."""
+    return re.sub(r"\(([^)]*)\)", lambda m: m[1] if all(w[:1].isupper() for w in m[1].split()) else "", name or "")
 
 
 def occupation(fact):
@@ -783,7 +783,9 @@ class Export:
         if not inf["died"] and not (inf["birth"] and self.now - inf["birth"] > DEAD_BIRTH_YEARS):
             return []
         self.stats["presumed_dead"] += 1
-        date, ok = ged_date(re.split(r"[–†]", y)[-1].strip()) if inf["died"] and re.search(r"[–†]", y) else ("", False)
+        # „asi 1720–1785“, „doložen 1780–1812“: rok není doložené datum úmrtí, jen že je mrtvý
+        presne = inf["died"] and re.search(r"[–†]", y) and not re.search(r"asi|≈|~|\?|dolož|žil|nejspíš|snad|kolem", y)
+        date, ok = ged_date(re.split(r"[–†]", y)[-1].strip()) if presne else ("", False)
         return ["1 DEAT", f"2 DATE {date}"] if ok and date else ["1 DEAT Y"]
 
     def person_lines(self, k):

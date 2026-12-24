@@ -25,7 +25,7 @@ V jiném projektu asi 70 zápisů a čtyři čtenáři opravili několik špatn�
 ## Postup hlavní konverzace
 1. Ulož projekt (git), ať kontrolor čte ustálená data. Během kontroly do `data/` nepiš.
 2. Připrav obrázky (tabulka). Zápisy z dřívějších kontrol audit sám vynechá (`data/zkontrolovano.json`, zapisuje
-   `naslepo.py` při přípravě; nedokončenou kontrolu z něj vyřaď).
+   `naslepo.py` při přípravě; nedokončenou kontrolu z něj vyřaď a smaž i její složku, jinak se její zápisy dál počítají za zkontrolované).
 3. Spusť pomocníka (ne kopii vlastní konverzace – viděla by tvé závěry). Do zadání zkopíruj text níže a doplň
    `<PROJEKT>`, `<SLOŽKA>` a `<KDO>`. **Nepřidávej vlastní závěry ani podezření.**
 4. Nálezy ověř na snímku a teprve pak oprav data. Našel-li něco jen jeden ze dvou, není to slabší nález.
