@@ -403,9 +403,9 @@ def skrabance(img, chran):
     return dopln(img, m), krivka is not None
 
 
-def srovnej_barvu(img):
-    """Jednobarevná fotka: barevné zrno a modravý závoj po škrábancích zpět do nádechu fotky. Jas se nemění."""
-    krivka = tonova_krivka(img)
+def srovnej_barvu(img, zavoj):
+    """Jednobarevná fotka: vyhladí barevné zrno, se `zavoj` i modravý závoj po škrábancích. Jas se nemění."""
+    krivka = tonova_krivka(img) if zavoj else None           # bez --skrabance by se tak odbarvila ruční kolorace
     lum = img.mean(2)
     pasmo = (lum.clip(0, 255) // 8).astype(int)
     odstin = rozmaz(img - lum[..., None], 4)
@@ -413,19 +413,19 @@ def srovnej_barvu(img):
         plati = [i for i in range(32) if (pasmo == i).sum() > lum.size / 5000]
         cil = np.stack([np.interp(lum, [i * 8 + 4 for i in plati],
                                   [np.median((img[..., c] - lum)[pasmo == i]) for i in plati]) for c in range(3)], 2)
-        zavoj = ((krivka(lum) - (odstin[..., 0] - odstin[..., 2])) / 8).clip(0, 1)[..., None]
-        odstin = odstin * (1 - zavoj) + cil * zavoj
+        podil = ((krivka(lum) - (odstin[..., 0] - odstin[..., 2])) / 8).clip(0, 1)[..., None]
+        odstin = odstin * (1 - podil) + cil * podil
     return lum[..., None] + odstin
 
 
-def srovnej_ton(img, zesvetlit=False):
+def srovnej_ton(img, zesvetlit=False, zavoj=False):
     lum = median(img.mean(2), 5)                             # bez smítek, ta by určila bílou i černou
     lo, hi = np.percentile(lum, [0.2, 99.95])
     zisk = min(228 / max(hi - lo, 1), 1.8)                   # hodně vybledlou fotku nenatahovat až do šumu
     prumer = img.reshape(-1, 3).mean(0)
     barevnost = (img - lum[..., None] * prumer / prumer.mean()).std()
     if barevnost < 9:                                        # černobílá fotka: nádech napůl; barevné se nemění
-        img = srovnej_barvu(img)
+        img = srovnej_barvu(img, zavoj)
         lum = img.mean(2, keepdims=True)                     # odečíst od jasu, ne násobit kanály: stíny by zmodraly
         img = lum + (img - lum) * 0.55
     img = 12 + (img - lo) * zisk
@@ -456,10 +456,25 @@ def stejny_obsah(a, b):
     return os.path.exists(a) and os.path.exists(b) and filecmp.cmp(a, b, shallow=False)
 
 
+def zaznam(klic):
+    try:
+        with open(cesta_klice(klic) + ".json", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def ma_original(klic, fotka):
+    dok = os.path.join(glob.escape(os.path.join(ROOT, "dokumenty")), "")
+    puvodni = zaznam(klic).get("fotka")
+    return bool(puvodni and not stejna_cesta(puvodni, fotka) or glob.glob(dok + klic + ".*")
+                or glob.glob(dok + os.path.join("originaly", klic + ".*")))
+
+
 def zkus(a):
     ven = cesta_klice(a.klic)
     vyrez, zdroj = (os.path.join(ROOT, d, a.klic + ".jpg") for d in ("vyrezy", "zdroje"))
-    if stejna_cesta(a.fotka, vyrez) or stejna_cesta(a.fotka, zdroj) and stejny_obsah(zdroj, vyrez):
+    if any(stejna_cesta(a.fotka, c) for c in (vyrez, zdroj)) and stejny_obsah(zdroj, vyrez) and ma_original(a.klic, a.fotka):
         sys.exit(f"{a.fotka} je už upravená fotka. Obnovuj z originálu (dokumenty/ nebo dokumenty/originaly/).")
     chran = [c for c in a.chran or [] if c]
     for s in a.skvrna or []:
@@ -505,7 +520,7 @@ def zkus(a):
     else:
         print("  prach: přeskočen, chybí --chran (oči a ústa, nebo nic)")
     if not a.bez_tonu:
-        img, cb = srovnej_ton(img, a.zesvetli)
+        img, cb = srovnej_ton(img, a.zesvetli, a.skrabance)
         print("  tón: " + ("černobílá, nádech zmírněn napůl" if cb else "barevná, barvy beze změny") + ", kontrast a ostrost mírně")
     hotova = obrazek(img)
     for pripona in ("_prach.jpg", "_klip.jpg"):              # z předchozí zkoušky, k téhle nepatří
@@ -536,11 +551,8 @@ def zkus(a):
 
 def uloz(a):
     ven = cesta_klice(a.klic)
-    try:
-        with open(ven + ".json", encoding="utf-8") as f:
-            fotka = json.load(f)["fotka"]
-    except (OSError, ValueError, KeyError):
-        fotka = None
+    udaje = zaznam(a.klic)
+    fotka = udaje.get("fotka")
     if not fotka or not os.path.exists(ven + ".jpg"):
         sys.exit(f"Zkouška {a.klic} není. Nejdřív: obnova.py zkus <fotka> {a.klic}")
     if not os.path.exists(fotka):
@@ -551,10 +563,15 @@ def uloz(a):
         if os.path.exists(original) and not stejny_obsah(original, fotka):
             sys.exit(f"dokumenty/originaly/ už má pod klíčem {a.klic} jinou fotku. Originál nepřepíšu, zvol jiný klíč.")
         os.makedirs(os.path.dirname(original), exist_ok=True)
+        with open(os.path.join(os.path.dirname(original), ".gitignore"), "w", encoding="utf-8") as f:
+            f.write("*\n")                                   # projekty ze starší šablony složku v .gitignore nemají
         shutil.copyfile(fotka, original)
         fotka = original
+        with open(ven + ".json", "w", encoding="utf-8") as f:
+            json.dump({**udaje, "fotka": os.path.abspath(original)}, f, ensure_ascii=False, indent=1)
     cile = ["zdroje", "vyrezy"]
-    if glob.glob(os.path.join(glob.escape(dok), a.klic + ".*")):
+    if (glob.glob(os.path.join(glob.escape(dok), a.klic + ".*"))
+            or os.path.exists(os.path.join(ROOT, "kniha", "obrazky", a.klic + ".jpg"))):
         cile.append(os.path.join("kniha", "obrazky"))        # kniha.py by jinak vzala stejnojmenný originál z dokumenty/
     for slozka in cile:
         cil = os.path.join(ROOT, slozka, a.klic + ".jpg")

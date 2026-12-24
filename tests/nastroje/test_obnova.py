@@ -201,3 +201,31 @@ def test_klip_ma_format_a_celou_fotku(projekt):
     assert spust(projekt, "zkus", cesta, "foto").returncode == 0
     assert not (projekt / "pracovni/obnova/foto_klip.jpg").exists(), "klip ze staré zkoušky"
     assert abs(k.width / k.height - 9 / 16) < 0.002 and k.width >= f.width and k.height >= f.height
+
+
+def test_kolorovana_stuha_bez_skrabancu_nezhnedne(projekt):
+    y, x = np.mgrid[0:500, 0:400]
+    jas = 60 + 0.3 * y + np.random.default_rng(3).normal(0, 2, x.shape)
+    foto = np.stack([jas + 16, jas, jas - 16], 2)
+    foto[200:240, 150:200] = np.stack([jas - 30, jas, jas + 30], 2)[200:240, 150:200]
+    Image.fromarray(foto.clip(0, 255).astype(np.uint8)).save(projekt / "dokumenty/foto.png")
+    assert spust(projekt, "zkus", "dokumenty/foto.png", "foto").returncode == 0
+    v = np.asarray(Image.open(projekt / "pracovni/obnova/foto.jpg"), float)[210:230, 165:185]
+    assert (v[..., 0] - v[..., 2]).mean() < -20, "modrá stuha zhnědla"
+
+
+def test_druhe_ulozeni_a_stejna_fotka_ve_zdrojich_i_vyrezech(projekt):
+    cesta, _ = sken(projekt)
+    pred = cesta.read_bytes()
+    cesta.unlink()
+    for d in ("zdroje", "vyrezy", "kniha/obrazky"):
+        (projekt / d).mkdir(parents=True)
+        (projekt / d / "foto.jpg").write_bytes(pred)
+    assert spust(projekt, "zkus", "zdroje/foto.jpg", "foto").returncode == 0
+    for _ in range(2):
+        r = spust(projekt, "uloz", "foto")
+        assert r.returncode == 0, r.stderr
+    originaly = projekt / "dokumenty/originaly"
+    assert (originaly / "foto.jpg").read_bytes() == pred and (originaly / ".gitignore").read_text() == "*\n"
+    assert (projekt / "kniha/obrazky/foto.jpg").read_bytes() == (projekt / "vyrezy/foto.jpg").read_bytes() != pred
+    assert spust(projekt, "zkus", "zdroje/foto.jpg", "foto").returncode, "obnovená fotka se znovu neobnovuje"
