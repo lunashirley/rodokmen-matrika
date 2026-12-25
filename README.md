@@ -14,6 +14,7 @@ Vy znáte rodinu, Claude čte matriky. Skill pro Claude Code, připravený i pro
   <a href="#jak-začít"><b>Jak začít</b></a> ·
   <a href="#každý-údaj-vede-k-zápisu-v-matrice">Zápisy</a> ·
   <a href="#web-pro-rodinu">Web</a> ·
+  <a href="#předci-z-čech-moravy-a-slezska">Česko</a> ·
   <a href="#předci-ze-slovenska">Slovensko</a> ·
   <a href="#staré-fotky">Fotky</a> ·
   <a href="#kniha-k-tisku">Kniha</a> ·
@@ -103,6 +104,21 @@ U domů posunete čáru mezi mapou z 19. století a dnešním leteckým snímkem
   &nbsp;&nbsp;&nbsp;
   <img src="docs/matrika/mobil-mapa.webp" width="250" alt="Mapa obcí na telefonu">
 </p>
+
+## Předci z Čech, Moravy a Slezska
+
+Matriky jsou zdarma online u osmi archivů a každý má jiný portál i jiná pravidla. Claude je zná všechny:
+
+- **Od obce k archivu.** Podle obce najde faru, archiv a správnou knihu. Narození bývají online starší než 100 let, sňatky
+  a úmrtí než 75 let.
+- **Šetrně ke každému archivu.** Východní a západní Čechy čte rovnou svými nástroji. Praha, střední, jižní a severní Čechy, Morava
+  a Slezsko chtějí prohlížeč, a tam se vás nejdřív zeptá.
+- **Kurent, latina a němčina.** Každý zápis přepíše a přeloží. Nejisté čtení označí otazníkem, místo aby si ho domyslel.
+- **Kde matriky končí.** Gruntovní knihy, soupis poddaných z roku 1651 a berní rula z roku 1654. U selských rodů se tak dá dojít
+  zhruba k roku 1650.
+- **Když předek zmizí.** Vídeň, vojna, vystěhování do Ameriky nebo nemanželské dítě: na každou z těch situací má postup, kde
+  hledat dál.
+- **Mladší zápisy.** Řekne, na který matriční úřad napsat a kdo má na výpis nárok.
 
 ## Předci ze Slovenska
 
@@ -220,8 +236,7 @@ po verzích jsou v [CHANGELOG.md](CHANGELOG.md).
 | 6. Kniha (volitelně) | řeknete, pro koho je | sestaví PDF k tisku u vás v počítači |
 
 Počítejte s několika večery a s placeným tarifem Claude (oddíl [Co budete potřebovat](#co-budete-potřebovat)).
-České matriky jsou online jen do určitého data: narození starší než 100 let, sňatky a úmrtí 75 let. Slovenské zhruba do roku 1895. Mladší údaje se
-žádají na matričním úřadě; Claude řekne, kdy je to potřeba.
+Mladší matriky online nejsou, údaje se žádají na matričním úřadě; Claude řekne, kdy je to potřeba.
 
 ## Co budete potřebovat
 - **Claude Code** (aplikace pro Mac a Windows nebo příkazová řádka) a placené předplatné Claude. Rodokmen spotřebuje

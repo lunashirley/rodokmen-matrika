@@ -1,6 +1,6 @@
 {
   "name": "rodokmen-matrika",
-  "description": "Skill pro Claude Code: rodokmen z českých matrik a rodinný web Matrika.",
+  "description": "Skill pro Claude Code: rodokmen z českých a slovenských matrik a rodinný web Matrika.",
   "owner": {
     "name": "Luna Shirley"
   },
@@ -8,7 +8,7 @@
     {
       "name": "rodokmen",
       "source": "./",
-      "description": "Rodokmen z českých matrik a rodinný web Matrika (rozšířená verze, česky)."
+      "description": "Rodokmen z českých a slovenských matrik a rodinný web Matrika (rozšířená verze, česky)."
     }
   ]
 }
