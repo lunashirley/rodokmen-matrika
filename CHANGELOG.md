@@ -22,6 +22,8 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 - Kořen stromu s jedním člověkem se ohlásí „narozen 1980“ nebo „narozena 1980“, ne „narození 1980“.
 - Domů: věta, kolik předků dokládá zápis, je bez štítku „Z matriky“.
 - Název webu v záhlaví se na užší obrazovce počítače nezkracuje; dřív ustoupí vyhledávací pole.
+- Aktualizace projektu smaže stránky ve `web/src/pages/`, které šablona už nemá a projekt je neupravil (teď `en/`, nahradila je
+  společná složka `[lang]/`), a vypíše je. Upravené stránky nechá a ohlásí.
 
 ## 1.11.0 – 25. 12. 2026
 

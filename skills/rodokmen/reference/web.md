@@ -245,10 +245,13 @@ o každém souboru a vypíše seznam:
   verzi šablony a řekne to. Do té doby se soubor hlásí při každé aktualizaci. Do ke kontrole patří i složka na místě
   souboru (nebo naopak) a na Windows a macOS cesty, které se liší jen velikostí písmen; ty skript nezmění.
 - **Smazáno v projektu**: soubor projekt smazal a šablona ho nezměnila, zůstane smazaný.
-- **Šablona už nemá**: soubor zůstal (skript nic nemaže) a hlásí se při každé aktualizaci. Zkontroluj, jestli ho web
+- **Smazané stránky, které šablona už nemá**: stránku ve `web/src/pages/`, kterou projekt neupravil, skript smazal, jinak by ji Astro
+  dál stavělo. Upravenou stránku nechá a hlásí ji v dalším bodu.
+- **Šablona už nemá**: soubor zůstal (kromě neupravených stránek skript nic nemaže) a hlásí se při každé aktualizaci. Zkontroluj, jestli ho web
   ještě potřebuje; případně ho smaž ručně a spusť `--vyreseno` s jeho cestou.
 - **Přepsáno, původní verze v záloze**: projekt ze starší verze bez `.skill_sablona/`. Upravené soubory nahradila nová
-  verze a původní jsou v `pracovni/zaloha_<datum>/puvodni/`; vlastní úpravy z nich převezmi (porovnej soubory).
+  verze a původní jsou v `pracovni/zaloha_<datum>/puvodni/`; vlastní úpravy z nich převezmi (porovnej soubory). Stránky, které šablona už nemá,
+  tady skript nepozná: od verze 1.12.0 je to složka `web/src/pages/en/` (nahradila ji `[lang]/`), bez vlastních úprav ji smaž ručně.
 
 Odkaz (symlink, junction) ve `web/`, `tools/`, `.skill_sablona/` nebo `pracovni/`, který vede mimo projekt, a odkaz
 nebo složku na místě zálohy skript odmítne s hláškou POZOR a soubory za nimi přeskočí (bez zálohy nic nepřepíše).

@@ -33,7 +33,8 @@ Mapové podklady tištěné knihy (tools/kniha_podklady.py, ukázka v skills/rod
 Ukázková svatební fotka (template/ukazka_vyrezy/foto_ukazka_svatba.jpg a ukazka_zdroje/): Fred C. Palmer, Swindon,
   20. až 30. léta 20. století, volné dílo (autor zemřel před druhou světovou válkou), sken Swindon Local Studies,
   https://commons.wikimedia.org/wiki/File:Fred_C_Palmer_Swindon_wedding_couple_002.jpg, oříznutý okraj.
-Ukázkový snímek na úvodní stránce webu (template/ukazka_vyrezy/foto_ukazka_kovar.jpg): pohlednice „La Vie au Champ. Le
+Ukázkový snímek na úvodní stránce webu (template/ukazka_vyrezy/foto_ukazka_kovar.jpg) a na přihlašovací stránce
+  (template/ukazka_web/public/dvere/pohlednice.webp): pohlednice „La Vie au Champ. Le
   Maréchal-Ferrant au travail“, J. Sorel, Rennes, 10. léta 20. století, neznámý autor, volné dílo,
   https://commons.wikimedia.org/wiki/File:Bretagne-Marechal_ferrant.jpg, výřez, upravené barvy.
 
