@@ -67,7 +67,7 @@ nezávislé znaky, že je to opravdu váš člověk (rodiče, dům, manželka, p
 </p>
 
 Každý si nejdřív vybere, kdo je, a web mu pak píše „tvůj pradědeček“. Najde tu vějíř předků, příběhy rodů, vzpomínky
-a stránku každého člověka i obce, česky a anglicky. Příjmení najde i s překlepem, a když se vrátí za týden, web mu řekne,
+a stránku každého člověka i obce, česky, slovensky a anglicky. Příjmení najde i s překlepem, a když se vrátí za týden, web mu řekne,
 co od té doby přibylo.
 
 U lidí, které ještě někdo pamatuje, se web sám zeptá na vzpomínku. Tlačítkem **Doplnit** ji příbuzní pošlou, stejně jako
@@ -134,7 +134,7 @@ Claude proto postupuje jinak než v Česku:
   jeho další vsi a projde jejich fary.
 - **Žádost na úřad.** Řekne, kdo má ze zákona na výpis nárok, a připraví ji slovensky.
 
-Mluvte na něj klidně slovensky. Web pro rodinu zatím umí česky a anglicky, tištěná kniha i slovensky.
+Mluvte na něj klidně slovensky. Slovensky umí i web pro rodinu a tištěná kniha.
 
 ## Staré fotky
 
@@ -221,7 +221,7 @@ Co čekat:
 
 </details>
 
-**Aktuální verze: 1.11.0 (25. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
+**Aktuální verze: 1.12.0 (25. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
 po verzích jsou v [CHANGELOG.md](CHANGELOG.md).
 
 ## Jak to probíhá

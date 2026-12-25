@@ -1,0 +1,80 @@
+{
+  "mista": {
+    "holice": {
+      "stav": "ok",
+      "text": "Mesto na Pardubicku na ceste z Pardubíc do Vysokého Mýta.",
+      "zdroj": "294wr9x94b7"
+    },
+    "dolni-roven": {
+      "stav": "ok",
+      "text": "Poľnohospodárska dedina medzi Holicami a Dašicami na Pardubicku.",
+      "zdroj": "05wqigfii08"
+    },
+    "vysoke-myto": {
+      "stav": "ok",
+      "text": "Kráľovské venné mesto s jedným z najväčších námestí v Čechách. Súkenníci a tkáči tu mávali silný cech.",
+      "zdroj": "050er1zbke0"
+    },
+    "chrudim": {
+      "stav": "ok",
+      "text": "Kráľovské venné mesto na rieke Chrudimke. V 70. rokoch 19. storočia sem dorazila železnica a s ňou práca pre železničiarov.",
+      "zdroj": "2cgh4dl1ffe"
+    },
+    "slatinany": {
+      "stav": "ok",
+      "text": "Mestečko pri Chrudimke južne od Chrudimi, so zámkom a mlynmi na náhonoch.",
+      "zdroj": "2g2hslqh2ql"
+    },
+    "luze": {
+      "stav": "ok",
+      "text": "Mestečko pod vrchom Chlumek s barokovým pútnickým kostolom Panny Márie Pomocnice kresťanov.",
+      "zdroj": "28te0sw0iro"
+    }
+  },
+  "povolani": {
+    "kovar": {
+      "stav": "ok",
+      "term": "kováč",
+      "text": "Kováč koval kone a opravoval náradie; kováčňa bola na dedine jedným z mála remesiel s vlastnou dielňou.",
+      "zdroj": "1n6vec4arin"
+    },
+    "soukenik": {
+      "stav": "ok",
+      "term": "súkenník",
+      "text": "Súkenník tkal z ovčej vlny súkno, hustú látku na kabáty a plášte. Remeslo riadil cech, ktorý strážil kvalitu aj počet majstrov.",
+      "zdroj": "0y4j2j6kvko"
+    },
+    "mlynar": {
+      "stav": "ok",
+      "term": "mlynár",
+      "text": "Mlynár mlel obilie pre celé okolie a za prácu si nechával časť múky. Mlyn s vodným kolesom býval jednou z najcennejších stavieb v obci.",
+      "zdroj": "1zsdztrmssa"
+    },
+    "hrncir": {
+      "stav": "ok",
+      "term": "hrnčiar",
+      "text": "Hrnčiar točil riad z hliny na kruhu a vypaľoval ho v peci. Predával na trhoch a púťach.",
+      "zdroj": "24xt3dkd2al"
+    },
+    "truhlar": {
+      "stav": "ok",
+      "term": "stolár",
+      "text": "Stolár robil nábytok, okná, dvere aj rakvy. V meste mával dielňu a jedného alebo dvoch tovarišov.",
+      "zdroj": "2gebmzxh17f"
+    },
+    "sedlak": {
+      "stav": "ok",
+      "term": "sedliak",
+      "text": "Sedliak hospodáril na veľkom grunte so záprahom. Do roku 1848 musel odvádzať robotu na panskom.",
+      "zdroj": "206efo22iwt"
+    }
+  },
+  "udalosti": {
+    "valka-1866": {
+      "stav": "ok",
+      "textM": "Mal {vek}, keď východnými Čechami tiahli vojská prusko-rakúskej vojny.",
+      "textF": "Mala {vek}, keď východnými Čechami tiahli vojská prusko-rakúskej vojny.",
+      "zdroj": "258cjxgf8il"
+    }
+  }
+}

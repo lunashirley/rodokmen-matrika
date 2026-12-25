@@ -13,6 +13,7 @@ import { LIMITS } from '../../brana/spolecne.js';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
+const prefix = lang === 'cs' ? '' : `/${lang}`;
 const accept = 'image/jpeg,image/png,image/heic,image/heif,application/pdf,.jpg,.jpeg,.png,.heic,.heif,.pdf';
 const byName = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, 'cs');
 const people = allSlugs().map((s) => who(s)).filter((w) => !!w).map((w) => {
@@ -25,7 +26,7 @@ const villages = site.places.map((p) => ({ label: p.name, path: `/misto/${p.slug
   <div class="wrap dop-page" data-pagefind-ignore>
     <PageHead lang={lang} title={t('dop.open')} />
     <form class="dop-f" method="post" action={href(lang, '/doplnit/')} enctype="multipart/form-data"
-      data-prefix={lang === 'en' ? '/en' : ''}
+      data-prefix={prefix}
       data-files={LIMITS.files} data-file-mb={LIMITS.fileBytes / 1048576} data-total-mb={LIMITS.totalBytes / 1048576}
       data-err-many={t('dop.err_many')} data-err-big={t('dop.err_big')} data-err-total={t('dop.err_total')} data-err-type={t('dop.err_type')}>
       <input type="hidden" name="stranka" value={href(lang, '/')} />
@@ -72,7 +73,7 @@ const villages = site.places.map((p) => ({ label: p.name, path: `/misto/${p.slug
 
     <section class="dop-wait" aria-labelledby="dop-wait-h">
       <h2 id="dop-wait-h">{t('dop.waiting')} <span class="dop-count num" hidden></span></h2>
-      <ul class="dop-list" data-lang={lang} data-prefix={lang === 'en' ? '/en' : ''}
+      <ul class="dop-list" data-lang={lang} data-prefix={prefix}
         data-sent-m={t('dop.sent_m')} data-sent-f={t('dop.sent_f')} data-sent-none={t('dop.sent_none')}
         data-about-none={t('dop.about_none')} data-files={JSON.stringify(t.forms('dop.n_files'))}
         data-empty={t('dop.waiting_empty')} data-error={t('dop.waiting_error')}>

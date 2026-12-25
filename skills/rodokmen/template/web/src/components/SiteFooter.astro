@@ -1,25 +1,24 @@
 ---
-import { SITE_NAME } from '../lib/site';
+import { siteName } from '../lib/translations';
 // The back cover (art review item 10): wordmark, when the family history last grew, and the quiet links that need
-// no place in the header: Doplnit, the other language, Odhlásit (never prerendered: lib/speculation.ts).
+// no place in the header: Doplnit, the other languages, Odhlásit (never prerendered: lib/speculation.ts).
 import { DAYS, dayWords } from '../lib/novinky';
 import { link } from '../lib/links';
 import { DOPLNIT } from '../lib/site';
-import { href, otherLang, useT, type Lang } from '../i18n';
+import { href, otherLangs, useT, LANG_NAME, type Lang } from '../i18n';
 
 interface Props { lang: Lang; path: string }
 const { lang, path } = Astro.props;
 const t = useT(lang);
-const other = otherLang(lang);
 const last = DAYS[0]?.date;
 ---
 <footer class="site-footer">
   <div class="wrap sf-in">
-    <p class="sf-mark"><a href={href(lang, '/')}>{SITE_NAME}</a></p>
+    <p class="sf-mark"><a href={href(lang, '/')}>{siteName(lang)}</a></p>
     {last && <p class="sf-when"><a href={link.news(lang)}>{t('footer.updated', { date: dayWords(last, lang) })}</a></p>}
     <ul class="sf-links">
       {DOPLNIT && <li><a href={link.add(lang, path)}>{t('dop.open')}</a></li>}
-      <li><a href={href(other, path)} hreflang={other} lang={other}>{t('lang.other_label')}</a></li>
+      {otherLangs(lang).map((o) => <li><a href={href(o, path)} hreflang={o} lang={o}>{LANG_NAME[o]}</a></li>)}
       <li><a href="/odhlasit/" data-no-prerender>{t('footer.logout')}</a></li>
     </ul>
   </div>

@@ -1,4 +1,4 @@
-"""Každý druh zápisu z exportu (KINDS v export_web.py) musí znát i web: seznam druhů a název česky i anglicky.
+"""Každý druh zápisu z exportu (KINDS v export_web.py) musí znát i web: seznam druhů a název česky, slovensky i anglicky.
 Bez názvu spadne `npm run build`, jakmile je takový zápis v datech (sčítání 1921 v ukázce)."""
 import ast, pathlib, re
 
@@ -18,6 +18,6 @@ def test_web_zna_kazdy_druh():
 
 
 def test_kazdy_druh_ma_nazev():
-    for jazyk in ("cs", "en"):
+    for jazyk in ("cs", "sk", "en"):
         nazvy = set(re.findall(r"'rec\.kind_(\w)':", (SRC / "i18n" / f"{jazyk}.ts").read_text(encoding="utf-8")))
         assert nazvy == druhy(), jazyk

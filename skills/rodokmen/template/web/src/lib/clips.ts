@@ -7,7 +7,7 @@ import { img } from './links';
 import { thumb, thumbSet } from './thumbs';
 import { useT, type Lang } from '../i18n';
 
-export interface Clip { img: string; video: string; cover?: string; people: string[]; tool: string; year: number; added?: string; note?: { cs: string; en: string } }
+export interface Clip { img: string; video: string; cover?: string; people: string[]; tool: string; year: number; added?: string; note?: { cs: string; sk?: string; en: string } }
 
 export const CLIPS = animace as Clip[];
 
@@ -28,6 +28,6 @@ export function clipData(c: Clip, lang: Lang) {
   return {
     src: `/animace/${c.video}`,
     group: t('clip.group'), orig: t('clip.orig'), anim: t('clip.anim'),
-    label: [t('clip.label', { tool: c.tool, year: c.year }), c.note?.[lang]].filter(Boolean).join(' '),
+    label: [t('clip.label', { tool: c.tool, year: c.year }), c.note?.[lang] ?? c.note?.cs].filter(Boolean).join(' '),
   };
 }

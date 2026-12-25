@@ -1,6 +1,6 @@
 # Rodinný web – stavba, nastavení, zveřejnění
 
-Web je statický (Astro, vyhledávání Pagefind), česky a s anglickou verzí `/en/`. Data bere z `data/` přes
+Web je statický (Astro, vyhledávání Pagefind), česky a volitelně slovensky (`/sk/`) a anglicky (`/en/`). Data bere z `data/` přes
 `tools/export_web.py` (`npm run data`). Pět částí: **Domů** (kdo jsme, odkud, dveře do stromu, příběhů, míst a doby,
 výročí dne, vzpomínka dne), **Strom** (vějíř předků, na telefonu žebřík; karta osoby pod vějířem), **Příběhy** (rodové
 příběhy, Vzpomínky, Doby a události, Jak se žilo, Zajímavosti, Jména), **Místa** (mapa obcí s rody a sňatky, stránka obce s domy
@@ -23,7 +23,7 @@ Vzhled, pravidla a co kde je: `web/RUNBOOK.md`.
 | `npm test` | testy webu (vztahy, karty, brána, Doplnit); po `npm run data && npm run build` |
 | `npm run doplneni` | stáhne nové příspěvky ze schránky Doplnit do `dokumenty/<datum>_doplneni/` (`-- --zpracovano <id>` po zapracování) |
 | `npm run brana-odkaz` | vytvoří odkaz pro rodinu, který přihlásí bez otázky (jen Cloudflare; postup v `web/RUNBOOK.md`) |
-| `npm run preklady` | přehled anglických textů (koncept / schváleno / zastaralé) |
+| `npm run preklady` | přehled slovenských a anglických textů (koncept / schváleno / zastaralé) |
 | `npm run nasadit-cloudflare` | data + build + nahrání na Cloudflare (výchozí) + kontrola |
 | `npm run nasadit` | data + build + nahrání na Netlify + kontrola |
 | `npm run pripravit-apache` | data + build + brána `dist/.htaccess` pro běžný hosting s Apache (nahrání přes FTP dělá uživatel) |
@@ -40,6 +40,7 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
  "kontakt": {"jmeno": "Petrovi", "email": "petr@example.cz"},
  "prihlaseni": {"uvod": "Tenhle web je jen pro rodinu.", "otazka": "Jak se jmenoval pes u babičky v Holicích?", "odpoved": ["Alík", "Alíček"]},
  "hosting": "cloudflare",
+ "jazyky": ["cs", "sk", "en"],
  "cloudflare": {"nazev": "novakovi", "web": "rodokmen"},
  "sourozenci": {"nadpis": "Petr, Eva a Jan", "text": "…", "osoby": [1, "eva", "jan"]},
  "obrazek_uvod": "holice_1905",
@@ -61,6 +62,11 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   Je to lehká ochrana proti náhodným návštěvníkům, ne bankovní zabezpečení – citlivé věci na web nepatří.
 - `uvod`: `nadpis` a `odstavce` ukáže úvodní stránka pod názvem webu. `uvod.foto` = klíč obrázku ve `vyrezy/` (ulož přes
   `vyrez.py`), na úvodu jen tehdy, když není `obrazek_uvod`; `foto_popis` je jeho popisek.
+- **Jazyky webu** (`jazyky`): čeština je vždy, `sk` a `en` přidej, když je v rodině kdo čte. Zeptej se při prvním nastavení
+  webu; bez `jazyky` je web česky a anglicky. Popisky, příbuzenská slova a data přeloží web sám. Dlouhé texty
+  (příběhy, zajímavosti, vzpomínky, jména, doby, pozadí obcí) přelož do `web/preklady/` jako `*.sk.md` a `*.sk.json`, stejně
+  jako anglické `*.en.*` (web/RUNBOOK.md → Překlady); co přeložené není, ukáže se česky s poznámkou. Slovenský překlad piš
+  přirozeně slovensky, jména osob nech, jak jsou v datech. Uprav-li se čeština, uprav i překlad.
 - `odpoved` může být seznam (víc správných odpovědí, třeba pro různé větve rodiny).
 - `hosting`: `cloudflare` (výchozí), `netlify`, `server` (Docker/CapRover) nebo `apache`. Schránka Doplnit a odkaz pro
   rodinu potřebují bránu Cloudflare; jinde se tlačítko Doplnit skryje.
@@ -68,7 +74,8 @@ Náhled spouštěj na pozadí a uživateli pošli odkaz. Vzhled si ověř sám (
   („jedna z nás tří“). Bez něj je kořenem jen výchozí osoba.
 - `obrazek_uvod`: klíč obrázku v `web/src/data/doby.json` → `obrazky` (stará pohlednice nebo fotka obce, soubor ve
   `web/public/doby/`, s autorem a licencí). Bez něj je úvod bez obrázku. Stejný obrázek zmenšený na 798 × 498 px jako
-  `web/public/dvere/pohlednice.webp` ukáže i přihlašovací stránka.
+  `web/public/dvere/pohlednice.webp` leží na obálce přihlašovací stránky; bez něj je na ní jen vějíř předků. Obrázek vidí
+  každý ještě před přihlášením, proto jen obec nebo řemeslo, nikdy rodinu.
 - `obrazek_uvod_tady`: červený rámeček „Tady“ na tom obrázku, kde je místo rodiny: `[x0, y0, x1, y1]` jako zlomky
   šířky a výšky (levý horní a pravý dolní roh). Bez něj se rámeček nekreslí.
 - `mapa`: dva kraje pro přepínač na mapě (B = hlavní, D = druhý; ostatní obce „Další místa“), u obcí kraj, posun popisku

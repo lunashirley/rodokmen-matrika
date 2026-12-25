@@ -63,8 +63,6 @@ export default {
   'thanks.text': 'We have it. It goes on the site once we have been through it.',
   'thanks.back': 'Back to the page',
 
-  'lang.other_code': 'CZ',
-  'lang.other_label': 'Česky',
 
 
   'notfound.title': 'Page not found',

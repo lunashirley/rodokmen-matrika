@@ -1,0 +1,70 @@
+{
+  "uvod": {
+    "stav": "ok",
+    "nadpis": "Mená a kraje",
+    "uvod": [
+      "Ukážka: vymyslená rodina. V skutočnom projekte patrí každý údaj k zdroju."
+    ],
+    "jak_cist": "Odkiaľ priezvisko pochádza a kde žije dnes.",
+    "zdroj": "1kbo1qo8e6w"
+  },
+  "regiony": {
+    "pardubicko": {
+      "stav": "ok",
+      "nazev": "Pardubicko",
+      "podtitul": "Holice a okolie",
+      "facety": [
+        {
+          "titulek": "Ako žili",
+          "text": "Remeselníci a sedliaci na panstve Pardubice."
+        }
+      ],
+      "zdroj": "1gf9vuz0w1o"
+    },
+    "chrudimsko": {
+      "stav": "ok",
+      "nazev": "Chrudimsko",
+      "podtitul": "Chrudim, Slatiňany, Luže",
+      "facety": [
+        {
+          "titulek": "Ako žili",
+          "text": "Tkáči, mlynári a hrnčiari."
+        }
+      ],
+      "zdroj": "1dc03c4y7h7"
+    }
+  },
+  "prijmeni": {
+    "novak": {
+      "stav": "ok",
+      "typ": "puvod",
+      "vyznam": "Nový človek v obci, prisťahovalec.",
+      "dnes": "Najčastejšie české priezvisko.",
+      "nejstarsi": "kováč v Ostřetíne, asi 1665",
+      "zdroj": "0l841q5k62u"
+    },
+    "kucera": {
+      "stav": "ok",
+      "typ": "prezdivka",
+      "vyznam": "Podľa kučeravých vlasov.",
+      "nejstarsi": "mlynár v Slatiňanoch",
+      "zdroj": "1qumlsdec43"
+    }
+  },
+  "slovnik": {
+    "stav": "ok",
+    "titulek": "Slovníček",
+    "uvod": "Staré výrazy z matrík.",
+    "slova": [
+      [
+        "podruh",
+        "nájomník bez vlastného domu"
+      ],
+      [
+        "domkář",
+        "majiteľ chalupy bez polí"
+      ]
+    ],
+    "zdroj": "0g424nmppbb"
+  }
+}

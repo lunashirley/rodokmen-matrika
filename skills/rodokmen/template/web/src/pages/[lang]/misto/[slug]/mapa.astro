@@ -1,0 +1,11 @@
+---
+import MapaView from '../../../../views/MapaView.astro';
+import { mapSlugs } from '../../../../lib/house-map';
+import { langPaths } from '../../../../lib/lang-paths';
+import type { Lang } from '../../../../i18n';
+
+export const getStaticPaths = () => langPaths(mapSlugs().map((slug) => ({ params: { slug } })));
+const lang = Astro.params.lang as Lang;
+const { slug } = Astro.params;
+---
+<MapaView lang={lang} slug={slug!} />

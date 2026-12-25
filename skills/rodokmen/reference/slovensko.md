@@ -2,7 +2,7 @@
 
 Čti, když má rodina kořeny na Slovensku. Čtení písma a obecná metodika platí stejně (`matriky.md`, `metodika.md`), jiné jsou
 prameny, zákon, jazyk i úřední místa. Adresy ověřené 12/2026. Co je označené *(neověřeno)*, řekni uživateli s výhradou.
-Píše-li uživatel slovensky, odpovídej slovensky; data a web zůstávají česky.
+Píše-li uživatel slovensky, odpovídej slovensky a nabídni web i ve slovenštině (`web.md` → Jazyky webu). Data zůstávají česky, nástroje v nich čtou české obraty.
 
 **Oddíly:** Cesta krok za krokem · Matriky · Sčítání a soupisy · Pastýři, ovčáci a čeleď · Zákon a žádosti · Uherské
 civilní matriky · Slovníček · Jména a pravopis · Postavení · Pasti · Hroby, vojáci, vystěhovalci

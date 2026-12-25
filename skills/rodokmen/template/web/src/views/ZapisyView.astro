@@ -3,6 +3,7 @@
 // filters by line, place, person, kind and century, and the "Pásek zápisů" above: one mark per entry stacked by
 // year (shape = kind, colour = line); dragging across it narrows the list to those years. A row opens the record
 // drawer (its template is fetched from /zapis/<key>/); without JS it is a plain link to that page.
+import { lineIn } from '../lib/translations';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import SubNav from '../components/SubNav.astro';
@@ -15,7 +16,7 @@ import { placeName } from '../lib/places';
 import { dateWords } from '../lib/dates';
 import { plainHtml } from '../lib/plain';
 import { link } from '../lib/links';
-import { useT, type Key, type Lang } from '../i18n';
+import { pick, useT, type Key, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,17 +24,17 @@ const t = useT(lang);
 const cz = lang === 'cs' ? undefined : 'cs';
 const rows = REC_ROWS;
 const strip = yearStrip(rows);
-const lines = [...new Set(rows.flatMap((r) => r.lines))].sort().map((k) => lineOf(k)).filter((l) => !!l);
+const lines = [...new Set(rows.flatMap((r) => r.lines))].sort().map((k) => lineOf(k)).filter((l) => !!l).map((l) => lineIn(l, lang));
 const places = [...new Set(rows.map((r) => r.r.place).filter((p): p is string => !!p))].map((s) => ({ s, name: placeName(s) || s })).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 const people = [...new Set(rows.flatMap((r) => r.people))].map((s) => who(s)!).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 const centuries = [...new Set(rows.map((r) => r.century).filter((c): c is number => !!c))].sort();
 const KINDS = RECORD_KINDS.filter((k) => site.records.some((r) => r.kind === k));
 const archives = [...new Set(site.records.map((r) => r.source?.archive).filter((a): a is string => !!a))];
-// "z digitalizovaných matrik Zemského archivu v Opavě a …": archive names in the genitive (Czech only)
+// "z digitalizovaných matrik Zemského archivu v Opavě a …": archive names in the genitive (Czech, and Slovak sentences around the Czech names)
 const genitive = (a: string) => a.replace(/^((?:\S+[ýí] )*)([Aa])rchiv(?= |$)/, (_, adj: string, x: string) =>
   adj.replace(/ý /g, 'ého ').replace(/í /g, 'ího ') + x + 'rchivu');
-const names = lang === 'cs' ? archives.map(genitive) : archives.map((a) => `the ${a}`);
-const archiveList = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${lang === 'cs' ? 'a' : 'and'} ${names.at(-1)}` : names.join('');
+const names = lang === 'en' ? archives.map((a) => `the ${a}`) : archives.map(genitive);
+const archiveList = names.length > 1 ? `${names.slice(0, -1).join(', ')} ${pick(lang, { cs: 'a', sk: 'a', en: 'and' })} ${names.at(-1)}` : names.join('');
 const pct = (x: number) => ((x / strip.W) * 100).toFixed(2);
 const rowsN = Math.max(...strip.marks.map((m) => m.level + 1), 1);
 // Static site: the build date is the date this list went live (show when the page was updated).
@@ -62,7 +63,7 @@ const updated = dateWords({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.
     </figure>
 
     <form class="filters" data-filter-for="rec-list" hidden>
-      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l!.k} lang={cz}>{l!.name}</option>)}</select></label>
+      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l.k} lang={l.cz ? 'cs' : undefined}>{l.name}</option>)}</select></label>
       <label>{t('filter.place')}<select data-f="place"><option value="">{t('filter.all')}</option>{places.map((p) => <option value={p.s}>{p.name}</option>)}</select></label>
       <label>{t('filter.person')}<select data-f="people"><option value="">{t('filter.all')}</option>{people.map((w) => <option value={w.slug}>{w.name}</option>)}</select></label>
       <label>{t('filter.kind')}<select data-f="kind"><option value="">{t('filter.all')}</option>{KINDS.map((k) => <option value={k}>{t(`rec.kind_${k}` as Key)}</option>)}</select></label>

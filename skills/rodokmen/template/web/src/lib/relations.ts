@@ -3,6 +3,8 @@
 //
 // Result is a structured Relation; words in Czech and English come from src/i18n/relations.ts.
 
+import type { Lang } from '../i18n/langs.ts';
+
 export type Sex = 'M' | 'F';
 
 export interface GraphNode {
@@ -175,8 +177,9 @@ export function shared(graph: FamilyGraph, viewers: string[], target: string): R
 
 /** A word one viewer uses for one relative instead of the rule (osoby.py OSLOVENI, export relationWords):
  *  one viewer calls a stepfather "otec" and the birth father "biologický otec". Only that viewer, never the siblings. */
-export interface RelationWordOverride { viewer: string; target: string; cs: string; en: string }
-export function overrideWord(list: RelationWordOverride[], viewer: string, target: string, lang: 'cs' | 'en'): string | null {
+export interface RelationWordOverride { viewer: string; target: string; cs: string; sk?: string; en: string }
+export function overrideWord(list: RelationWordOverride[], viewer: string, target: string, lang: Lang): string | null {
   if (viewer === 'nobody') return null;
-  return list.find((o) => o.viewer === viewer && o.target === target)?.[lang] ?? null;
+  const o = list.find((x) => x.viewer === viewer && x.target === target);
+  return o ? o[lang] ?? o.cs : null;
 }

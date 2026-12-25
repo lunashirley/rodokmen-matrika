@@ -1,0 +1,11 @@
+---
+import DobaView from '../../../views/DobaView.astro';
+import { ERAS } from '../../../lib/eras';
+import { langPaths } from '../../../lib/lang-paths';
+import type { Lang } from '../../../i18n';
+
+export const getStaticPaths = () => langPaths(ERAS.map((era) => ({ params: { id: era.id }, props: { era } })));
+const lang = Astro.params.lang as Lang;
+const { era } = Astro.props;
+---
+<DobaView lang={lang} era={era} />

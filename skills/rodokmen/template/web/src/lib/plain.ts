@@ -2,7 +2,7 @@
 // no "čp.", "*", "†" or "×" in reading text, "(?)" becomes a dotted "?" that explains itself.
 // Output is HTML (escaped first), for set:html. Data text stays Czech; only the substituted words follow the
 // page language.
-import type { Lang } from '../i18n/index.ts';
+import type { Lang } from '../i18n/langs.ts';
 
 const CZ_MONTHS = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const NBSP = String.fromCharCode(0xa0);
@@ -13,7 +13,7 @@ export const esc = (s: unknown) =>
 /** An uncertain reading (art review item 8): the word itself gets a dotted underline and the tap popover, instead of
  *  a raised "?" that read as a typo. `inner` is HTML (escaped text). */
 export function unsureHtml(inner: string, lang: Lang): string {
-  const tip = lang === 'cs' ? 'nejisté čtení' : 'hard to read';
+  const tip = { cs: 'nejisté čtení', sk: 'neisté čítanie', en: 'hard to read' }[lang];
   return `<abbr class="unsure" tabindex="0" role="button" title="${tip}" data-tip="${tip}">${inner}</abbr>`;
 }
 const UNSURE_WORD = /([\p{L}\p{N}][\p{L}\p{N}.…’'-]*)\s*\(\?\)/gu;   // "Loha…ka (?)": the word as written
@@ -41,7 +41,7 @@ export function plainHtml(text: string | null | undefined, lang: Lang): string {
  *  rewrites above ("asi 1925" → "kolem roku 1925", dates in words) are for research notes, never for a quotation. */
 export function memoryQuote(text: string, verbatim: boolean, quoteLang: Lang, lang: Lang): string {
   if (!verbatim) return plainHtml(text, lang);
-  return esc(quoteLang === 'cs' ? `„${text}“` : `“${text}”`).replace(UNSURE_WORD, (_, w) => unsureHtml(w, lang));
+  return esc(quoteLang === 'en' ? `“${text}”` : `„${text}“`).replace(UNSURE_WORD, (_, w) => unsureHtml(w, lang));
 }
 
 /** Same, without markup: for title attributes and alt texts. */

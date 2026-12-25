@@ -51,6 +51,11 @@
   ]
  },
  "hosting": "cloudflare",
+ "jazyky": [
+  "cs",
+  "sk",
+  "en"
+ ],
  "mapa": {
   "kraje": {
    "B": "Pardubicko",

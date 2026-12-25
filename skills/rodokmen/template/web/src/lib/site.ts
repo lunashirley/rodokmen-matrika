@@ -151,7 +151,7 @@ export interface Site {
   siblings: { ref: { k: string; s: string } }[];
   people: Record<string, Person>;
   living: Record<string, Living>;
-  relationWords?: { viewer: string; target: string; cs: string; en: string }[];   // osoby.py OSLOVENI
+  relationWords?: { viewer: string; target: string; cs: string; sk?: string; en: string }[];   // osoby.py OSLOVENI
   records: RecordEntry[];
   lines: Record<string, { k: number; slug: string; name: string; desc?: string; root?: string }>;
   places: { slug: string; name: string }[];
@@ -171,7 +171,7 @@ export interface Site {
     events?: LifeEventRule[];   // big events a life went through (lib/lived-core.ts matches them)
   };
   changes?: Change[];
-  novinky?: Record<string, { cs?: string; en?: string }>;   // data/novinky.json: one note per day, optional
+  novinky?: Record<string, { cs?: string; sk?: string; en?: string }>;   // data/novinky.json: one note per day, optional
   names: {
     nadpis?: string; uvod?: string[]; jak_cist?: string; zdroje?: string[];
     regiony: { id: string; nazev: string; podtitul?: string; obce?: string[]; facety?: { titulek: string; text: string }[] }[];

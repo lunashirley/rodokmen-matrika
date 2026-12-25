@@ -1,13 +1,13 @@
 ---
 // The search form and its results. Used in the header's search dialog and on /hledat/. src/scripts/search.ts loads the Pagefind index on
 // the first keystroke; the words it needs travel as data attributes, so the script carries no text.
-import { useT, type Lang } from '../i18n';
+import { href, useT, type Lang } from '../i18n';
 
 interface Props { lang: Lang; id: string; autofocus?: boolean }
 const { lang, id, autofocus = false } = Astro.props;
 const t = useT(lang);
 ---
-<form class="sx" role="search" action={lang === 'en' ? '/en/hledat/' : '/hledat/'} method="get" data-search
+<form class="sx" role="search" action={href(lang, '/hledat/')} method="get" data-search
   data-g-person={t('search.g_person')} data-g-story={t('search.g_story')} data-g-place={t('search.g_place')} data-g-record={t('search.g_record')} data-g-question={t('search.g_question')}
   data-none={t('search.none')} data-near={t('search.near')} data-all={t('search.all')} data-cut={t('search.cut')} data-dev={t('search.dev')}>
   <label class="sr" for={id}>{t('search.label')}</label>

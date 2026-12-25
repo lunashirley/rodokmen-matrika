@@ -8,7 +8,7 @@ import { overrideWord, shared, type Relation, type Sex } from './relations.ts';
 import { relationLong, relationWord, oneOfRoots } from '../i18n/relations';
 import { yearsShort } from './dates';
 import { clipOf, printSet, printSrc } from './clips';
-import type { Lang } from '../i18n';
+import { pick, type Lang } from '../i18n';
 
 export const graph = buildGraph(site);
 export const records = new Map<string, RecordEntry>(site.records.map((r) => [r.key, r]));
@@ -61,7 +61,7 @@ export function yearsOf(w: Who, lang: Lang, guesses = true): string {
   if (w.liv) {
     if (w.liv.died) return w.liv.years;              // a late partner (PARTNERI): "1927–2010"
     const y = w.liv.years.match(/\d{4}/)?.[0];     // living[].years is "* 1976" or "asi 1988": year only
-    if (y) return `${lang === 'cs' ? 'nar.' : 'b.'} ${y}`;
+    if (y) return `${pick(lang, { cs: 'nar.', sk: 'nar.', en: 'b.' })} ${y}`;
   }
   return '';
 }
@@ -163,7 +163,7 @@ export function relationText(viewerId: string, target: string, lang: Lang): [str
     const forThree = shared(graph, ROOTS, target);
     if (forThree) {
       const word = relationWord(forThree, w.sex, lang);
-      long = lang === 'cs' ? `Není tvůj předek. Pro nás: ${word}.` : `Not your ancestor. For us: ${word}.`;
+      long = pick(lang, { cs: `Není tvůj předek. Pro nás: ${word}.`, sk: `Nie je tvoj predok. Pre nás: ${word}.`, en: `Not your ancestor. For us: ${word}.` });
     }
   }
   return [short, long];
@@ -204,7 +204,16 @@ export function addMemRel(rel: ReturnType<typeof relationMap>, tellers: string[]
 }
 
 /** "tři" / "three" for the root siblings; a digit from six up. */
-export const rootsWord = (lang: Lang) => (lang === 'cs' ? { 2: 'dva', 3: 'tři', 4: 'čtyři', 5: 'pět' } : { 2: 'two', 3: 'three', 4: 'four', 5: 'five' } as Record<number, string>)[ROOTS.length as 2] ?? String(ROOTS.length);
+export const rootsWord = (lang: Lang) => {
+  // Slovak counts a group with a man in it differently from a group of women only.
+  const women = ROOTS.every((r) => who(r)?.sex === 'F');
+  const words: Record<number, string> = pick(lang, {
+    cs: { 2: 'dva', 3: 'tři', 4: 'čtyři', 5: 'pět' },
+    sk: women ? { 2: 'dve', 3: 'tri', 4: 'štyri', 5: 'päť' } : { 2: 'dvaja', 3: 'traja', 4: 'štyria', 5: 'piati' },
+    en: { 2: 'two', 3: 'three', 4: 'four', 5: 'five' },
+  });
+  return words[ROOTS.length] ?? String(ROOTS.length);
+};
 
 /** Steps from the viewer to target for "Cesta k tobě": [{slug, label}], viewer first. Empty if not connected. */
 export function pathSteps(viewerId: string, target: string, lang: Lang): { slug: string | null; label: string }[] {
@@ -219,7 +228,7 @@ export function pathSteps(viewerId: string, target: string, lang: Lang): { slug:
   }
   if (chain.length < 2) return [];
   const first = viewerId === 'nobody'
-    ? { slug: null, label: ROOTS.length === 1 ? who(ROOTS[0])?.called ?? '' : `${lang === 'cs' ? 'vy' : 'you'} ${rootsWord(lang)}` }
+    ? { slug: null, label: ROOTS.length === 1 ? who(ROOTS[0])?.called ?? '' : `${pick(lang, { cs: 'vy', sk: 'vy', en: 'you' })} ${rootsWord(lang)}` }
     : { slug: chain[0], label: who(chain[0])?.called ?? '' };
   return [first, ...chain.slice(1).map((s) => ({ slug: s, label: `${relationText(viewerId, s, lang)?.[0] ?? ''} ${who(s)?.called ?? ''}`.trim() }))];
 }

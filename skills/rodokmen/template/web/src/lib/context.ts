@@ -1,7 +1,7 @@
 // Background a reader would otherwise have to look up (data/kontext.json): what a village was like in our people's
 // time, shown under the village name, and what an occupation meant, shown under a person's summary (on the person
-// page and on the tree card alike, both through PersonSummary). One short sourced paragraph; English from
-// preklady/kontext.en.json, else the Czech with lang="cs".
+// page and on the tree card alike, both through PersonSummary). One short sourced paragraph; translations from
+// preklady/kontext.<lang>.json, else the Czech with lang="cs".
 import { site, type ContextText } from './site';
 import { localized } from './translations';
 import type { Lang } from '../i18n';
@@ -50,7 +50,7 @@ export function livedLines(slug: string, lang: Lang): { lines: LivedLine[]; sour
     const l = localized(`context:event:${rule.id}`, { textM: rule.textM, textF: rule.textF }, lang);
     const ev = EVENTS.find((e) => e.d === rule.card);
     const href = ev ? `${link.era(lang, ev.era)}#u-${ev.n}` : link.era(lang, Number(rule.date.slice(0, 4)));
-    const s = sentence(p.sex === 'F' ? l.textF : l.textM, age, about, l.cz || lang === 'cs' ? 'asi' : 'about');
+    const s = sentence(p.sex === 'F' ? l.textF : l.textM, age, about, l.cz || lang !== 'en' ? 'asi' : 'about');
     return { ...s, href, cz: l.cz, draft: l.draft };
   });
   const seen = new Set<string>();

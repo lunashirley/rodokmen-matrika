@@ -1,0 +1,67 @@
+{
+  "nazev": {
+    "stav": "ok",
+    "nazev": "Rodokmeň Novákovcov",
+    "zdroj": "1rmcf9ahpmp"
+  },
+  "uvod": {
+    "stav": "ok",
+    "nadpis": "Kováči z Holíc a sedem ďalších rodov",
+    "odstavce": [
+      "V roku 1786 sa mladý kováč Václav Novák z Ostřetína priženil do kováčne v Holiciach, do domu č. 112. On aj jeho potomkovia v nej podkúvali kone ďalších 158 rokov, päť generácií za sebou.",
+      "Okrem Novákovcov tu nájdete mlynárov zo Slatiňan, súkenníkov z Vysokého Mýta aj hrnčiarov z Luže. Je tu desať generácií predkov až ku kováčovi Jakubovi, narodenému okolo roku 1665. Doložené údaje majú odkaz na zápis v matrike."
+    ],
+    "foto_popis": "Kováč pri práci, pohľadnica z Bretónska okolo roku 1910. Ilustračná snímka k vymyslenej rodine.",
+    "zdroj": "00lnycawsml"
+  },
+  "rody": {
+    "8": {
+      "stav": "ok",
+      "name": "Novákovci",
+      "desc": "Kováči z Ostřetína a Holíc: kováčňa v Holiciach v dome č. 112 prechádzala z otca na syna od roku 1786.",
+      "zdroj": "1gxlbrd9p37"
+    },
+    "9": {
+      "stav": "ok",
+      "name": "Pokorní",
+      "desc": "Sedliaci z Dolnej Rovne, gazdovstvo č. 7.",
+      "zdroj": "252pauncii3"
+    },
+    "10": {
+      "stav": "ok",
+      "name": "Královci",
+      "desc": "Roľníci z Holíc, dom č. 41.",
+      "zdroj": "0nns00zekqn"
+    },
+    "11": {
+      "stav": "ok",
+      "name": "Hrubí",
+      "desc": "Súkenníci z Vysokého Mýta: majstri cechu, dom č. 260 na predmestí.",
+      "zdroj": "19nqrpko52y"
+    },
+    "12": {
+      "stav": "ok",
+      "name": "Dvořákovci",
+      "desc": "Tkáči z Chrudimi, od konca 19. storočia železničiari.",
+      "zdroj": "1ee914l9okj"
+    },
+    "13": {
+      "stav": "ok",
+      "name": "Kučerovci",
+      "desc": "Mlynári v Slatiňanoch: mlyn č. 5 v rode cez päť generácií.",
+      "zdroj": "09hhbqvj3iy"
+    },
+    "14": {
+      "stav": "ok",
+      "name": "Šimkovci",
+      "desc": "Stolári z Chrudimi, dielňa v dome č. 77.",
+      "zdroj": "1221lr24d00"
+    },
+    "15": {
+      "stav": "ok",
+      "name": "Vondráčkovci",
+      "desc": "Hrnčiari z Luže, dom č. 88 pod pútnickým kostolom na Chlumku.",
+      "zdroj": "27hm2lm4dzh"
+    }
+  }
+}

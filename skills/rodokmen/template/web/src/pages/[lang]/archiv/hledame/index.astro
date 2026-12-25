@@ -1,0 +1,9 @@
+---
+import HledameView from '../../../../views/HledameView.astro';
+import { langPaths } from '../../../../lib/lang-paths';
+import type { Lang } from '../../../../i18n';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+---
+<HledameView lang={lang} />

@@ -21,7 +21,7 @@ rodokmenu (230 předků, 92 sezení) a změny míří hlavně na tři věci:
 | Velký projekt | sezení navazují přes `STAV.md`, velká kola s pomocníky | navíc víc sezení vedle sebe: role, předávání, validační kola, mapa mezer |
 | Prameny | matriky, noviny, gruntovní knihy, policejní přihlášky a další | navíc staré mapy, letecké snímky, jmenný index PM Genealogie, databáze padlých; přesnější postup pro skici, RÚIAN a hroby |
 | Data | osoby, zápisy, místa, příběh | navíc vzpomínky, domy, časová osa, kontext, příjmení, žijící příbuzní |
-| Web | úvodní stránka s ukázkou všeho a podstránky | pět částí, „Kdo jsi?“, Doplnit, anglická verze, zápisy s klikacími slovy na snímku |
+| Web | úvodní stránka s ukázkou všeho a podstránky | pět částí, „Kdo jsi?“, Doplnit, slovenská a anglická verze, zápisy s klikacími slovy na snímku |
 | Kniha | není | tištěná rodinná kniha (PDF A4) |
 | Žijící lidé | pravidla v návodu, ochrana při exportu do GEDCOM | navíc je hlídá kontrola dat a stavba webu, i když u člověka chybí poznámka „Žijící“ |
 | Nasazení | Cloudflare, Netlify, Apache, vlastní server | na Cloudflare brána jako Worker se schránkou Doplnit; ostatní zůstávají |
@@ -121,8 +121,8 @@ Web i kniha fungují s původními daty; každý nový soubor jen přidá část
 
 ## Web: pět částí místo jedné dlouhé stránky
 Původní web dával všechno na úvodní stránku (příběh, zajímavosti, mapa, rody, vějíř) a k tomu seznamy, karty
-a výzkumný deník. Matrika je postavená jako kniha k prohlížení: **Domů, Strom, Příběhy, Místa a Archiv**, česky
-i anglicky (`/en/`). Výzkumný deník na web nejde, protože jmenuje i cizí lidi. Návod: `reference/web.md`.
+a výzkumný deník. Matrika je postavená jako kniha k prohlížení: **Domů, Strom, Příběhy, Místa a Archiv**, česky,
+slovensky (`/sk/`) a anglicky (`/en/`). Výzkumný deník na web nejde, protože jmenuje i cizí lidi. Návod: `reference/web.md`.
 
 | Část | Co tam je |
 |---|---|
@@ -197,4 +197,4 @@ jen bez Doplnit a odkazu pro rodinu.
 
 Upravené jsou `export_web.py`, `kontrola.py` (hlídá vzpomínky, id domů, citlivá slova v dalších příbězích,
 opisy jako doklad), `novy_projekt.py` a `verze.py` (hlídá nové verze tohoto forku). Ve webu přibyly skripty
-`npm run doplneni`, `brana-odkaz` (odkaz pro rodinu bez otázky) a `preklady` (stav anglických textů).
+`npm run doplneni`, `brana-odkaz` (odkaz pro rodinu bez otázky) a `preklady` (stav slovenských a anglických textů).

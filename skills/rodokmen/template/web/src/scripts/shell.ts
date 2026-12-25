@@ -3,7 +3,7 @@
 //   ft-viewer viewer id from site.viewers, absent = "Jen se dívám"
 //   ft-nudge  "seen" once the first-visit hint was shown
 // The head script in Base.astro applies the viewer before the first paint; this file handles changes.
-// Language needs no storage: it is in the URL (/en/…), and every link keeps it. One theme only (day, no toggle).
+// Language needs no storage: it is in the URL (/sk/…, /en/…), and every link keeps it. One theme only (day, no toggle).
 
 import { whenShown } from './shown';
 
@@ -20,6 +20,17 @@ const store = {
   },
 };
 const root = document.documentElement;
+
+/* ---------------------------------------------------------------- language menu (only with three languages) */
+const langMenu = document.querySelector<HTMLDetailsElement>('.lang-menu');
+if (langMenu) {
+  document.addEventListener('click', (e) => { if (!langMenu.contains(e.target as Node)) langMenu.open = false; });
+  document.addEventListener('keydown', ({ key: pressed }) => {
+    if (pressed !== 'Escape' || !langMenu.open) return;
+    langMenu.open = false;
+    langMenu.querySelector('summary')?.focus();
+  });
+}
 
 /* ---------------------------------------------------------------- viewer ("Kdo jsi?") */
 const picker = document.getElementById('picker') as HTMLDialogElement | null;

@@ -3,6 +3,8 @@
 // "Odeslat", and lists the titles still waiting to be sorted (/doplnit/cekaji.json from the gate).
 const NAME_OK = /\.(jpe?g|png|hei[cf]|pdf)$/i;
 const TYPE_OK = /^(image\/(jpeg|png|hei[cf])|application\/pdf)$/;
+const LOCALES = { cs: 'cs-CZ', sk: 'sk-SK', en: 'en-GB' };
+const LANG_PREFIX = /^\/(sk|en)(?=\/)/;
 const PAGE_PATH = /^\/(osoba|misto)\/[a-z0-9-]+\/$/;
 const MB = 1024 * 1024;
 
@@ -107,10 +109,10 @@ interface Waiting { id: string; prislo: string; od: string; tyka_se: string; str
 const list = document.querySelector<HTMLUListElement>('.dop-list');
 if (list) {
   const d = list.dataset;
-  const lang = d.lang === 'en' ? 'en' : 'cs';
+  const lang = d.lang === 'sk' || d.lang === 'en' ? d.lang : 'cs';
   const forms = JSON.parse(d.files ?? '{}') as Record<string, string>;
   const rules = new Intl.PluralRules(lang);
-  const day = new Intl.DateTimeFormat(lang === 'cs' ? 'cs-CZ' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Prague' });
+  const day = new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'long', timeZone: 'Europe/Prague' });
   const row = (cls: string, msg: string) => { const li = document.createElement('li'); li.className = cls; li.textContent = msg; return li; };
 
   const item = (w: Waiting) => {
@@ -120,10 +122,10 @@ if (list) {
     av.className = me ? 'dl-av me' : 'dl-av';
     av.setAttribute('aria-hidden', 'true');
     av.textContent = me?.initial ?? '?';
-    const head = document.createElement(PAGE_PATH.test(w.stranka.replace(/^\/en(?=\/)/, '')) ? 'a' : 'span');
+    const head = document.createElement(PAGE_PATH.test(w.stranka.replace(LANG_PREFIX, '')) ? 'a' : 'span');
     head.className = 'dl-about';
     head.textContent = w.tyka_se || d.aboutNone || '';
-    if (head instanceof HTMLAnchorElement) head.href = (d.prefix ?? '') + w.stranka.replace(/^\/en(?=\/)/, '');
+    if (head instanceof HTMLAnchorElement) head.href = (d.prefix ?? '') + w.stranka.replace(LANG_PREFIX, '');
     const parts = [me ? (me.sex === 'M' ? d.sentM : d.sentF)!.replace('{name}', me.name) : d.sentNone ?? ''];
     if (w.soubory > 0) parts.push((forms[rules.select(w.soubory)] ?? forms.other ?? '{n}').replace('{n}', String(w.soubory)));
     const meta = document.createElement('span');

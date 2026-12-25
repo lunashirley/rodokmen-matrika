@@ -77,7 +77,7 @@ Po každých ~10–15 výzkumných kolech, jen nad změnami od poslední validac
 - znovu přečti uložené výřezy se zvětšením a kontrastem (bez nových snímků) – opravilo to tři příjmení;
 - zpráva: **Čisté / Opraveno (commit) / K rozhodnutí uživatele** (doporučení a levná rozhodující kontrola) /
   **Předáno dál**. Validátor jasné chyby opraví, sporné nechá uživateli. „Beze změny stavu“ je platný výsledek.
-- Po každé změně stavu zkontroluj závislé texty: příběhy, hypotézy, řady majitelů domů, karty příjmení, anglické texty.
+- Po každé změně stavu zkontroluj závislé texty: příběhy, hypotézy, řady majitelů domů, karty příjmení, slovenské a anglické texty.
 - Jeden chybný údaj písaře zápis neruší (jinak jmenovaná matka, nepravděpodobný věk): ztotožnění nech `prob`,
   napiš jeho cenu (matce by bylo 46) a levnou rozhodující kontrolu.
 - Opakovaně užitečné kontrolní skripty patří do `tools/`, ne do `pracovni/`.

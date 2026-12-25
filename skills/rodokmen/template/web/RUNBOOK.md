@@ -31,8 +31,8 @@ kontrola čte `dist/`, takže nejdřív sestav: `npm run data && npm run build &
 
 | Co | Kde |
 |---|---|
-| Stránky (tenké, jedna na jazyk) | `src/pages/` (česky) a `src/pages/en/` (anglicky, stejné části adresy) |
-| Obsah stránek společný oběma jazykům | `src/views/` |
+| Stránky (tenké, jedna na jazyk) | `src/pages/` (česky) a `src/pages/[lang]/` (slovensky a anglicky, stejné části adresy; které jazyky se sestaví, říká `jazyky` v `../data/web.json`) |
+| Obsah stránek společný všem jazykům | `src/views/` |
 | Rám: hlavička, lišta, výběr osoby | `src/layouts/Base.astro`, `src/components/` |
 | Texty rozhraní | `src/i18n/cs.ts` a `src/i18n/en.ts` (stejné klíče) |
 | Barvy, písmo, rozestupy, pohyb | `src/styles/tokens.css` (komponenty berou tokeny, nikdy přímé barvy) |
@@ -46,7 +46,7 @@ kontrola čte `dist/`, takže nejdřív sestav: `npm run data && npm run build &
 | Časová osa Doby (`/pribehy/doby/`, `?rok=1866`) | `src/views/DobyView.astro`, chování `src/scripts/doby.ts`, životy a věk `src/lib/time-core.ts` (společné), data `src/lib/time-data.ts`, styly `src/styles/doby.css` |
 | Stránky dob (`/doba/<id>/`) a jejich seznam | `src/views/DobaView.astro`; doby a jejich hranice `src/lib/eras-core.ts`, texty a události `src/lib/eras.ts` (z `doby.json` a exportu časové osy), karta události `src/components/doby/EventCard.astro` |
 | Kdo je komu kým | `src/lib/relations.ts` a `graph.ts` (z vazeb na rodiče a partnery), slova v `src/i18n/relations.ts`; texty podle návštěvníka skládá `src/lib/people.ts` a vyměňuje `ftApplyViewer` v `Base.astro` |
-| Vzpomínky rodiny (nahoře na stránce osoby, i u žijících, a seznam v Příbězích) | text v `../data/vzpominky.json` (každá vzpomínka zvlášť: o kom je, kdo ji vyprávěl, kdy, slova, kolo, ze kterého je); anglické překlady `preklady/vzpominky.en.json`; vykresluje `src/components/person/Memories.astro`. Nová vzpomínka patří sem, ne do poznámky osoby v `osoby.py`; soubor kontroluje `tools/kontrola.py` |
+| Vzpomínky rodiny (nahoře na stránce osoby, i u žijících, a seznam v Příbězích) | text v `../data/vzpominky.json` (každá vzpomínka zvlášť: o kom je, kdo ji vyprávěl, kdy, slova, kolo, ze kterého je); překlady `preklady/vzpominky.sk.json` a `.en.json`; vykresluje `src/components/person/Memories.astro`. Nová vzpomínka patří sem, ne do poznámky osoby v `osoby.py`; soubor kontroluje `tools/kontrola.py` |
 | Fotky oživené AI (jen na stránkách osob, ve „Fotky a dokumenty“) | seznam `src/data/animace.json`, pravidla viz „Oživené fotky“ níže |
 | Řádky života, zmínky, běžná řeč | `src/lib/events.ts`, `mentions.ts`, `dates.ts`, `plain.ts`, `places.ts` (sem přidej tvar obce „v …“) |
 | Všechny vnitřní odkazy | `src/lib/links.ts` |
@@ -56,7 +56,7 @@ kontrola čte `dist/`, takže nejdřív sestav: `npm run data && npm run build &
 | Archiv (`/archiv/`, `zapisy/`, `fotky/`, `hledame/`, `co-pribylo/`; starý `jak-to-vime/` vede na Zápisy) | `src/views/ArchivView.astro`, `ZapisyView.astro`, `FotkyView.astro`, `HledameView.astro`, `NovinkyView.astro` (dny skládá `src/lib/novinky.ts`); data (seznam zápisů, pás let, fotky, přehled pokrytí) `src/lib/archive.ts`; přehled pokrytí `src/components/archiv/Coverage.astro`; filtry `src/scripts/filter.ts`, pás let `src/scripts/zapisy.ts`; styly `src/styles/archiv.css` |
 | Jeden zápis (`/zapis/<klic>/`) | `src/views/ZapisView.astro`; obsah zápisu `src/components/person/RecordBody.astro` (i uvnitř `<template>` okna, `RecordTemplate.astro`). Stránky bez šablony (Domů, seznam zápisů) si ho po kliknutí načtou z této stránky. Snímek je `ScanViewer.astro` a `src/scripts/scan-viewer.ts`; zápis s označenými poli má i klikací slova (`src/lib/spots.ts`), viz „Označená pole“ |
 | Hledání | tlačítko v `src/components/SiteHeader.astro`, formulář `src/components/SearchBox.astro`, okno v `Base.astro`, stránka `/hledat/` (`src/views/HledatView.astro`), chování `src/scripts/search.ts`; index zapisuje po každém sestavení `integrations/pagefind.mjs`. Stránka se do indexu hlásí přes `data-pagefind-body` a svůj druh uvádí v `data-pagefind-meta="typ:person\|story\|place\|record"` (skupiny výsledků) |
-| Anglické verze dlouhých textů | `preklady/` (příběhy `pribeh*.en.md`, `zajimavosti.en.json`, `jmena.en.json`, `doby.en.json`, `vzpominky.en.json`); čte je `src/lib/translations.ts`, stavy a počty `src/lib/preklady-core.mjs`; poznámka na anglických stránkách `src/components/TrNote.astro`. Viz „Anglické texty“ |
+| Slovenské a anglické verze dlouhých textů | `preklady/` (příběhy `pribeh*.sk.md`, `zajimavosti.sk.json`, `jmena.sk.json`, `doby.sk.json`, `vzpominky.sk.json`, `kontext.sk.json`; anglické stejně s `.en.`); čte je `src/lib/translations.ts`, stavy a počty `src/lib/preklady-core.mjs`; poznámka na přeložených stránkách `src/components/TrNote.astro`. Viz „Překlady“ |
 | Brána rodinného přihlášení (Cloudflare) | `brana/worker.js`, společné funkce `brana/spolecne.js` (Cloudflare dovolí z hlavního souboru vyvézt jen obsluhu požadavků), testy `brana/worker.test.mjs`, nastavení `wrangler.jsonc`; převod starých adres zapisuje `integrations/redirects.mjs` do `dist/presmerovani.json`. Viz „Rodinné přihlášení“ |
 | Doplnit (vzpomínka, fotka nebo oprava od rodiny) | (+) v `src/components/SiteHeader.astro` otevře `/doplnit/`: `src/views/DoplnitView.astro` (formulář a co čeká), chování `src/scripts/doplnit.ts`, poděkování `src/views/DekujemeView.astro` (`/doplnit/dekujeme/`); brána ukládá do Cloudflare KV, stahuje `scripts/doplneni.mjs`. Viz „Schránka Doplnit“ |
 | Export (mimo git, zapisuje `npm run data`) | `src/data/site.json`, `src/generated/*.md`, `public/img/`, `public/zdroje/` |
@@ -127,19 +127,20 @@ Služba umí jen S-JTSK, souřadnice proto nástroj převádí sám (ověřeno n
 výřezy. Místy jsou vidět spoje listů originálu. Ostřejší podklad (císařské otisky) potřebuje souhlas ČÚZK.
 
 Volby návštěvníka jsou v localStorage prohlížeče: `ft-viewer` (kdo si vybral „Kdo jsi?“) a `ft-nudge` (nápověda při první
-návštěvě už byla; ukáže se 1,5 s po načtení první stránky nebo při prvním posunu). Jazyk je v adrese (`/en/…`). Vzhled je
+návštěvě už byla; ukáže se 1,5 s po načtení první stránky nebo při prvním posunu). Jazyk je v adrese (`/sk/…`, `/en/…`). Vzhled je
 jen jeden, denní.
 
-## Anglické texty
+## Překlady
 
-Texty rozhraní překládá `src/i18n/en.ts`. Dlouhé texty (rodové příběhy, zajímavosti, Jména, texty dob a popisky obrázků)
-mají anglické verze v `preklady/`, psané jako návrh, který si majitel přečte.
+Texty rozhraní překládá `src/i18n/sk.ts` a `src/i18n/en.ts`, příbuzenská slova `src/i18n/relations.ts`. Dlouhé texty (rodové
+příběhy, zajímavosti, vzpomínky, Jména, pozadí obcí, texty dob a popisky obrázků) mají slovenské verze v `preklady/*.sk.*`
+a anglické v `preklady/*.en.*`, psané jako návrh, který si majitel přečte.
 
 - Každý kus má `"stav": "draft"` (příběhy `stav: draft` v hlavičce). Když ho majitel přečte a schválí, změň ho na `"ok"`.
-  Anglická stránka ukazuje „Draft translation, not checked yet.“, dokud je na ní něco ve stavu draft, a „only in Czech so
-  far“ tam, kde anglická verze chybí (ten text má `lang="cs"`).
+  Přeložená stránka ukazuje „Pracovný preklad, zatiaľ neskontrolovaný.“ (anglicky „Draft translation, not checked yet.“), dokud
+  je na ní něco ve stavu draft, a poznámku „zatím jen česky“ tam, kde překlad chybí (ten text má `lang="cs"`).
 - `"zdroj"` je otisk češtiny, ze které překlad vznikl. Když bádání češtinu změní, sestavení i `npm run preklady` text
-  uvedou jako „out of date“; uprav angličtinu a otisk obnov: `npm run preklady -- --razitko <id>` (id jsou ve výpisu,
+  uvedou jako „out of date“; uprav překlad a otisk obnov: `npm run preklady -- --razitko <id>` (id jsou ve výpisu,
   třeba `fact:nejstarsi-predek-1720`).
 - Nový český text (zajímavost, příjmení, doba, příběh) je „untranslated“, dokud do příslušného souboru nepřidáš záznam;
   `npm run preklady -- --razitko` pak dá otisk všem záznamům, které ho ještě nemají.
@@ -156,8 +157,8 @@ Cloudflare není schránka Doplnit ani rodinný odkaz, tlačítko (+) je proto s
 ## Rodinné přihlášení
 
 Na webu jsou žijící příbuzní, proto je na Cloudflare za rodinným přihlášením. `brana/worker.js` běží před každým souborem
-(`run_worker_first` ve `wrangler.jsonc`): bez správné cookie ukáže každá adresa přihlašovací stránku (česky, pod `/en/`
-anglicky). Dovnitř vedou dvě cesty, obě dají stejnou podepsanou cookie (prohlížeč ji nepřečte, platí rok): rodinná otázka,
+(`run_worker_first` ve `wrangler.jsonc`): bez správné cookie ukáže každá adresa přihlašovací stránku (česky, pod `/sk/`
+slovensky a pod `/en/` anglicky). Dovnitř vedou dvě cesty, obě dají stejnou podepsanou cookie (prohlížeč ji nepřečte, platí rok): rodinná otázka,
 nebo rodinný odkaz. `/odhlasit/` odhlásí, odkaz je v patičce (`components/SiteFooter.astro`). Staré adresy prvního webu se
 přesměrují ještě před bránou.
 
@@ -260,9 +261,9 @@ zveřejněním zrestaurované.
 | Hledání píše, že funguje jen v sestaveném webu | Běží `npm run dev`. Spusť `npm run build` a otevři náhled `web-nahled` (port 4341), nebo `npm run nahled`. |
 | Sestavení skončí s `Pagefind could not start` | Spusť `npm install` (balík `pagefind` si nese vlastní program pro Windows). |
 | Nový druh stránky chybí ve výsledcích hledání | Dej jejímu hlavnímu prvku `data-pagefind-body` a `data-pagefind-meta="typ:…"` (viz řádek Hledání výše); části, které se hledat nemají, dostanou `data-pagefind-ignore`. |
-| Sestavení hlásí u anglických textů „N out of date“ | Bádání změnilo češtinu. Uprav angličtinu v `preklady/`, pak `npm run preklady -- --razitko <id>` (viz „Anglické texty“). Mezitím se nic nerozbije, stránka ukazuje starou angličtinu jako návrh. |
+| Sestavení hlásí u překladů „N out of date“ | Bádání změnilo češtinu. Uprav překlad v `preklady/`, pak `npm run preklady -- --razitko <id>` (viz „Překlady“). Mezitím se nic nerozbije, stránka ukazuje starý překlad jako návrh. |
 | Co přibylo píše „Zatím tu nic není“ nebo zmizela data „přidáno“ | Export nepřečetl historii gitu (proč, říká jeho řádek `POZOR: data „Co přibylo“`). Spusť `npm run data` uvnitř repozitáře s nainstalovaným Gitem. |
-| Anglická stránka ukazuje češtinu | Text ještě nemá záznam v `preklady/` (`npm run preklady` ho uvádí jako untranslated). |
+| Slovenská nebo anglická stránka ukazuje češtinu | Text ještě nemá záznam v `preklady/` (`npm run preklady` ho uvádí jako untranslated). |
 | Nasazený web píše „Rodinné přihlášení ještě není nastavené“ | Chybí jedna ze tří tajných hodnot, nebo v `RODINA_OTISK` není platný otisk: `npx wrangler@4 secret list` a nastav ji (viz „Rodinné přihlášení“). |
 | Doplnit píše „Posílání doplnění zatím není zapnuté“ | Ve `wrangler.jsonc` chybí vazba `DOPLNENI`, nebo někdo smazal úložiště: `npx wrangler@4 kv namespace list`, vrať jeho id a nasaď. |
 | „Čeká na zpracování“ píše, že se seznam nenačetl | V `npm run dev` a `npm run preview` je to normální (nemají bránu, viz „Nasazení a kontrola“). Na nasazeném webu chybí vazba `DOPLNENI`, nebo je vyčerpaných 1000 výpisů KV zdarma na den (druhý den to zase jde). |

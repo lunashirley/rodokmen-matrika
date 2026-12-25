@@ -1,0 +1,118 @@
+{
+  "uvod": {
+    "stav": "ok",
+    "nadpis": "Doby, ktoré prežili",
+    "uvod": [
+      "Matriky hovoria, kedy sa kto narodil, sobášil a zomrel. Tu je to, čo sa okolo toho dialo v českých krajinách."
+    ],
+    "jak_cist": "Pri každej dobe je dole zoznam, kto z rodiny vtedy žil a koľko mal rokov (počíta sa z dátumov v strome, vek s „asi“ je len približný).",
+    "zdroj": "0ghml27gdtg"
+  },
+  "epochy": {
+    "tereziansko": {
+      "stav": "ok",
+      "nazev": "Tereziánske reformy",
+      "perex": "Mária Terézia prichádza o väčšinu Sliezska a štát začína sčítavať ľudí a domy.",
+      "text": [
+        "Po vojnách s Pruskom zostala Habsburgovcom len menšia časť Sliezska. Štát potreboval vojakov a dane, preto chcel vedieť, koľko má ľudí.",
+        "Pri súpise ľudu v roku 1770 dostali domy popisné čísla. Tie sú dodnes kľúčom k matrikám: podľa čísla domu sa dajú nájsť celé rodiny.",
+        "Školský poriadok z roku 1774 zaviedol povinnú školu pre deti od šesť do dvanásť rokov, na vidieku sa však presadzoval pomaly. Robotný patent z roku 1775 robotu obmedzil, nezrušil."
+      ],
+      "zdroj": "096teg69mpm"
+    },
+    "josefinsko": {
+      "stav": "ok",
+      "nazev": "Jozef II. a napoleonské vojny",
+      "perex": "Jozef II. ruší nevoľníctvo a povoľuje evanjelikov; matriky sa stávajú štátnou evidenciou.",
+      "text": [
+        "V roku 1781 vydal Jozef II. tolerančný patent, ktorý povolil luteránov, kalvínov a pravoslávnych, a patent, ktorý zrušil nevoľníctvo: poddaní sa smú sťahovať a ženiť bez súhlasu vrchnosti.",
+        "Od roku 1784 vedú farári matriky ako štátnu evidenciu v predpísaných stĺpcoch. Preto sú zápisy od tej doby úplnejšie a prehľadnejšie.",
+        "Napoleonské vojny priniesli odvody, ubytovanie vojsk a v roku 1805 bitku pri Slavkove. V roku 1811 štát zbankrotoval a peniaze stratili väčšinu hodnoty."
+      ],
+      "zdroj": "0r8uy6aqstg"
+    },
+    "predbrezen": {
+      "stav": "ok",
+      "nazev": "Predmarcové obdobie",
+      "perex": "Pokojné roky za Metternicha, prvá cholera a hladové roky na konci.",
+      "text": [
+        "Patent z roku 1817 nariadil nový kataster. Pri jeho meraní (v Čechách a na Morave približne 1824 až 1843) vznikli mapy stabilného katastra, na ktorých vidno domy aj polia jednotlivých hospodárov.",
+        "V rokoch 1831 a 1832 prišla do českých krajín prvý raz cholera.",
+        "Neúroda a choroba zemiakov v rokoch 1845 až 1847 priniesli drahotu a hlad."
+      ],
+      "zdroj": "2cql79vevel"
+    },
+    "robota": {
+      "stav": "ok",
+      "nazev": "Koniec roboty",
+      "perex": "Revolučný rok 1848 ruší poddanstvo a robotu; vznikajú obce, ako ich poznáme.",
+      "text": [
+        "Zákonom zo septembra 1848 sa skončilo poddanstvo a robota. Sedliaci sa stali vlastníkmi pôdy, za ktorú však platili výkupné. Domkári a podruhovia pôdu nezískali.",
+        "Od roku 1850 spravujú obce zvolení starostovia a vznikajú okresy a súdy namiesto panských úradov.",
+        "V roku 1857 prebehlo prvé sčítanie ľudu po novom, s menom a rokom narodenia každého obyvateľa."
+      ],
+      "zdroj": "0nbslgveacc"
+    },
+    "skola": {
+      "stav": "ok",
+      "nazev": "Vojna, škola a železnica",
+      "perex": "Prusko-rakúska vojna a cholera, povinná osemročná škola a prvé vlaky na vidieku.",
+      "text": [
+        "V lete 1866 prešla českými krajinami prusko-rakúska vojna a vojsko so sebou prinieslo choleru.",
+        "Ríšsky školský zákon z roku 1869 zaviedol povinnú školskú dochádzku od šesť do štrnásť rokov.",
+        "Sčítania ľudu z rokov 1869 a 1880 zapisujú obyvateľov po domoch, s dátumom a miestom narodenia. Železnica sa v tejto dobe dostáva aj do menších miest."
+      ],
+      "zdroj": "13amebppbg5"
+    },
+    "prumysl": {
+      "stav": "ok",
+      "nazev": "Továrne a cesta za more",
+      "perex": "Ľudia odchádzajú z dedín do tovární, do miest a za more.",
+      "text": [
+        "Továrne, bane a železiarne potrebujú robotníkov. Mnoho ľudí z vidieka odchádza za prácou do miest alebo do Ameriky.",
+        "Od roku 1907 volia do ríšskej rady všetci muži starší ako 24 rokov s rovnakou váhou hlasu."
+      ],
+      "zdroj": "23o8q0hy7fj"
+    },
+    "valka": {
+      "stav": "ok",
+      "nazev": "Veľká vojna",
+      "perex": "Mobilizácia, front a hlad doma.",
+      "text": [
+        "Rakúsko-Uhorsko vyhlásilo 28. júla 1914 vojnu Srbsku a v priebehu niekoľkých dní mobilizovalo mužov približne do 50 rokov.",
+        "Doma chýbajú muži, kone aj jedlo; potraviny sú na lístky. Padlých a ranených uverejňujú zoznamy strát."
+      ],
+      "zdroj": "1r6nxkgtzj1"
+    },
+    "republika": {
+      "stav": "ok",
+      "nazev": "Prvá republika",
+      "perex": "Vzniká Československo; pozemková reforma, kríza a Mníchov.",
+      "text": [
+        "28. októbra 1918 vzniklo Československo. Pozemková reforma od roku 1919 rozdelila časť veľkých statkov medzi malých hospodárov.",
+        "Hospodárska kríza po roku 1929 priniesla nezamestnanosť. Na jeseň 1938 pripadlo po mníchovskej dohode pohraničie Nemecku."
+      ],
+      "zdroj": "12yfkuoumez"
+    },
+    "valka2": {
+      "stav": "ok",
+      "nazev": "Okupácia a vojna",
+      "perex": "Protektorát, nútené práce a oslobodenie.",
+      "text": [
+        "15. marca 1939 obsadila nemecká armáda zvyšok českých krajín a vznikol Protektorát Čechy a Morava.",
+        "Mladých ľudí posielali na prácu do Ríše. Vojna sa skončila v máji 1945."
+      ],
+      "zdroj": "0y14waecnos"
+    },
+    "po": {
+      "stav": "ok",
+      "nazev": "Po vojne",
+      "perex": "Vysídlenie Nemcov, február 1948, družstvá a znárodnenie.",
+      "text": [
+        "V rokoch 1945 a 1946 bolo z Československa vysídlené väčšinové nemecké obyvateľstvo; do pohraničia sa sťahovali noví ľudia.",
+        "Po februári 1948 prevzali moc komunisti. Súkromné podniky boli znárodnené a od roku 1949 vznikali jednotné roľnícke družstvá."
+      ],
+      "zdroj": "1xiw2ltycsr"
+    }
+  }
+}

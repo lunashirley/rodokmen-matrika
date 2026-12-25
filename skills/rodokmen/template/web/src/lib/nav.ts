@@ -1,5 +1,5 @@
-// The five destinations. Paths are Czech and shared by both languages (/en/ in front for
-// English). A sixth tab is never added: new content gets a slot inside one of these.
+// The five destinations. Paths are Czech and shared by all languages (/sk/ or /en/ in
+// front). A sixth tab is never added: new content gets a slot inside one of these.
 import type { Key } from '../i18n';
 
 export type NavId = 'home' | 'tree' | 'stories' | 'places' | 'archive';

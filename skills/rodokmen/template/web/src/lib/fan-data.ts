@@ -7,6 +7,7 @@ import { joinNames } from '../i18n/relations';
 import { ROOTS, VIEWER_IDS, knownAncestors, relationText, rootsWord, who, yearsOf } from './people';
 import { createFan, type FanData, type FanPerson } from './fan-core';
 import { link } from './links';
+import { lineIn } from './translations';
 import { repeatedSlots } from './repeats';
 import { href, useT, type Key, type Lang } from '../i18n';
 
@@ -69,7 +70,7 @@ export function fanData(lang: Lang): FanData {
     lang,
     people,
     also: repeatedSlots(ppl),
-    lines: Object.values(site.lines).sort((a, b) => a.k - b.k).map((l) => ({ k: l.k, name: l.name, root: l.root ?? null })),
+    lines: Object.values(site.lines).sort((a, b) => a.k - b.k).map((l) => ({ k: l.k, name: lineIn(l, lang).name, root: l.root ?? null })),
     words,
     rel,
     // Whose ancestors are the viewer's own: their k when they are in the fan (depth 0), else the sibling whose

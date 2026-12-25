@@ -54,7 +54,7 @@ export const dayWords = (day: string, lang: Lang) => dateWords({ ...ymd(day), q:
 /** "13. 11. 2026" / "13 Nov 2026", for list rows. */
 export function dayShort(day: string, lang: Lang): string {
   const { y, m, d } = ymd(day);
-  return lang === 'cs' ? `${d}.${NBSP}${m}.${NBSP}${y}` : `${d}${NBSP}${EN_MON[m - 1]}${NBSP}${y}`;
+  return lang === 'en' ? `${d}${NBSP}${EN_MON[m - 1]}${NBSP}${y}` : `${d}.${NBSP}${m}.${NBSP}${y}`;
 }
 
 export const DAYS: Day[] = (() => {

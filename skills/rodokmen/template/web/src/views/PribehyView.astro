@@ -17,7 +17,7 @@ import { erasIn } from '../lib/eras';
 import { mapData } from '../lib/map-data';
 import { fit, geometry, radii, svgInner } from '../lib/map-core';
 import { factIn } from '../lib/facts';
-import { localized, pageNote } from '../lib/translations';
+import { localized, pageNote, lineIn } from '../lib/translations';
 import TrNote from '../components/TrNote.astro';
 import { FACTS } from '../lib/facts';
 import { featuredFact, storyPicture } from '../lib/home-data';
@@ -29,7 +29,6 @@ import { useT, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
-const cz = lang === 'cs' ? undefined : 'cs';
 /* A story without a picture shows the villages of its line on the relief. */
 const MW = 560, MH = 245;
 const md = mapData(lang);
@@ -47,7 +46,8 @@ const lineMap = (rod: number) => {
 const stories = STORIES.map((k) => {
   const s = story(k, lang);
   const pic = storyPicture(k);
-  return { s, pic, map: pic ? null : lineMap(s.rod), line: lineOf(s.rod) };
+  const own = lineOf(s.rod);
+  return { s, pic, map: pic ? null : lineMap(s.rod), line: own && lineIn(own, lang) };
 });
 // A remark every lead ends with, "(Ukázka – vymyšlená rodina.)", is said once above the cards.
 const tail = (lead: string) => lead.match(/\s*\(([^()]+)\)\s*$/);
@@ -92,7 +92,7 @@ const notes = pageNote([...memPick.map((x) => x.loc), ...stories.map((x) => x.s)
               : map ? <svg class="m-svg is-static ph-map" viewBox={`0 0 ${MW} ${MH}`} aria-hidden="true" set:html={map} />
                 : <span></span>}
             <div class="ph-story-in">
-              <p class="eyebrow">{t('story.eyebrow')}{line && <Fragment> · <span lang={cz}>{line.name}</span></Fragment>}</p>
+              <p class="eyebrow">{t('story.eyebrow')}{line && <Fragment> · <span lang={line.cz ? 'cs' : undefined}>{line.name}</span></Fragment>}</p>
               <h2 lang={ic(s)}>{s.title}</h2>
               {s.lead && <p lang={ic(s)}>{leadOf(s.lead)}</p>}
               <ol class="ph-chaps" lang={ic(s)}>{s.chapters.filter((c) => !c.tail).slice(0, 6).map((c) => <li>{c.title}</li>)}</ol>

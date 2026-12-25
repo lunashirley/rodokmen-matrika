@@ -3,6 +3,7 @@
 // document (living relatives included), photos first, then family papers; filter by line and person; a print
 // opens the lightbox (arrow keys, swipe). Photos also sit on each person page, so nobody needs this page to see
 // a grandmother's photo (section 2).
+import { lineIn } from '../lib/translations';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import SubNav from '../components/SubNav.astro';
@@ -20,7 +21,7 @@ const cz = lang === 'cs' ? undefined : 'cs';
 const clipImgs = new Set(CLIPS.map((c) => c.img));
 const list = [...PHOTOS].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'foto' ? -1 : 1));
 const linesOf = (ps: string[]) => [...new Set(ps.map((s) => who(s)?.line).filter((k): k is number => !!k))];
-const lines = [...new Set(list.flatMap((p) => linesOf(p.people)))].sort().map((k) => lineOf(k)).filter((l) => !!l);
+const lines = [...new Set(list.flatMap((p) => linesOf(p.people)))].sort().map((k) => lineOf(k)).filter((l) => !!l).map((l) => lineIn(l, lang));
 const people = [...new Set(list.flatMap((p) => p.people))].map((s) => who(s)!).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
 const data = list.map((ph) => ({
   src: img(ph.img), caption: ph.caption,
@@ -35,7 +36,7 @@ const data = list.map((ph) => ({
     </PageHead>
     <SubNav lang={lang} section="archive" current="photos" />
     <form class="filters" data-filter-for="ph-list" hidden>
-      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l!.k} lang={cz}>{l!.name}</option>)}</select></label>
+      <label>{t('filter.line')}<select data-f="lines"><option value="">{t('filter.all')}</option>{lines.map((l) => <option value={l.k} lang={l.cz ? 'cs' : undefined}>{l.name}</option>)}</select></label>
       <label>{t('filter.person')}<select data-f="people"><option value="">{t('filter.all')}</option>{people.map((w) => <option value={w.slug}>{w.name}</option>)}</select></label>
       {list.some((p) => clipImgs.has(p.img)) && <label>{t('filter.photos')}<select data-f="clip"><option value="">{t('filter.all')}</option><option value="1">{t('filter.animated')}</option></select></label>}
       <button type="reset" class="btn quiet">{t('filter.reset')}</button>

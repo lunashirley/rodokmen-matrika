@@ -1,0 +1,13 @@
+---
+import PribehView from '../../../views/PribehView.astro';
+import { STORIES } from '../../../lib/stories';
+import { langPaths } from '../../../lib/lang-paths';
+import type { Lang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return langPaths(STORIES.map((entry) => ({ params: { slug: entry.slug }, props: { entry } })));
+}
+const lang = Astro.params.lang as Lang;
+const { entry } = Astro.props;
+---
+<PribehView lang={lang} entry={entry} />

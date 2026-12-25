@@ -1,15 +1,14 @@
 ---
 // Not found: one page for both languages (Astro serves a single 404), so Czech first and English as its own quiet line.
 import Base from '../layouts/Base.astro';
-import { href, useT } from '../i18n';
+import { href, otherLangs, useT } from '../i18n';
 const t = useT('cs');
-const en = useT('en');
 ---
 <Base lang="cs" path="/" title={t('notfound.title')}>
   <section class="wrap nf">
     <h1>{t('notfound.title')}</h1>
     <p class="lead">{t('notfound.text')} <a href={href('cs', '/')}>{t('nav.home')}</a></p>
-    <p class="nf-en" lang="en">{en('notfound.title')}. <a href={href('en', '/')}>{en('nav.home')}</a></p>
+    {otherLangs('cs').map((l) => <p class="nf-en" lang={l}>{useT(l)('notfound.title')}. <a href={href(l, '/')}>{useT(l)('nav.home')}</a></p>)}
   </section>
 </Base>
 

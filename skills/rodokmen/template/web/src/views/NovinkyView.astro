@@ -15,7 +15,7 @@ import { lineVars, who, yearsOf } from '../lib/people';
 import { dateWords, yearShort } from '../lib/dates';
 import { placeName } from '../lib/places';
 import { esc, memoryQuote, plainHtml } from '../lib/plain';
-import { localized } from '../lib/translations';
+import { eventIn, localized } from '../lib/translations';
 import { link } from '../lib/links';
 import { printSrc } from '../lib/clips';
 import { useT, type Key, type Lang } from '../i18n';
@@ -108,7 +108,7 @@ const status = (st: string) => t(`news.st_${st}` as Key);
               {d.events.length > 0 && (
                 <section class="nv-g">
                   <h3>{t('news.events')}</h3>
-                  <ul class="nv-list">{d.events.map((e) => <li><span class="nv-y num">{yearShort(e.date!, lang)}</span><a href={`${link.era(lang, e.era)}#u-${e.n}`} lang={cz}>{e.nadpis}</a></li>)}</ul>
+                  <ul class="nv-list">{d.events.map((x) => eventIn(x, lang)).map((e) => <li><span class="nv-y num">{yearShort(e.date!, lang)}</span><a href={`${link.era(lang, e.era)}#u-${e.n}`} lang={e.cz ? 'cs' : undefined}>{e.nadpis}</a></li>)}</ul>
                 </section>
               )}
               {d.records.length > 0 && (

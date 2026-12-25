@@ -54,6 +54,26 @@ test('English pages get the English login page', async () => {
   assert.match(html, />Enter</);
 });
 
+/** The table as a build with web.json "jazyky": ["cs","sk","en"] writes it. */
+const withSlovak = async () => {
+  const table = JSON.stringify({ ...JSON.parse(FILES['/presmerovani.json']), langs: ['cs', 'sk', 'en'] });
+  return { ...(await env()), ASSETS: { fetch: (r) => (new URL(r.url).pathname === '/presmerovani.json' ? Promise.resolve(new Response(table)) : ASSETS.fetch(r)) } };
+};
+
+test('Slovak login only when the site has a Slovak version', async () => {
+  _reset();
+  const off = await (await worker.fetch(get('/sk/strom/'), await env())).text();
+  assert.match(off, /<html lang="cs">/);
+  assert.doesNotMatch(off, /Slovensky/);
+  _reset();
+  const on = await (await worker.fetch(get('/sk/strom/'), await withSlovak())).text();
+  assert.match(on, /<html lang="sk">/);
+  assert.match(on, />Vstúpiť</);
+  assert.match(on, /<a href="\/" lang="cs"[^>]*>Česky<\/a><span aria-current="true">Slovensky<\/span><a href="\/en\/"/);
+  assert.match(await (await worker.fetch(get('/', { 'accept-language': 'sk-SK,sk;q=0.9' }), await withSlovak())).text(), /<html lang="sk">/);
+  _reset();
+});
+
 test('a wrong answer stays on the login page with a message', async () => {
   _reset();
   const res = await worker.fetch(post('pes'), await env());
@@ -248,7 +268,7 @@ function contribution(cookie, { lang = 'cs', files = [], ...extra } = {}, header
   const fd = new FormData();
   for (const [k, v] of Object.entries(fields(extra))) fd.append(k, v);
   for (const f of files) fd.append('soubory', f);
-  return new Request(`https://rodokmen.example${lang === 'en' ? '/en' : ''}/doplnit/`, { method: 'POST', body: fd, headers: { ...(cookie ? { cookie } : {}), ...headers } });
+  return new Request(`https://rodokmen.example${lang === 'cs' ? '' : `/${lang}`}/doplnit/`, { method: 'POST', body: fd, headers: { ...(cookie ? { cookie } : {}), ...headers } });
 }
 const stored = (kv) => [...kv.store.keys()].filter((k) => !k.startsWith('limit:'));
 
@@ -287,6 +307,8 @@ test('a submission is stored privately with its photos and goes to the thank-you
   assert.deepEqual([...e.DOPLNENI.store.get(msg.soubory[0].klic).value], [...JPEG]);
   const en = await worker.fetch(contribution(c, { lang: 'en' }), e);
   assert.equal(en.headers.get('location'), '/en/doplnit/dekujeme/?zpet=%2Fosoba%2Fpetr-novak-1976%2F');
+  const sk = await worker.fetch(contribution(c, { lang: 'sk' }), { ...e, ASSETS: (await withSlovak()).ASSETS });
+  assert.equal(sk.status, 303, 'a Slovak form is accepted');
 });
 
 test('Doplnit takes only JPG, PNG, HEIC and PDF, judged by content, not by name', async () => {

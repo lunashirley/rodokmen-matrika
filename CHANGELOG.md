@@ -6,6 +6,17 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.12.0 – 25. 12. 2026
+
+**Nové: rodinný web slovensky** (aktualizuj projekt)
+- Web má vedle češtiny a angličtiny i slovenskou verzi `/sk/`: popisky, příbuzenská slova („prastará mama“, „svokor“), data,
+  hledání i přihlášení. Které jazyky web má, říká `jazyky` v `data/web.json`; bez něj zůstává česky a anglicky.
+- Příběhy a další dlouhé texty se překládají stejně jako do angličtiny (`web/preklady/*.sk.*`). Ukázka Novákových je slovensky celá.
+
+**Nové: přihlašovací stránka** (aktualizuj projekt)
+- Vypadá jako obálka rodinné kroniky: zlatý vějíř předků na vínové, na něm obrázek obce (`web/public/dvere/pohlednice.webp`),
+  otázka velkým písmem a výběr jazyka. Na Netlify a vlastním serveru je stejná, jen bez obrázku.
+
 ## 1.11.0 – 25. 12. 2026
 
 **Nové: předci ze Slovenska** (aktualizuj projekt)

@@ -5,6 +5,7 @@ import { who } from '../../lib/people';
 import { esc, plainHtml } from '../../lib/plain';
 import { link } from '../../lib/links';
 import { jobContexts } from '../../lib/context';
+import { jobIn } from '../../lib/events';
 import Context from '../Context.astro';
 import LivedLines from './LivedLines.astro';
 import '../../styles/pribehy.css';
@@ -15,14 +16,14 @@ const { lang, slug, text } = Astro.props;
 const t = useT(lang);
 const p = site.people[slug];
 const sex = p?.sex;
-const cz = lang === 'cs';
 const personLink = (s: string) => {
   const x = who(s);
   return x ? `<a class="plink" href="${link.person(lang, s)}"><span data-vt="person-name">${esc(x.name)}</span></a>` : '';
 };
-const job = p?.events.find((e) => e.type === 'occupation')?.text;
+const jobEvent = p?.events.find((e) => e.type === 'occupation');
+const job = jobEvent && jobIn(jobEvent, lang);
 const summary: string[] = [];
-if (job) summary.push(t.g('person.summary_job', sex, { job: cz ? plainHtml(job, lang) : `<span lang="cs">${plainHtml(job, lang)}</span>` }));
+if (job) summary.push(t.g('person.summary_job', sex, { job: job.cz ? `<span lang="cs">${job.html}</span>` : job.html }));
 if (p?.spouse && who(p.spouse)) summary.push(t.g('person.summary_spouse', sex, { name: personLink(p.spouse) }));
 // what the occupations meant (data/kontext.json): every occupation row of the life, at most two terms
 const jobCtx = text ? [] : jobContexts((p?.events ?? []).filter((e) => e.type === 'occupation').map((e) => e.text), lang);

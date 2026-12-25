@@ -13,14 +13,14 @@ import Monogram from '../components/Monogram.astro';
 import '../styles/mista.css';
 import '../styles/person.css';   // .mem quote, .print tile
 import '../styles/home.css';
-import { site, DOPLNIT, SITE_NAME } from '../lib/site';
+import { site, DOPLNIT } from '../lib/site';
 import { VIEWER_IDS, addMemRel, lineOf, lineVars, portraitOf, records, relationMap, who, yearsOf } from '../lib/people';
 import { annivScore, dated, dayIndex, featuredFact, heroSet, homeClips, homeMemories, homePlace, lineCount, storyCover, storyOfLine, under } from '../lib/home-data';
 import { DAYS, dayCounts, dayWords } from '../lib/novinky';
 import { clipData, hasClip, printSet, printSrc } from '../lib/clips';
 import { memoryCredit } from '../lib/memories';
 import { familyText } from '../lib/clean';
-import { localized } from '../lib/translations';
+import { localized, siteName, lineIn } from '../lib/translations';
 import { ERAS, dobyImage } from '../lib/eras';
 import { T_PEOPLE } from '../lib/time-data';
 import { factIn } from '../lib/facts';
@@ -35,7 +35,7 @@ import { dateWords } from '../lib/dates';
 import { esc, memoryQuote, plainHtml, sentences } from '../lib/plain';
 import { img, link } from '../lib/links';
 import { eraPicture } from '../lib/thumbs';
-import { useT, type Key, type Lang } from '../i18n';
+import { pick, useT, type Key, type Lang } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -48,8 +48,8 @@ const postcard = site.config.obrazek_uvod ? dobyImage(site.config.obrazek_uvod, 
 const tady = site.config.obrazek_uvod_tady?.length === 4 && site.config.obrazek_uvod_tady.every((n) => typeof n === 'number') ? site.config.obrazek_uvod_tady : null;
 // web.json "uvod": the family's own heading and paragraphs under the name; its photo (vyrezy/) when there is no postcard.
 const uvod = site.config.uvod ?? {};
-const intro = localized('home:uvod', { nadpis: uvod.nadpis ?? '', odstavce: (uvod.odstavce ?? []).filter(Boolean) }, lang);
-const uvodFoto = !postcard && uvod.foto ? { src: img(uvod.foto), popis: uvod.foto_popis ?? '' } : null;
+const intro = localized('home:uvod', { nadpis: uvod.nadpis ?? '', odstavce: (uvod.odstavce ?? []).filter(Boolean), foto_popis: uvod.foto_popis ?? '' }, lang);
+const uvodFoto = !postcard && uvod.foto ? { src: img(uvod.foto), popis: intro.foto_popis } : null;
 const heroes = VIEWER_IDS.map((id) => {
   const v = site.viewers.find((x) => x.id === id);
   const h = heroSet(v?.anchors ?? []);
@@ -60,8 +60,9 @@ const heroes = VIEWER_IDS.map((id) => {
     tree: v && v.anchors.some((a) => a.depth === 0) ? link.tree(lang, v.slug) : null,
   };
 });
-// "z 26 míst", but "ze 3 míst": Czech follows the spoken number.
-const fromPlaces = (n: number) => t.n('n.from_places', n).replace(/^z(?=\s)/, lang === 'cs' && /^([2-467]|1[3467]|[3467]\d|1\d\d)$/.test(String(n)) ? 'ze' : 'z');
+// "z 26 míst", but "ze 3 míst" (Slovak "zo 4 miest"): the preposition follows the spoken number.
+const spoken = pick(lang, { cs: ['ze', /^([2-467]|1[3467]|[3467]\d|1\d\d)$/], sk: ['zo', /^([467]|1[467]|[467]\d|1\d\d)$/], en: null }) as [string, RegExp] | null;
+const fromPlaces = (n: number) => t.n('n.from_places', n).replace(/^z(?=\s)/, spoken?.[1].test(String(n)) ? spoken[0] : 'z');
 const treeHrefs = JSON.stringify(Object.fromEntries(heroes.filter((x) => x.tree).map((x) => [x.id, x.tree])));
 
 /* ---------- doors */
@@ -136,12 +137,13 @@ const lifeBars = Array.from({ length: Math.min(9, datedLives.length) }, (_, i) =
 /* ---------- Osm rodů: the eight great-grandparents (k 8 to 15) */
 const lines = Array.from({ length: 8 }, (_, i) => 8 + i).map((k) => {
   const p = Object.values(site.people).find((x) => x.k === k);
-  const line = lineOf(k);
+  const ownLine = lineOf(k);
+  const line = ownLine && lineIn(ownLine, lang);
   if (!p || !line) return null;
   const portrait = portraitOf(p.slug);
   const own = storyOfLine(k);
   return { k, p, w: who(p.slug)!, line, n: lineCount(k), place: placeName(homePlace(p)), portrait, clip: hasClip(p.slug),
-    story: own ? { href: link.story(lang, own.key), title: story(own, lang).title } : null };
+    story: own ? { href: link.story(lang, own.key), ...story(own, lang) } : null };
 }).filter((x): x is NonNullable<typeof x> => !!x);
 // A viewer who does not descend from all eight lines sees their own first (labels shown, cards reordered by CSS on
 // html[data-viewer]); viewers with the same own lines share one rule. Everyone else keeps the plain order.
@@ -203,7 +205,7 @@ const relJson = JSON.stringify(addMemRel(relationMap([...lines.map((l) => l.p.sl
     <section class="h-hero wrap">
       <div class="h-copy">
         <p class="eyebrow">{t('site.subtitle')}</p>
-        <h1 data-vt-target="wordmark">{SITE_NAME}</h1>
+        <h1 data-vt-target="wordmark">{siteName(lang)}</h1>
         {(intro.nadpis || intro.odstavce.length > 0) && (
           <div class="h-intro" lang={intro.cz ? 'cs' : undefined}>
             {intro.nadpis && <h2>{intro.nadpis}</h2>}
@@ -237,8 +239,8 @@ const relJson = JSON.stringify(addMemRel(relationMap([...lines.map((l) => l.p.sl
       )}
       {uvodFoto && (
         <figure class="h-postcard h-photo">
-          <div class="h-print"><span class="h-print-in"><img src={uvodFoto.src} alt={uvodFoto.popis} lang={cz} fetchpriority="high" /></span></div>
-          {uvodFoto.popis && <figcaption lang={cz}>{uvodFoto.popis}</figcaption>}
+          <div class="h-print"><span class="h-print-in"><img src={uvodFoto.src} alt={uvodFoto.popis} lang={intro.cz ? 'cs' : undefined} fetchpriority="high" /></span></div>
+          {uvodFoto.popis && <figcaption lang={intro.cz ? 'cs' : undefined}>{uvodFoto.popis}</figcaption>}
         </figure>
       )}
     </section>
@@ -285,14 +287,14 @@ const relJson = JSON.stringify(addMemRel(relationMap([...lines.map((l) => l.p.sl
         {lines.map((l) => (
           <div class="lcell" data-k={l.k}>
             <a class="lcard tap" href={link.person(lang, l.p.slug)} data-dir="past" style={lineVars(l.k)}>
-              <span class="lcard-top"><span class="lm" aria-hidden="true"></span><span class="lcard-line" lang={cz}>{l.line.name}</span><span class="lcard-n">{t.n('n.people', l.n)}</span></span>
+              <span class="lcard-top"><span class="lm" aria-hidden="true"></span><span class="lcard-line" lang={l.line.cz ? 'cs' : undefined}>{l.line.name}</span><span class="lcard-n">{t.n('n.people', l.n)}</span></span>
               {l.portrait
                 ? <span class:list={['cameo', { 'cameo-wrap': l.clip }]} data-vt="person-photo"><img src={l.portrait.src} alt="" loading="lazy" />{l.clip && <span class="cam-play" role="img" aria-label={t('clip.tile')}></span>}</span>
                 : <Monogram name={l.w.name} />}
               <span class="lcard-name" data-vt="person-name">{l.w.name}</span>
               <span class="lcard-meta"><span data-rel={l.p.slug}></span>{l.place && <span class="lcard-place"> · {l.place}</span>}</span>
             </a>
-            {l.story && <a class="lstory" href={l.story.href} lang={cz}>{l.story.title} <span class="arrow" aria-hidden="true"></span></a>}
+            {l.story && <a class="lstory" href={l.story.href} lang={l.story.cz ? 'cs' : undefined}>{l.story.title} <span class="arrow" aria-hidden="true"></span></a>}
           </div>
         ))}
         <p class="lgroup-k lg-other">{t('home.lines_other')}</p>

@@ -5,6 +5,7 @@
 import { site, type Person } from './site';
 import { who, yearsOf } from './people';
 import { link } from './links';
+import { lineIn } from './translations';
 import { hasMap } from './house-map';
 import { type Cluster, type MapData, type MapPlace, type MapRoute } from './map-core';
 import { decadeOf, decadesFrom } from './time-core';
@@ -138,7 +139,7 @@ export function mapData(lang: Lang): MapData {
     const lead = placeLead(p.slug, lang);
     if (lead) { s[`lead_${p.slug}`] = lead.text; if (lead.cz && lang !== 'cs') s[`leadcs_${p.slug}`] = '1'; }
   }
-  for (const l of Object.values(site.lines)) s[`line_${l.k}`] = l.name;
+  for (const l of Object.values(site.lines)) s[`line_${l.k}`] = lineIn(l, lang).name;
 
   const data: MapData = {
     lang, places, routes, people,

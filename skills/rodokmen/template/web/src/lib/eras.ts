@@ -40,7 +40,7 @@ export const dobyImage = (key: string, lang: Lang = 'cs'): Localized<EraImage> |
 export const dobyIntro = D.uvod ?? [];
 
 export type EraL = Era & { cz: boolean; draft: boolean; images: Localized<EraImage>[] };
-/** An era with its name and texts in the page's language (English draft on /en/ when there is one). */
+/** An era with its name and texts in the page's language (a translation when there is one). */
 export function eraIn(e: Era, lang: Lang): EraL {
   const l = localized(`doby:era:${e.id}`, { nazev: e.name, perex: e.perex, text: e.text, misto: e.misto }, lang);
   return { ...e, name: l.nazev, perex: l.perex, text: l.text, misto: l.misto, cz: l.cz, draft: l.draft,

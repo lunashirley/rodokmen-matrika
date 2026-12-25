@@ -1,6 +1,7 @@
 ---
 // Header of an ancestor: relation and line chips, name, life in years, status badge, portrait or the register
 // strip. Used by the person page (h1, morph target) and by the card under the fan on Strom (card: h2).
+import { lineIn } from '../../lib/translations';
 import Badge from './Badge.astro';
 import PageHead from '../PageHead.astro';
 import Portrait from './Portrait.astro';
@@ -23,7 +24,8 @@ const dataLang = cz ? undefined : 'cs';
 const recs = recordsOf(p);
 const portrait = portraitOf(slug);
 const own = portrait ? null : ownRecord(p);
-const line = lineOf(p.line);
+const ownLine = lineOf(p.line);
+const line = ownLine && lineIn(ownLine, lang);
 const b = p.birth?.date, d = p.death?.date, est = p.lifeEst;
 let lifeText = '';
 let ageText = '';

@@ -7,7 +7,7 @@ import PageHead from '../PageHead.astro';
 import { lifeOf, portraitOf, relationText, who, yearsOf } from '../../lib/people';
 import { ageAtDeath, yearsShort } from '../../lib/dates';
 import { link } from '../../lib/links';
-import { useT, type Lang } from '../../i18n';
+import { pick, useT, type Lang } from '../../i18n';
 
 interface Props { lang: Lang; slug: string; card?: boolean }
 const { lang, slug, card = false } = Astro.props;
@@ -29,7 +29,7 @@ const ageText = age ? t.g(age.approx ? 'person.lived_approx' : 'person.lived', w
       <span class="rel-chip" data-rel={slug} hidden={!rel}>{rel?.[0]}</span>
       {!card && w.person && <a class="tree-link" href={link.tree(lang, slug)} data-dir="past">{t('person.in_tree')} <span class="arrow" aria-hidden="true"></span></a>}
     </p>
-    {w.liv?.birthSurname && <p class="ph-alt">{lang === 'cs' ? (w.sex === 'F' ? 'rozená' : 'rozený') : 'née'} {w.liv.birthSurname}</p>}
+    {w.liv?.birthSurname && <p class="ph-alt">{pick(lang, { cs: w.sex === 'F' ? 'rozená' : 'rozený', sk: w.sex === 'F' ? 'rodená' : 'rodený', en: 'née' })} {w.liv.birthSurname}</p>}
     {born && <p class="ph-life num">{t.g('person.born', w.sex, { y: born })}</p>}
     {died && <p class="ph-life num">{lifeText}{ageText && <span class="ph-age">, {ageText}</span>}</p>}
   <slot />

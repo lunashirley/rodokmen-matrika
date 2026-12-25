@@ -13,7 +13,7 @@ const g = new FamilyGraph([
   n('a', 'M', ['g1', 'g2'], ['w']), n('w', 'F', [], ['a']), n('b', 'F', ['g1', 'g2']),
   n('c', 'M', ['a', 'w'], ['x']), n('x', 'F', [], ['c']), n('d', 'F', ['b']), n('e', 'F', ['c', 'x']),
 ]);
-const word = (v: string, t: string, lang: 'cs' | 'en' = 'cs') => relationWord(g.relate(v, t), g.nodes.get(t)!.sex, lang);
+const word = (v: string, t: string, lang: 'cs' | 'sk' | 'en' = 'cs') => relationWord(g.relate(v, t), g.nodes.get(t)!.sex, lang);
 
 test('ancestors and descendants', () => {
   assert.equal(word('c', 'a'), 'otec');
@@ -89,3 +89,15 @@ test('a per-viewer word replaces the rule for that viewer only', () => {
   assert.equal(overrideWord(list, 'ema', 'someone-else', 'cs'), null);
 });
 
+
+test('Slovak has its own words, not Czech or English ones', () => {
+  const sk = (v: string, t: string) => word(v, t, 'sk');
+  assert.equal(sk('c', 'g1'), 'starý otec');
+  assert.equal(sk('e', 'g2'), 'prastará mama');
+  assert.equal(relationWord({ t: 'up', g: 6 } as never, 'F', 'sk'), '4× prastará mama');
+  assert.equal(sk('b', 'c'), 'synovec');
+  assert.equal(sk('c', 'd'), 'sesternica');
+  assert.equal(sk('x', 'a'), 'svokor');
+  assert.equal(sk('x', 'g1'), 'prastarý otec tvojho dieťaťa');
+  assert.equal(relationLong({ t: 'up', g: 5 } as never, 'M', 'sk'), '3× prastarý otec, 5 generácií nad tebou');
+});

@@ -1,24 +1,28 @@
-// UI language: catalogues, the build guard that keeps them in step, t() with Czech plurals, and locale links.
+// UI language: catalogues, the build guard that keeps them in step, t() with Czech and Slovak plurals, and locale links.
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import cs from './cs';
 import en from './en';
+import sk from './sk';
+import site from '../data/site.json';
+import { LANGS, LANG_CODE, LANG_NAME, enabledLangs, type Lang } from './langs';
 import type { Entry, Plural } from './types';
 
-export const LANGS = ['cs', 'en'] as const;
-export type Lang = (typeof LANGS)[number];
+export { LANGS, LANG_CODE, LANG_NAME, type Lang };
+/** The languages this family's site is built in (web.json "jazyky"), Czech first. */
+export const SITE_LANGS = enabledLangs((site as { config?: { jazyky?: string[] } }).config?.jazyky);
 export type Key = keyof typeof cs;
 
-const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, en };
+const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, sk, en };
 
 /* Build guard. Every page imports this module, so a
    mismatch stops `astro build` with the list of problems: a key only in one file, a key that is text in one and
    plural in the other, or a plural without every form the language needs (Czech: one, few, many, other). */
 (function checkCatalogues() {
   const problems: string[] = [];
-  const keys = new Set<string>([...Object.keys(cs), ...Object.keys(en)]);
+  const keys = new Set<string>([...Object.keys(cs), ...Object.keys(sk), ...Object.keys(en)]);
   for (const lang of LANGS) {
     const cat = CATALOGUES[lang] as Record<string, Entry | undefined>;
-    const other = CATALOGUES[lang === 'cs' ? 'en' : 'cs'] as Record<string, Entry | undefined>;
+    const czech = cs as Record<string, Entry | undefined>;
     const forms = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
     for (const key of keys) {
       const v = cat[key];
@@ -26,8 +30,8 @@ const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, en };
         problems.push(`${lang}.ts has no "${key}"`);
         continue;
       }
-      if (lang === 'cs' && other[key] !== undefined && typeof v !== typeof other[key]) {
-        problems.push(`"${key}" is plain text in one catalogue and plural forms in the other`);
+      if (czech[key] !== undefined && typeof v !== typeof czech[key]) {
+        problems.push(`"${key}" is plain text in one of cs.ts and ${lang}.ts and plural forms in the other`);
       }
       if (typeof v === 'object') {
         for (const f of forms) if (!v[f]) problems.push(`${lang}.ts "${key}" lacks the plural form "${f}"`);
@@ -35,18 +39,18 @@ const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, en };
     }
   }
   if (problems.length) {
-    throw new Error(`UI catalogues src/i18n/cs.ts and en.ts do not match:\n  - ${problems.join('\n  - ')}`);
+    throw new Error(`UI catalogues src/i18n/cs.ts, sk.ts and en.ts do not match:\n  - ${problems.join('\n  - ')}`);
   }
 })();
 
 const fill = (text: string, vars?: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (m, name: string) => (vars && vars[name] !== undefined ? String(vars[name]) : m));
 
-// Czech typesetting rule: a one-letter word (v, u, z, k, s, o, a, i) never ends a line, so it is tied to the next
+// Czech and Slovak typesetting rule: a one-letter word (v, u, z, k, s, o, a, i) never ends a line, so it is tied to the next
 // word with a no-break space. Counts are tied to their noun the same way ("130 předků") in both languages.
 const NBSP = String.fromCharCode(0xa0);
 const tieShortWords = (lang: Lang, text: string) =>
-  lang === 'cs' ? text.replace(/(^|[\s(])([vkszuoaiVKSZUOAI]) /g, `$1$2${NBSP}`) : text;
+  lang !== 'en' ? text.replace(/(^|[\s(])([vkszuoaiVKSZUOAI]) /g, `$1$2${NBSP}`) : text;
 
 /** t('nav.home'), t('viewer.me', { name }) for text; t.n('n.ancestors', 130) for plural forms ("130 předků").
  *  Unknown placeholders stay as they are, so the browser can fill {name} later. */
@@ -79,7 +83,10 @@ export function useT(lang: Lang) {
   return t;
 }
 
-export const otherLang = (lang: Lang): Lang => (lang === 'cs' ? 'en' : 'cs');
+/** The languages a page's switch offers: every one the site is built in, except the page's own. */
+export const otherLangs = (lang: Lang): Lang[] => SITE_LANGS.filter((l) => l !== lang);
+/** One text per language, for words that depend on data and do not fit the catalogues. */
+export const pick = <T>(lang: Lang, texts: Record<Lang, T>): T => texts[lang];
 
-/** Link to a page in a language: path is the Czech path ("/strom/"); English adds /en/ in front. */
+/** Link to a page in a language: path is the Czech path ("/strom/"); Slovak adds /sk/ and English /en/ in front. */
 export const href = (lang: Lang, path: string) => getRelativeLocaleUrl(lang, path.replace(/^\//, ''));

@@ -1,9 +1,9 @@
-// English drafts of the long texts: which Czech texts need an English version, where each
+// Translations of the long texts (Slovak, English): which Czech texts need one, where each
 // translation lives in web/preklady/, and whether it is missing, a draft, checked ("ok") or out of date
 // ("stale": the Czech changed after the translation was stamped). Plain JS without imports so three readers share
 // it: the pages (src/lib/translations.ts), the build report (integrations/preklady.mjs) and `npm run preklady`.
 //
-// Files in preklady/ (all committed, edited by hand):
+// Files in preklady/ (all committed, edited by hand), here for English; Slovak is the same with .sk.:
 //   <story key>.en.md      front matter title, lead, stav, zdroj; body with the same ## chapters as the Czech
 //   zajimavosti.en.json    { "<id>": { stav, zdroj, title, text } }
 //   jmena.en.json          { uvod: {...}, regiony: { "<id>": {...} }, prijmeni: { "<id>": {...} }, slovnik: {...} }
@@ -11,6 +11,9 @@
 //   vzpominky.en.json      { "<id>": { stav, zdroj, text, verbatim? } }  family memories (data/vzpominky.json)
 //   kontext.en.json        { mista: { "<place slug>": { stav, zdroj, text } }, povolani: { "<id>": { stav, zdroj, term, text } },
 //                          udalosti: { "<id>": { stav, zdroj, textM, textF } } }
+//   web.en.json            { nazev: { stav, zdroj, nazev }, uvod: { stav, zdroj, nadpis, odstavce, foto_popis },
+//                            rody: { "8": { stav, zdroj, name, desc } } }  from web.json and the family lines in osoby.py
+//   casova_osa.en.json     { "<date>-<title slug>": { stav, zdroj, nadpis, text, dnes } }  events; a quote stays as printed
 // "stav" is "draft" until the owner has read it, then "ok". "zdroj" is a fingerprint of the Czech it was made from,
 // written by `npm run preklady -- --razitko`; a translation without one counts as current.
 
@@ -30,30 +33,39 @@ export function fingerprint(value) {
 
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] != null && o[k] !== '').map((k) => [k, o[k]]));
 
-/** Every Czech text that should have an English version: { id, file, path, src }. "path" is where its
+/** An event has no id of its own: its date and title, "1855-08-cholera-v-holicich". */
+export const eventKey = (e) => `${e.d ?? ''}-${e.nadpis.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
+/** Every Czech text that should have a version in `lang`: { id, file, path, src }. "path" is where its
  *  translation sits inside the file (a key list for JSON, [] for a story file). */
-export function units({ site, doby, stories }) {
+export function units({ site, doby, stories }, lang = 'en') {
   const out = [];
-  for (const [key, md] of Object.entries(stories)) out.push({ id: `story:${key}`, file: `${key}.en.md`, path: [], src: md });
-  for (const z of site.zajimavosti ?? []) out.push({ id: `fact:${z.id}`, file: 'zajimavosti.en.json', path: [z.id], src: pick(z, ['title', 'text']) });
-  for (const m of site.memories ?? []) out.push({ id: `memory:${m.id}`, file: 'vzpominky.en.json', path: [m.id], src: pick(m, ['text']) });
-  for (const [slug, c] of Object.entries(site.context?.places ?? {})) out.push({ id: `context:place:${slug}`, file: 'kontext.en.json', path: ['mista', slug], src: pick(c, ['text']) });
-  for (const j of site.context?.jobs ?? []) out.push({ id: `context:job:${j.id}`, file: 'kontext.en.json', path: ['povolani', j.id], src: pick(j, ['term', 'text']) });
-  for (const e of site.context?.events ?? []) out.push({ id: `context:event:${e.id}`, file: 'kontext.en.json', path: ['udalosti', e.id], src: pick(e, ['textM', 'textF']) });
+  for (const [key, md] of Object.entries(stories)) out.push({ id: `story:${key}`, file: `${key}.${lang}.md`, path: [], src: md });
+  const c = site.config ?? {};
+  if (c.nazev) out.push({ id: 'home:nazev', file: `web.${lang}.json`, path: ['nazev'], src: pick(c, ['nazev']) });
+  const uvod = pick(c.uvod, ['nadpis', 'odstavce', 'foto_popis']);
+  if (Object.keys(uvod).length) out.push({ id: 'home:uvod', file: `web.${lang}.json`, path: ['uvod'], src: uvod });
+  for (const l of Object.values(site.lines ?? {})) out.push({ id: `line:${l.k}`, file: `web.${lang}.json`, path: ['rody', String(l.k)], src: pick(l, ['name', 'desc']) });
+  for (const e of site.timeline?.events ?? []) out.push({ id: `event:${eventKey(e)}`, file: `casova_osa.${lang}.json`, path: [eventKey(e)], src: pick(e, ['nadpis', 'text', 'dnes']) });
+  for (const z of site.zajimavosti ?? []) out.push({ id: `fact:${z.id}`, file: `zajimavosti.${lang}.json`, path: [z.id], src: pick(z, ['title', 'text']) });
+  for (const m of site.memories ?? []) out.push({ id: `memory:${m.id}`, file: `vzpominky.${lang}.json`, path: [m.id], src: pick(m, ['text']) });
+  for (const [slug, c] of Object.entries(site.context?.places ?? {})) out.push({ id: `context:place:${slug}`, file: `kontext.${lang}.json`, path: ['mista', slug], src: pick(c, ['text']) });
+  for (const j of site.context?.jobs ?? []) out.push({ id: `context:job:${j.id}`, file: `kontext.${lang}.json`, path: ['povolani', j.id], src: pick(j, ['term', 'text']) });
+  for (const e of site.context?.events ?? []) out.push({ id: `context:event:${e.id}`, file: `kontext.${lang}.json`, path: ['udalosti', e.id], src: pick(e, ['textM', 'textF']) });
   const N = site.names;
   if (N) {
-    out.push({ id: 'names:uvod', file: 'jmena.en.json', path: ['uvod'], src: pick(N, ['nadpis', 'uvod', 'jak_cist']) });
-    for (const r of N.regiony ?? []) out.push({ id: `names:region:${r.id}`, file: 'jmena.en.json', path: ['regiony', r.id], src: pick(r, ['nazev', 'podtitul', 'facety']) });
+    out.push({ id: 'names:uvod', file: `jmena.${lang}.json`, path: ['uvod'], src: pick(N, ['nadpis', 'uvod', 'jak_cist']) });
+    for (const r of N.regiony ?? []) out.push({ id: `names:region:${r.id}`, file: `jmena.${lang}.json`, path: ['regiony', r.id], src: pick(r, ['nazev', 'podtitul', 'facety']) });
     for (const p of N.prijmeni ?? []) {
-      out.push({ id: `names:card:${p.id}`, file: 'jmena.en.json', path: ['prijmeni', p.id],
+      out.push({ id: `names:card:${p.id}`, file: `jmena.${lang}.json`, path: ['prijmeni', p.id],
         src: { ...pick(p, ['typ', 'vyznam', 'text', 'dnes', 'zajimavost', 'pozor']), ...(p.nejstarsi?.text ? { nejstarsi: p.nejstarsi.text } : {}) } });
     }
-    if (N.slovnik) out.push({ id: 'names:slovnik', file: 'jmena.en.json', path: ['slovnik'], src: pick(N.slovnik, ['titulek', 'uvod', 'slova', 'hypoteza']) });
+    if (N.slovnik) out.push({ id: 'names:slovnik', file: `jmena.${lang}.json`, path: ['slovnik'], src: pick(N.slovnik, ['titulek', 'uvod', 'slova', 'hypoteza']) });
   }
   if (doby) {
-    out.push({ id: 'doby:uvod', file: 'doby.en.json', path: ['uvod'], src: pick(doby, ['nadpis', 'uvod', 'jak_cist']) });
-    for (const e of doby.epochy ?? []) out.push({ id: `doby:era:${e.id}`, file: 'doby.en.json', path: ['epochy', e.id], src: pick(e, ['nazev', 'perex', 'text', 'misto']) });
-    for (const [k, im] of Object.entries(doby.obrazky ?? {})) if (im.popis) out.push({ id: `doby:img:${k}`, file: 'doby.en.json', path: ['obrazky', k], src: im.popis });
+    out.push({ id: 'doby:uvod', file: `doby.${lang}.json`, path: ['uvod'], src: pick(doby, ['nadpis', 'uvod', 'jak_cist']) });
+    for (const e of doby.epochy ?? []) out.push({ id: `doby:era:${e.id}`, file: `doby.${lang}.json`, path: ['epochy', e.id], src: pick(e, ['nazev', 'perex', 'text', 'misto']) });
+    for (const [k, im] of Object.entries(doby.obrazky ?? {})) if (im.popis) out.push({ id: `doby:img:${k}`, file: `doby.${lang}.json`, path: ['obrazky', k], src: im.popis });
   }
   return out;
 }
@@ -98,5 +110,7 @@ export function report(list, files) {
   return r;
 }
 
-export const reportLine = (r) =>
-  `English texts: ${r.ok} checked, ${r.draft} draft, ${r.stale} out of date, ${r.missing} untranslated (of ${r.total})`;
+const NAMES = { sk: 'Slovak', en: 'English' };
+
+export const reportLine = (r, lang = 'en') =>
+  `${NAMES[lang]} texts: ${r.ok} checked, ${r.draft} draft, ${r.stale} out of date, ${r.missing} untranslated (of ${r.total})`;

@@ -12,7 +12,7 @@ import '../styles/doby.css';
 import EventCard from '../components/doby/EventCard.astro';
 import { site, type Person } from '../lib/site';
 import { EVENTS, erasIn, eventsOf } from '../lib/eras';
-import { pageNote } from '../lib/translations';
+import { eventIn, pageNote, lineIn } from '../lib/translations';
 import TrNote from '../components/TrNote.astro';
 import SubNav from '../components/SubNav.astro';
 import { Y1, barHTML, colorVar, desktopPos, makePlan, phonePos, yearsEvery, type Plan } from '../lib/time-core';
@@ -27,15 +27,14 @@ import { useT, type Key, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useT(lang);
-const cz = lang === 'cs' ? undefined : 'cs';
 const ERAS = erasIn(lang);   // names and texts in the page's language (English drafts from preklady/)
 const ic = (x: { cz: boolean }) => (x.cz ? 'cs' : undefined);
-const notes = pageNote([...ERAS, { cz: EVENTS.length > 0, draft: false }]);
+const notes = pageNote([...ERAS, ...EVENTS.map((e) => eventIn(e, lang))]);
 const byK = new Map(PEOPLE.map((p) => [p.k, p]));
 
 // Rows: "kmen" = the siblings, parents, grandparents and great-grandparents, grouped by family line.
 const KMEN = [1, 2, 3, 4, 8, 9, 5, 10, 11, 6, 12, 13, 7, 14, 15].map((k) => byK.get(k)).filter((p): p is Person => !!p);
-const lineByK = new Map(Object.values(site.lines).map((l) => [l.k, l as typeof l & { people: string[] }]));
+const lineByK = new Map(Object.values(site.lines).map((l) => [l.k, lineIn(l as typeof l & { people: string[] }, lang)]));
 const members = (k: number) => (lineByK.get(k)?.people ?? []).map((s) => site.people[s]).filter((p) => p && p.k && p.gen >= 4)
   .sort((a, b) => a.gen - b.gen || a.k - b.k);
 const rel = (slug: string) => relationText('nobody', slug, lang)?.[0] ?? '';
@@ -57,7 +56,8 @@ function marks(p: Person): string {
   const my = marriageYear(p);
   if (my && my >= Y0 && my <= Y1 && !recs.some((r) => r.kind === 'O' && r.y === my)) h += `<i class="mr" style="left:${DP.pos(my)}" data-tip="${esc(t('doby.married', { y: my }))}"></i>`;
   for (const e of familyEvents(p.slug)) if (e.y >= Y0 && e.y <= Y1) {
-    h += `<a class="dm dm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)}" data-tip="${esc(`${dateWords(e.date!, lang)}\n${e.nadpis}`)}" aria-label="${esc(e.nadpis)}"></a>`;
+    const title = eventIn(e, lang).nadpis;
+    h += `<a class="dm dm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)}" data-tip="${esc(`${dateWords(e.date!, lang)}\n${title}`)}" aria-label="${esc(title)}"></a>`;
   }
   return h;
 }
@@ -85,7 +85,8 @@ const lane = laneEvents.map((e) => {
   let l = ends.findIndex((v) => x - v >= 12);
   if (l < 0) l = ends.indexOf(Math.min(...ends));
   ends[l] = x;
-  return `<a class="lm lm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)};top:${6 + l * 15}px" data-tip="${esc(`${dateWords(e.date!, lang)}\n${e.nadpis}`)}" aria-label="${esc(`${dateWords(e.date!, lang)}: ${e.nadpis}`)}"></a>`;
+  const title = eventIn(e, lang).nadpis;
+  return `<a class="lm lm-${e.typ}" href="${eraHref(e.era, e.n)}" data-ev="${e.n}" style="left:${DP.pos(e.x)};top:${6 + l * 15}px" data-tip="${esc(`${dateWords(e.date!, lang)}\n${title}`)}" aria-label="${esc(`${dateWords(e.date!, lang)}: ${title}`)}"></a>`;
 }).join('');
 
 const ticks = Array.from({ length: (Y1 - Y0) / 10 + 1 }, (_, i) => Y0 + i * 10)

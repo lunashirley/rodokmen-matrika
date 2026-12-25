@@ -7,13 +7,13 @@ import { lifeOf } from '../../lib/people';
 import { lifeRows, type Row } from '../../lib/events';
 import { dateWords } from '../../lib/dates';
 import { familyText } from '../../lib/clean';
-import { useT, type Key, type Lang } from '../../i18n';
+import { pick, useT, type Key, type Lang } from '../../i18n';
 
 interface Props { lang: Lang; slug: string }
 const { lang, slug } = Astro.props;
 const t = useT(lang);
 const p = lifeOf(slug)!;   // an ancestor, or a late partner (LivingView)
-const unsure = lang === 'cs' ? 'nejisté čtení' : 'hard to read';
+const unsure = pick(lang, { cs: 'nejisté čtení', sk: 'neisté čítanie', en: 'hard to read' });
 const rows: Row[] = lifeRows(p, lang);
 const KICON: Record<string, string> = {
   birth: '<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16"/>',

@@ -1,7 +1,7 @@
 ---
 // An era page. Person-page era markers and mentions
 // link here (link.era picks the era from the date). Text, images and sources come from doby.json, events from the
-// timeline export, ages from time-core.ts. On English pages the era text comes from preklady/doby.en.json when translated; events stay Czech.
+// timeline export, ages from time-core.ts. On Slovak and English pages both come from preklady/ when translated.
 import { eraPicture } from '../lib/thumbs';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
@@ -9,7 +9,7 @@ import Plate from '../components/Plate.astro';
 import '../styles/doby.css';
 import EventCard from '../components/doby/EventCard.astro';
 import { ERAS, eraIn, eventsOf, type Era } from '../lib/eras';
-import { pageNote } from '../lib/translations';
+import { eventIn, pageNote } from '../lib/translations';
 import TrNote from '../components/TrNote.astro';
 import { PLANS, refHtml } from '../lib/time-data';
 import { alive } from '../lib/time-core';
@@ -38,7 +38,7 @@ const misto = era.misto ? refHtml(era.misto.replace(/\{(\w[\w-]*)\}/g, '{$1@}'),
       <p slot="eyebrow" class="eyebrow">{era.roky}</p>
       <p class="lead perex" lang={tx}>{era.perex}</p>
       <p class="doba-meta">{t.n('doba.events_n', evs.length)} · <a href={link.timeline(lang, era.y)}>{t('doba.on_timeline')} →</a></p>
-      <TrNote lang={lang} notes={pageNote([era, ...era.images, { cz: evs.length > 0, draft: false }])} />
+      <TrNote lang={lang} notes={pageNote([era, ...era.images, ...evs.map((e) => eventIn(e, lang))])} />
       {hero && <Plate slot="figure" src={`/doby/${hero.soubor}`} alt={hero.popis} caption={hero.popis} credit={credit(hero)} lang={ic(hero)} />}
     </PageHead>
 

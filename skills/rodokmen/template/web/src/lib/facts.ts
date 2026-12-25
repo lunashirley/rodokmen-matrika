@@ -26,7 +26,7 @@ export const factYears = (f: Fact) => (f.year ? (f.yearTo && f.yearTo !== f.year
 /** Title without the trailing "(1914–1925)" or "(19. století)": the years show in the eyebrow. */
 export const factTitle = (f: { title: string }) => f.title.replace(/\s*\((?:[^()]*\d{4}[^()]*|\d{1,2}(?:\.|st|nd|rd|th)\s*(?:století|century))\)\s*$/, '');
 
-/** Title and text in the page's language: the English draft from preklady/zajimavosti.en.json on /en/ when there is
- *  one (cz = false), else the Czech (cz = true on English pages). Filters keep using the Czech fields. */
+/** Title and text in the page's language: the translation from preklady/zajimavosti.<lang>.json when there is
+ *  one (cz = false), else the Czech (cz = true on pages in another language). Filters keep using the Czech fields. */
 export const factIn = (f: { id: string; title: string; text: string }, lang: Lang) =>
   localized(`fact:${f.id}`, { title: f.title, text: f.text }, lang);

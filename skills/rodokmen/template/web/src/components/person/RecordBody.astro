@@ -11,7 +11,7 @@ import { dateWords } from '../../lib/dates';
 import { esc, plainHtml, transcriptRows } from '../../lib/plain';
 import { fittingFields, markSpots, spotsHtml, type Marked } from '../../lib/spots';
 import type { RecordEntry } from '../../lib/site';
-import { useT, type Key, type Lang } from '../../i18n';
+import { pick, useT, type Key, type Lang } from '../../i18n';
 
 interface Props { entry: RecordEntry; lang: Lang; page?: boolean }
 const { entry, lang, page = false } = Astro.props;
@@ -42,7 +42,7 @@ const volume = src.book
 const sign = [src.sign && `sign. ${src.sign}`, src.inv && `inv. č. ${src.inv}`].filter(Boolean).join(', ');
 const archive = [src.archive, src.fond].filter(Boolean).join(', ');
 const cite = src.book
-  ? `${archive}, ${lang === 'cs' ? 'kniha' : 'book'} ${src.book}${parishName ? ` (${parishName})` : ''}${src.frame ? ', ' + t('rec.cite_frame', { n: src.frame }) : ''}.`
+  ? `${archive}, ${pick(lang, { cs: 'kniha', sk: 'kniha', en: 'book' })} ${src.book}${parishName ? ` (${parishName})` : ''}${src.frame ? ', ' + t('rec.cite_frame', { n: src.frame }) : ''}.`
   : '';
 const H = page ? 'h1' : 'h2';
 ---

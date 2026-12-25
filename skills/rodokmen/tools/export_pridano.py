@@ -13,7 +13,7 @@ Co přibude v site.json:
                         opravy u osob: field "name" (jméno n; u žijících ne, staré jméno by zůstalo na webu) nebo "status" (stav doložení st,
                         jen předci). Porovnává se stav na konci dne s posledním známým stavem osoby, takže den
                         přidání ani změna tam a zpět během jednoho dne se nepočítá.
-  novinky {den: {cs, en}}
+  novinky {den: {cs, sk, en}}
                         jedna lidská věta ke dni z data/novinky.json, když ten soubor existuje (píše ji koordinátor
                         při nasazení: {"2026-11-13": {"cs": "…", "en": "…"}}); stránka funguje i bez něj.
 

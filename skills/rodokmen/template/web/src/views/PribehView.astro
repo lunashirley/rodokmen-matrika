@@ -5,6 +5,7 @@
 // The story text is Czech; English pages say so and mark it lang="cs".
 // The same page renders a "Jak se žilo" topic story (entry.kind 'lived', /pribehy/jak-se-zilo/<slug>/): its rody as
 // line chips in the eyebrow, its pictures (newspaper clippings) between the paragraphs, Kam dál to the rody's stories.
+import { lineIn } from '../lib/translations';
 import { eraPicture } from '../lib/thumbs';
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
@@ -27,8 +28,9 @@ const t = useT(lang);
 const cz = lang === 'cs' ? undefined : 'cs';
 const s = story(entry, lang);
 const lived = s.kind === 'lived';
-const line = lived ? null : lineOf(s.rod);
-const lines = s.rody.map((k) => [k, lineOf(k)] as const).filter(([, l]) => l);
+const ownLine = lived ? null : lineOf(s.rod);
+const line = ownLine && lineIn(ownLine, lang);
+const lines = s.rody.map((k) => [k, lineOf(k)] as const).flatMap(([k, l]) => (l ? [[k, lineIn(l, lang)] as const] : []));
 // The story's first period picture opens it as a plate in the page head; the chapters keep the others.
 const allImgs = (lived ? [[-1, s.plate] as [number, string]] : STORY_IMAGES[s.key] ?? []).map(([i, k]) => [i, dobyImage(k, lang)] as const).filter(([, im]) => im);
 const plate = allImgs[0]?.[1] ?? null;
@@ -50,8 +52,8 @@ const credit = (im: NonNullable<ReturnType<typeof dobyImage>>) => [im.autor, im.
   <div class="wrap st-wrap" data-pagefind-body data-pagefind-meta="typ:story">
     <PageHead lang={lang} crumb={crumb} title={s.title} titleLang={tx} pagefindTitle class="st-head">
       {lived
-        ? <p slot="eyebrow" class="eyebrow">{t('sub.stories_lived')}{s.years && <Fragment> · <span class="num">{s.years}</span></Fragment>}{lines.map(([k, l]) => <Fragment> <a class="line-chip" href={link.tree(lang, l!.root ?? null)} style={lineVars(k)}><span class="lm" aria-hidden="true"></span><span lang={cz}>{l!.name}</span></a></Fragment>)}</p>
-        : <p slot="eyebrow" class="eyebrow">{t('story.eyebrow')}{line && <Fragment> <a class="line-chip" href={link.tree(lang, line.root ?? null)} style={lineVars(s.rod)}><span class="lm" aria-hidden="true"></span><span lang={cz}>{line.name}</span></a></Fragment>}</p>}
+        ? <p slot="eyebrow" class="eyebrow">{t('sub.stories_lived')}{s.years && <Fragment> · <span class="num">{s.years}</span></Fragment>}{lines.map(([k, l]) => <Fragment> <a class="line-chip" href={link.tree(lang, l.root ?? null)} style={lineVars(k)}><span class="lm" aria-hidden="true"></span><span lang={l.cz ? 'cs' : undefined}>{l.name}</span></a></Fragment>)}</p>
+        : <p slot="eyebrow" class="eyebrow">{t('story.eyebrow')}{line && <Fragment> <a class="line-chip" href={link.tree(lang, line.root ?? null)} style={lineVars(s.rod)}><span class="lm" aria-hidden="true"></span><span lang={line.cz ? 'cs' : undefined}>{line.name}</span></a></Fragment>}</p>}
       {s.lead && <p class="lead" lang={tx}>{s.lead}</p>}
       {rootSlug && <PathNav slug={rootSlug} lang={lang} />}
       <p class="st-meta" data-pagefind-ignore>

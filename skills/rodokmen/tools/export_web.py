@@ -252,10 +252,14 @@ def login_files(cfg):
     if "rodokmen:" not in tpl:   # stará šablona (do 0.4.0) ukládá do cookie odpověď – s novou bránou by se nikdo nepřihlásil
         sys.exit("CHYBA: web/ má starou šablonu přihlášení. Aktualizujte projekt: python3 -I <skill>/tools/novy_projekt.py <složka projektu>")
     contact = cfg.get("kontakt") or {}
-    hint = ""
+    hint = "Nevíte? Zeptejte se toho, kdo vám odkaz poslal."
     if contact.get("email"):
         hint = (f'Neznáte odpověď? Napište {html.escape(contact.get("jmeno", ""))} na '
                 f'<a href="mailto:{html.escape(contact["email"])}">{html.escape(contact["email"])}</a>.')
+    if "{{STYL}}" in tpl:   # vzhled mají obě přihlašovací stránky společný (web/brana/dvere.js)
+        dvere = open(os.path.join(WEB, "brana", "dvere.js"), encoding="utf-8").read()
+        for znacka, jmeno in (("{{STYL}}", "STYLE"), ("{{OBALKA}}", "COVER")):
+            tpl = tpl.replace(znacka, re.search(rf"export const {jmeno} = `([^`]*)`", dvere).group(1))
     page = (tpl.replace("{{NAZEV}}", html.escape(cfg.get("nazev", "Rodokmen")))
                .replace("{{UVOD}}", html.escape(login.get("uvod", "Tenhle web je jen pro rodinu a příbuzné.")))
                .replace("{{OTAZKA}}", html.escape(login.get("otazka", "Odpověď na rodinnou otázku")))
@@ -520,7 +524,7 @@ def add_partners(PARTNERI, slugs, living, docs_cfg, people=None, families=None):
 
 
 def osloveni(OSLOVENI, slugs, living):
-    """osoby.py OSLOVENI → [{viewer, target, cs, en}]: slovo, kterým jeden divák „Kdo jsi?“ oslovuje příbuzného
+    """osoby.py OSLOVENI → [{viewer, target, cs, sk, en}]: slovo, kterým jeden divák „Kdo jsi?“ oslovuje příbuzného
     (nevlastnímu otci „otec“). viewer = id diváka (u předka slug, u žijícího id ze ZIJICI), target = slug stránky."""
     by_id = {v["id"]: s for s, v in living.items()}
     out = []
@@ -530,7 +534,7 @@ def osloveni(OSLOVENI, slugs, living):
         target = slugs.get(k) if isinstance(k, int) else by_id.get(k)
         if not viewer or not target or not o.get("cs"):
             sys.exit(f"CHYBA: OSLOVENI v data/osoby.py: {o!r} ukazuje na neexistující osobu nebo nemá slovo cs.")
-        out.append(dict(viewer=viewer, target=target, cs=o["cs"], en=o.get("en") or o["cs"]))
+        out.append(dict(viewer=viewer, target=target, cs=o["cs"], sk=o.get("sk") or o["cs"], en=o.get("en") or o["cs"]))
     return out
 
 
@@ -580,6 +584,9 @@ def main():
     P_SEX1 = P[1].get("sex", "M")
     SAME = ns["SAME"]                       # alias Kekulé → kanonické Kekulé (předek v rodokmenu vícekrát)
     cfg = jload("web.json", {})
+    jazyky = cfg.get("jazyky", ["cs", "en"])
+    if not isinstance(jazyky, list) or any(j not in ("cs", "sk", "en") for j in jazyky):
+        sys.exit(f'CHYBA: "jazyky" v data/web.json musí být seznam z "cs", "sk", "en" (např. ["cs", "sk"]), teď je tam {jazyky!r}.')
     login = cfg.get("prihlaseni") or {}
     if "--nasazeni" in sys.argv and not odpovedi(login) and not login.get("otevreny"):
         if str(login.get("odpoved", "")).strip():

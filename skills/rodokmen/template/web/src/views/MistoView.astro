@@ -2,7 +2,7 @@
 // A village page: when our people are recorded there, who by family line,
 // the houses from the 1830s cadastral maps (/misto/<slug>/#dum-65, the old /domy/), history and story sentences
 // that name the village, a locator map, three next steps. Data text (house notes, events, stories) stays Czech;
-// on English pages it carries lang="cs". Living relatives are never listed.
+// on the other languages' pages it carries lang="cs". Living relatives are never listed.
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import Plate from '../components/Plate.astro';
@@ -21,7 +21,7 @@ import { hasMap } from '../lib/house-map';
 import { who } from '../lib/people';
 import { esc, memoryQuote, plainHtml, sentences } from '../lib/plain';
 import { familyText } from '../lib/clean';
-import { localized, storyMarkdown } from '../lib/translations';
+import { eventIn, localized, storyMarkdown } from '../lib/translations';
 import { useT, type Lang } from '../i18n';
 import dnes from '../data/dnes_domy.json';   // today's aerial photo per house, aligned to the map crop (tools/dnes_domy.py)
 
@@ -88,8 +88,10 @@ const fillRefs = (text: string) => text.replace(/\{([a-z0-9-]+)@?\}/g, (m, ref: 
 const NEG = /jsem[^.]*? ne|nečetl/i;
 const history = EVENTS.filter((e) => e.typ !== 'rodina' && fold(`${e.nadpis} ${e.text}`).includes(stem)).map((e) => {
   const all = sentences(fillRefs(e.text)).filter((x) => !NEG.test(x));
-  const sent = all.find((x) => fold(x).includes(stem)) ?? all[0] ?? '';
-  return { e, sent, era: eraById.get(e.era)! };
+  const l = eventIn(e, lang);
+  const own = l.cz || lang === 'cs' ? all : sentences(fillRefs(l.text));
+  const sent = all.length ? own.find((x) => fold(x).includes(stem)) ?? own[0] ?? '' : '';
+  return { e: l, sent, era: eraById.get(e.era)! };
 }).filter((x) => x.sent);
 const storyFiles = import.meta.glob('../generated/pribeh*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const stories = Object.entries(storyFiles).map(([file, czMd]) => {
@@ -247,7 +249,7 @@ const era = era0 ? eraIn(era0, lang) : null;
               <div class="sec-h"><h2 id="h-hist">{t('misto.history')}</h2></div>
               <ul class="misto-quotes">
                 {history.map(({ e, sent, era: er }) => (
-                  <li><a href={link.era(lang, er.id) + `#u-${e.n}`}><b lang={cz}>{e.nadpis}</b></a> <span class="q-year">{e.y}</span><span class="m-quote" lang={cz} set:html={plainHtml(sent, lang)} /></li>
+                  <li><a href={link.era(lang, er.id) + `#u-${e.n}`}><b lang={e.cz ? 'cs' : undefined}>{e.nadpis}</b></a> <span class="q-year">{e.y}</span><span class="m-quote" lang={e.cz ? 'cs' : undefined} set:html={plainHtml(sent, lang)} /></li>
                 ))}
               </ul>
             </section>
@@ -268,7 +270,7 @@ const era = era0 ? eraIn(era0, lang) : null;
           <div class="misto-map"><svg class="m-svg" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={s.map} set:html={locator} /></div>
           {houses.some(hasMap) && <p class="m-open misto-mapbtn"><a href={`${link.place(lang, slug)}mapa/`}>{t('misto.map_link')} →</a></p>}
           <p class="m-open"><a href={`${link.places(lang)}?obec=${slug}`}>{s.map} →</a></p>
-          {lang === 'en' && <p class="m-muted">{t('lang.cz_only')}</p>}
+          {lang !== 'cs' && <p class="m-muted">{t('lang.cz_only')}</p>}
         </aside>
       </div>
 

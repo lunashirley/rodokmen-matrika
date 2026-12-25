@@ -65,8 +65,6 @@ export default {
   'thanks.text': 'Máme to. Na web to přidáme, až to projdeme.',
   'thanks.back': 'Zpět na stránku',
 
-  'lang.other_code': 'EN',
-  'lang.other_label': 'English',
 
 
   'notfound.title': 'Stránka nenalezena',

@@ -1,7 +1,7 @@
 // Search index (ia_ux.md section 3): after `astro build`, Pagefind indexes dist/ and writes dist/pagefind/. It runs
 // locally, no service. Pages opt in with data-pagefind-body (person, story, place, era and record pages, the
 // zajímavosti and names lists); everything else (home, Strom, card partials) stays out. Pagefind keeps one index
-// per <html lang>, so Czech pages find Czech pages and English pages English ones. Matching ignores diacritics by
+// per <html lang>, so a page finds pages of its own language. Matching ignores diacritics by
 // default since Pagefind 1.5 ("novak" finds "Novák"), so no unaccented alias field is needed.
 // `npm run dev` has no index: the search box says so and points at `npm run nahled`.
 import { fileURLToPath } from 'node:url';

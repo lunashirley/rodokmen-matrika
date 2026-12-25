@@ -7,11 +7,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { enabledLangs } from '../i18n/langs.ts';
 
 const WEB = join(import.meta.dirname, '..', '..');
 const DIST = join(WEB, 'dist');
 const CLIPS: { img: string; video: string; people: string[] }[] = JSON.parse(readFileSync(join(WEB, 'src', 'data', 'animace.json'), 'utf8'));
 
+const SITE = JSON.parse(readFileSync(join(WEB, 'src', 'data', 'site.json'), 'utf8'));
 const unescape = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 interface Photo { src: string; clip?: { src: string } }
@@ -32,8 +34,8 @@ function shown(html: string) {
   };
 }
 
-for (const lang of ['cs', 'en'] as const) {
-  const root = lang === 'cs' ? DIST : join(DIST, 'en');
+for (const lang of enabledLangs(SITE.config?.jazyky)) {
+  const root = lang === 'cs' ? DIST : join(DIST, lang);
   const cardDir = join(root, 'strom', 'karta');
 
   test(`${lang}: every Strom card shows what the person page shows`, () => {

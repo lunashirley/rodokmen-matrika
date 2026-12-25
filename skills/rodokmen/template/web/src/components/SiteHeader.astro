@@ -7,18 +7,19 @@
 // The (+) next to the viewer chip opens the Doplnit form (/doplnit/); on a person or village page it carries that
 // page (?o=), so the form starts about them.
 import { NAV, type NavId } from '../lib/nav';
-import { href, otherLang, useT, type Lang } from '../i18n';
+import { href, otherLangs, useT, LANG_CODE, LANG_NAME, type Lang } from '../i18n';
 import { link } from '../lib/links';
-import { DOPLNIT, SITE_NAME } from '../lib/site';
+import { DOPLNIT } from '../lib/site';
+import { siteName } from '../lib/translations';
 
 interface Props { lang: Lang; path: string; nav?: NavId }
 const { lang, path, nav } = Astro.props;
 const t = useT(lang);
-const other = otherLang(lang);
+const others = otherLangs(lang);
 const addHref = link.add(lang, path);
 ---
 <header class="site-header">
-  <a class="wordmark" href={href(lang, '/')}><span class="wm-mark" aria-hidden="true"></span><span class="wm-name">{SITE_NAME}</span></a>
+  <a class="wordmark" href={href(lang, '/')}><span class="wm-mark" aria-hidden="true"></span><span class="wm-name">{siteName(lang)}</span></a>
   <nav class="topnav" aria-label={t('nav.label')}>
     {NAV.map((item) => (
       <a href={href(lang, item.path)} aria-current={item.id === nav ? 'page' : undefined}>
@@ -37,7 +38,13 @@ const addHref = link.add(lang, path);
       data-me={t('viewer.me')} data-none={t('viewer.none')}>
       <span class="vc-dot" aria-hidden="true">?</span><span class="vc-label">{t('viewer.none')}</span>
     </button>
-    <a class="lang" href={href(other, path)} hreflang={other} lang={other} aria-label={t('lang.other_label')}>{t('lang.other_code')}</a>
+    {others.length === 1 && <a class="lang" href={href(others[0], path)} hreflang={others[0]} lang={others[0]} aria-label={LANG_NAME[others[0]]}>{LANG_CODE[others[0]]}</a>}
+    {others.length > 1 && <details class="lang-menu">
+      <summary class="lang" aria-label={`${LANG_CODE[lang]}, ${LANG_NAME[lang]}`}>{LANG_CODE[lang]}</summary>
+      <ul>
+        {others.map((o) => <li><a href={href(o, path)} hreflang={o} lang={o}>{LANG_NAME[o]}</a></li>)}
+      </ul>
+    </details>}
   </div>
   <!-- Runs before the header is painted, so the chip shows "Jsem Jana" at once instead of flashing "Kdo jsi?".
        html[data-viewer] was set in the head (Base.astro); names come from the picker dialog above. The same logic
@@ -100,6 +107,20 @@ const addHref = link.add(lang, path);
   .vc-dot { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; border-radius: 50%;
     background: var(--accent); color: var(--on-accent); font: 600 var(--fs-meta)/1 var(--font-sans); }
   .lang { min-width: var(--target); letter-spacing: .04em; }
+  .lang-menu { position: relative; }
+  .lang-menu summary { position: relative; list-style: none; cursor: pointer; }
+  .lang-menu summary::-webkit-details-marker { display: none; }
+  /* On a phone the caret sits under the code, so the pill stays as wide as the single-language link */
+  .lang-menu summary::after { content: ''; position: absolute; left: 50%; bottom: 8px; margin-left: -3px;
+    border: 3px solid transparent; border-top-color: currentColor; border-bottom: 0; }
+  @media (min-width: 480px) { .lang-menu summary::after { position: static; margin: 0; } }
+  .lang-menu ul { position: absolute; right: 0; top: calc(100% + var(--sp-1)); margin: 0; padding: var(--sp-1); list-style: none;
+    background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--r-2); }
+  .lang-menu li a { display: flex; align-items: center; min-height: var(--target); padding: 0 var(--sp-4);
+    font: 600 var(--fs-small)/1 var(--font-sans); color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .lang-menu li a:hover { background: var(--sunk); }
+  /* the header's view-transition name makes it a stacking context: lift it while the menu hangs over the page */
+  .site-header:has(.lang-menu[open]) { z-index: 30; }
   .search-btn { min-width: 12rem; justify-content: flex-start; color: var(--ink-3); font-weight: 500; }
   .search-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
 

@@ -5,11 +5,11 @@ import { site } from './site';
 import { link } from './links';
 import { who } from './people';
 import { esc, plainHtml, sentences } from './plain';
-import { localized, storyMarkdown } from './translations';
-import type { Lang } from '../i18n';
+import { eventIn, localized, storyMarkdown } from './translations';
+import { pick, type Lang } from '../i18n';
 
 export interface Mention { kind: 'story' | 'era' | 'fact' | 'house' | 'name'; title: string; href: string; quote: string; year?: number;
-  /** set for stories and zajímavosti, which may be translated: true = Czech text on an English page */
+  /** set for stories and zajímavosti, which may be translated: true = Czech text on a page in another language */
   cz?: boolean }
 
 const stories = import.meta.glob('../generated/pribeh*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -36,8 +36,9 @@ export function mentionsOf(slug: string, lang: Lang): Mention[] {
   }
   for (const e of site.timeline.events) {
     if (!e.people?.includes(slug)) continue;
-    const s = sentences(e.text).find((x) => x.includes(`{${slug}`)) ?? sentences(e.text)[0] ?? '';
-    out.push({ kind: 'era', title: e.nadpis, href: link.era(lang, e.date), quote: plainHtml(unmark(fillRefs(s)), lang), year: e.date?.y });
+    const l = eventIn(e, lang);
+    const s = sentences(l.text).find((x) => x.includes(`{${slug}`)) ?? sentences(l.text)[0] ?? '';
+    out.push({ kind: 'era', title: l.nadpis, href: link.era(lang, e.date), quote: plainHtml(unmark(fillRefs(s)), lang), year: e.date?.y, cz: l.cz });
   }
   for (const z of site.zajimavosti) {
     if (!z.people.includes(slug)) continue;
@@ -47,7 +48,7 @@ export function mentionsOf(slug: string, lang: Lang): Mention[] {
   for (const h of site.houses.domy) {
     const entry = h.lidi.find((l) => l.slug === slug);
     if (!entry) continue;
-    const title = lang === 'cs' ? `${h.obec}, dům č. ${h.cp}` : `${h.obec}, house no. ${h.cp}`;
+    const title = pick(lang, { cs: `${h.obec}, dům č. ${h.cp}`, sk: `${h.obec}, dom č. ${h.cp}`, en: `${h.obec}, house no. ${h.cp}` });
     out.push({ kind: 'house', title, href: link.place(lang, h.place), quote: [plainHtml(entry.text, lang), esc(h.stav_text ?? '')].filter(Boolean).join('. ') });
   }
   const surname = w.person?.surname;

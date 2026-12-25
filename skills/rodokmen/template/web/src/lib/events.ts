@@ -7,7 +7,9 @@ import { cap, esc, plainHtml, unsureHtml } from './plain';
 import { inPlace, placeName } from './places';
 import { link } from './links';
 import { records, who, type Life } from './people';
-import type { Lang } from '../i18n';
+import { eventIn } from './translations';
+import { pick, type Lang } from '../i18n';
+import { tradeSk } from '../i18n/trades.ts';
 
 export type SourceKind = 'doc' | 'prob' | 'mh' | 'land' | 'fam' | 'grave' | 'est';
 export interface Row {
@@ -17,19 +19,21 @@ export interface Row {
   uncertain: boolean;      // "?" after the date: hard to read
   main: string;            // HTML
   sub: string;             // HTML, may be empty
-  textLang?: 'cs';         // set on English pages when the sentence is Czech data text
+  textLang?: 'cs';         // set on non-Czech pages when the sentence is Czech data text
   source: { kind: SourceKind; record?: RecordEntry; note?: string } | null;
   year: number | null;
 }
 
 const ORD_CS = ['', 'první', 'druhý', 'třetí', 'čtvrtý'];
+const ORD_SK = ['', 'prvý', 'druhý', 'tretí', 'štvrtý'];
 const ORD_EN = ['', 'first', 'second', 'third', 'fourth'];
+const YEARS_SK: Partial<Record<Intl.LDMLPluralRule, string>> = { one: 'rok', few: 'roky' };
 const NBSP = String.fromCharCode(0xa0);
 
 function where(e: LifeEvent, lang: Lang): string {
   const name = placeName(e.place, e.placeName);
   if (!name) return '';
-  const house = e.house ? (lang === 'cs' ? `, dům č.${NBSP}${e.house}` : `, house no.${NBSP}${e.house}`) : '';
+  const house = e.house ? pick(lang, { cs: `, dům č.${NBSP}${e.house}`, sk: `, dom č.${NBSP}${e.house}`, en: `, house no.${NBSP}${e.house}` }) : '';
   const place = esc(inPlace(name, lang));
   return ` ${e.placeUncertain ? unsureHtml(place, lang) : place}${house}`;
 }
@@ -39,29 +43,37 @@ function partnerHtml(e: LifeEvent, lang: Lang): string {
   const w = e.partner.slug ? who(e.partner.slug) : null;
   const unsure = e.partner.uncertain;
   if (!w) return unsure ? unsureHtml(esc(e.partner.name), lang) : esc(e.partner.name);
-  const tip = unsure ? ` title="${lang === 'cs' ? 'nejisté čtení' : 'hard to read'}"` : '';
+  const tip = unsure ? ` title="${pick(lang, { cs: 'nejisté čtení', sk: 'neisté čítanie', en: 'hard to read' })}"` : '';
   return `<a class="plink${unsure ? ' is-unsure' : ''}" href="${link.person(lang, w.slug)}"${tip}><span data-vt="person-name">${esc(w.name)}</span></a>`;
+}
+
+/** An occupation in the page's language, as HTML; `cz` when it had to stay Czech. */
+export function jobIn(e: LifeEvent, lang: Lang): { html: string; cz: boolean } {
+  const sk = lang === 'sk' ? tradeSk(e.text, inPlace(placeName(e.place, e.placeName), lang)) : null;
+  return sk ? { html: esc(sk), cz: false } : { html: plainHtml(e.text, lang), cz: lang !== 'cs' };
 }
 
 function sentence(p: Life, e: LifeEvent, lang: Lang): { main: string; sub: string; czechText: boolean } {
   const f = p.sex === 'F';
-  const cs = lang === 'cs';
   const notes = (e.notes ?? []).map((n) => plainHtml(n, lang)).join('; ');
+  const said = (cs: string, sk: string, en: string) => ({ main: pick(lang, { cs, sk, en }) + where(e, lang), sub: notes, czechText: false });
   switch (e.type) {
-    case 'birth': return { main: (cs ? (f ? 'Narodila se' : 'Narodil se') : 'Born') + where(e, lang), sub: notes, czechText: false };
-    case 'baptism': return { main: (cs ? (f ? 'Pokřtěna' : 'Pokřtěn') : 'Baptised') + where(e, lang), sub: notes, czechText: false };
-    case 'death': return { main: (cs ? (f ? 'Zemřela' : 'Zemřel') : 'Died') + where(e, lang), sub: notes, czechText: false };
-    case 'burial': return { main: (cs ? (f ? 'Pohřbena' : 'Pohřben') : 'Buried') + where(e, lang), sub: notes, czechText: false };
+    case 'birth': return said(f ? 'Narodila se' : 'Narodil se', f ? 'Narodila sa' : 'Narodil sa', 'Born');
+    case 'baptism': return said(f ? 'Pokřtěna' : 'Pokřtěn', f ? 'Pokrstená' : 'Pokrstený', 'Baptised');
+    case 'death': return said(f ? 'Zemřela' : 'Zemřel', f ? 'Zomrela' : 'Zomrel', 'Died');
+    case 'burial': return said(f ? 'Pohřbena' : 'Pohřben', f ? 'Pochovaná' : 'Pochovaný', 'Buried');
     case 'marriage': {
-      const nth = e.nth && e.nth <= 4 ? (cs ? `${ORD_CS[e.nth]} sňatek` : `${ORD_EN[e.nth]} marriage`) : '';
-      const head = (cs ? 'Svatba' : 'Married') + where(e, lang) + (nth ? ` (${nth})` : '');
-      const label = cs ? (f ? 'Manžel' : 'Manželka') : (f ? 'Husband' : 'Wife');
+      const nth = e.nth && e.nth <= 4 ? pick(lang, { cs: `${ORD_CS[e.nth]} sňatek`, sk: `${ORD_SK[e.nth]} sobáš`, en: `${ORD_EN[e.nth]} marriage` }) : '';
+      const head = pick(lang, { cs: 'Svatba', sk: 'Sobáš', en: 'Married' }) + where(e, lang) + (nth ? ` (${nth})` : '');
+      const label = pick(lang, { cs: f ? 'Manžel' : 'Manželka', sk: f ? 'Manžel' : 'Manželka', en: f ? 'Husband' : 'Wife' });
       const partner = partnerHtml(e, lang);
       return { main: head, sub: [partner ? `${label}: ${partner}` : '', notes].filter(Boolean).join(' · '), czechText: false };
     }
     case 'occupation': {
-      const text = plainHtml(e.text, lang);
-      return { main: cs ? cap(text) : `Occupation: <span lang="cs">${text}</span>`, sub: notes, czechText: false };
+      const job = jobIn(e, lang);
+      const text = job.cz ? `<span lang="cs">${job.html}</span>` : job.html;
+      const main = pick(lang, { cs: cap(text), sk: `Povolanie: ${text}`, en: `Occupation: ${text}` });
+      return { main, sub: notes, czechText: false };
     }
     default:
       return { main: cap(plainHtml(e.text, lang)), sub: notes, czechText: lang !== 'cs' };
@@ -92,7 +104,11 @@ function impliedRecord(p: Life, e: LifeEvent, lang: Lang): { record: RecordEntry
   if (e.date?.q === 'before' && e.type === 'death') {
     const r = one(mine.filter((x) => x.kind === 'O' && yearOf(x) === e.date!.y && !own.has(x.key)));
     if (!r) return null;
-    const note = lang === 'cs' ? `Ve sňatku z roku ${yearOf(r)} je ${p.sex === 'F' ? 'uvedena jako zemřelá' : 'uveden jako zemřelý'}.` : `The marriage of ${yearOf(r)} names ${p.sex === 'F' ? 'her' : 'him'} as already dead.`;
+    const note = pick(lang, {
+      cs: `Ve sňatku z roku ${yearOf(r)} je ${p.sex === 'F' ? 'uvedena jako zemřelá' : 'uveden jako zemřelý'}.`,
+      sk: `Pri sobáši z roku ${yearOf(r)} je ${p.sex === 'F' ? 'uvedená ako zomrelá' : 'uvedený ako zomrelý'}.`,
+      en: `The marriage of ${yearOf(r)} names ${p.sex === 'F' ? 'her' : 'him'} as already dead.`,
+    });
     return { record: r, note };
   }
   if (/poznámk\w*[^)]*\b(?:křtu|křtě)/.test(raw)) {
@@ -113,9 +129,12 @@ function impliedRecord(p: Life, e: LifeEvent, lang: Lang): { record: RecordEntry
 }
 
 function sourceOf(p: Life, e: LifeEvent, lang: Lang): Row['source'] {
-  const cs = lang === 'cs';
   // A register entry on a probable person fits, but we do not know for sure that it is about him or her.
-  const probNote = cs ? `Zápis sedí, ale jistě nevíme, že je o ${p.sex === 'F' ? 'ní' : 'něm'}.` : 'The entry fits, but we are not sure it is about this person.';
+  const probNote = pick(lang, {
+    cs: `Zápis sedí, ale jistě nevíme, že je o ${p.sex === 'F' ? 'ní' : 'něm'}.`,
+    sk: `Zápis sedí, ale s istotou nevieme, že je o ${p.sex === 'F' ? 'nej' : 'ňom'}.`,
+    en: 'The entry fits, but we are not sure it is about this person.',
+  });
   const withRecord = (record: RecordEntry, note?: string): Row['source'] => p.st === 'prob'
     ? { kind: 'prob', record, note: [note, probNote].filter(Boolean).join(' ') }
     : { kind: 'doc', record, note };
@@ -134,7 +153,11 @@ function sourceOf(p: Life, e: LifeEvent, lang: Lang): Row['source'] {
   const q = e.date?.q;
   if (q && q !== 'exact') {
     const note = q === 'range'
-      ? (cs ? 'Víme jen, že to bylo mezi těmito roky: v prvním ještě žil(a), v druhém už ne.' : 'We only know it happened between these years.')
+      ? pick(lang, {
+        cs: 'Víme jen, že to bylo mezi těmito roky: v prvním ještě žil(a), v druhém už ne.',
+        sk: 'Vieme len, že to bolo medzi týmito rokmi: v prvom ešte žil(a), v druhom už nie.',
+        en: 'We only know it happened between these years.',
+      })
       : undefined;
     return { kind: 'est', note };
   }
@@ -146,7 +169,7 @@ function dateOf(e: LifeEvent, lang: Lang): { text: string; approx: boolean; year
   if (e.date) return { text: dateWords(e.date, lang), approx: !!e.date.q && e.date.q !== 'exact', year: e.date.y };
   if (e.years?.length) {
     const ys = listWords(e.years, lang);
-    return { text: e.yearsApprox ? (lang === 'cs' ? `kolem ${ys}` : `around ${ys}`) : ys, approx: !!e.yearsApprox, year: e.years[0] };
+    return { text: e.yearsApprox ? pick(lang, { cs: `kolem ${ys}`, sk: `okolo ${ys}`, en: `around ${ys}` }) : ys, approx: !!e.yearsApprox, year: e.years[0] };
   }
   return { text: '', approx: false, year: null };
 }
@@ -197,17 +220,20 @@ function eraRows(p: Life, lang: Lang): Row[] {
     return BIG.test(e.nadpis) || stems.some((s) => (e.nadpis + ' ' + e.text).includes(s));
   });
   if (!events.length) return [];
-  const pick = events.length <= 3 ? events : [events[0], events[Math.floor(events.length / 2)], events[events.length - 1]];
+  const chosen = events.length <= 3 ? events : [events[0], events[Math.floor(events.length / 2)], events[events.length - 1]];
   const f = p.sex === 'F';
-  return pick.map((e) => {
+  return chosen.map((e) => {
     const y = e.date!.y;
+    const l = eventIn(e, lang);
     const age = y - from;
-    const ageText = lang === 'cs'
-      ? `${f ? 'bylo jí' : 'bylo mu'} ${approxAge ? 'asi ' : ''}${age}`
-      : `${f ? 'she' : 'he'} was ${approxAge ? 'about ' : ''}${age}`;
+    const ageText = pick(lang, {
+      cs: `${f ? 'bylo jí' : 'bylo mu'} ${approxAge ? 'asi ' : ''}${age}`,
+      sk: `${f ? 'mala' : 'mal'} ${approxAge ? 'asi ' : ''}${age}${NBSP}${YEARS_SK[new Intl.PluralRules('sk').select(age)] ?? 'rokov'}`,
+      en: `${f ? 'she' : 'he'} was ${approxAge ? 'about ' : ''}${age}`,
+    });
     return {
       kind: 'era', date: String(y), approx: false, uncertain: false,
-      main: `<a href="${link.era(lang, e.date)}"${lang === 'cs' ? '' : ' lang="cs"'}>${esc(e.nadpis)}</a>, ${ageText}`, sub: '',
+      main: `<a href="${link.era(lang, e.date)}"${l.cz ? ' lang="cs"' : ''}>${esc(l.nadpis)}</a>, ${ageText}`, sub: '',
       source: null, year: y,
     } satisfies Row;
   });

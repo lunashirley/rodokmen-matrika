@@ -24,9 +24,9 @@ export default defineConfig({
   build: { format: 'directory' },
   server: { host: '127.0.0.1', port: 4340 },
   devToolbar: { enabled: false },
-  // cs is unprefixed, en lives under /en/ with the same path segments (ia_ux.md section 8).
+  // cs is unprefixed, sk and en live under /sk/ and /en/ with the same path segments (ia_ux.md section 8).
   i18n: {
-    locales: ['cs', 'en'],
+    locales: ['cs', 'sk', 'en'],
     defaultLocale: 'cs',
     routing: { prefixDefaultLocale: false },
   },

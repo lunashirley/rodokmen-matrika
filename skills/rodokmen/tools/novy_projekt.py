@@ -27,7 +27,7 @@ nezměnila, a jinak sloučí po řádcích (git merge-file). Při konfliktu, bez
 i šablonou a u souboru smazaného v projektu, který šablona změnila, soubor nechá a novou verzi uloží do
 pracovni/zaloha_<datum>/nova_sablona/ (u konfliktu sloučení s gitem i návrh se značkami) a zapíše ji do
 .skill_sablona/cekajici.json; hlásí ho, dokud ho nevyřešíte (--vyreseno uloží jako základ právě tento návrh).
-Soubor, který šablona už nemá, nemaže: hlásí ho, dokud ho nesmažete ručně a nespustíte --vyreseno. Odkazy (symlink,
+Neupravenou stránku ve web/src/pages/, kterou šablona už nemá, smaže. Jiný takový soubor nemaže: hlásí ho, dokud ho nesmažete ručně a nespustíte --vyreseno. Odkazy (symlink,
 junction) mimo projekt a na místě záloh, složku místo souboru a cesty lišící se jen velikostí písmen ohlásí a přeskočí.
 Projekt bez .skill_sablona/ (ze starší verze) přepíše a původní verze změněných souborů uloží do
 pracovni/zaloha_<datum>/puvodni/.
@@ -185,7 +185,8 @@ def navrh(dst, cek, jmeno, nova_zal, nova):
 
 def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
     """Aktualizuje dst/cast podle tří verzí: původní šablona (dst/.skill_sablona/cast), projekt a nová šablona
-    (soubory `jmena` ze src). Soubory, které nová šablona už nemá, jen hlásí. Uloženou šablonu posune jen tam, kde se
+    (soubory `jmena` ze src). Soubory, které nová šablona už nemá, jen hlásí
+    (neupravené stránky ve web/src/pages/ smaže). Uloženou šablonu posune jen tam, kde se
     nová verze do projektu dostala; návrhy z konfliktů zapíše do cek. stary=True: projekt bez .skill_sablona/.
     Výsledek přidá do vysl[kategorie]."""
     puvodni = os.path.join(dst, SABLONA, cast)
@@ -224,6 +225,16 @@ def aktualizuj(src, dst, cast, jmena, zaloha, vysl, stary, cek):
             vysl["prepsano"].append(jmeno + " (generuje npm, starý v záloze puvodni/)")
             continue
         if nova is None:   # šablona soubor odstranila: nic nemazat, hlásit, dokud ho --vyreseno nepřevezme
+            # Výjimka jsou neupravené stránky: co zůstane v src/pages, z toho Astro dál staví web.
+            if jmeno.startswith("web/src/pages/") and nase is not None and nase == zaklad:
+                os.remove(out)
+                os.remove(puv)
+                for slozka, koren in ((os.path.dirname(out), os.path.join(dst, cast)), (os.path.dirname(puv), puvodni)):
+                    while slozka != koren and not os.listdir(slozka):
+                        os.rmdir(slozka)
+                        slozka = os.path.dirname(slozka)
+                vysl["vyrazeno"].append(jmeno)
+                continue
             if os.path.lexists(out):
                 vysl["odstraneno"].append(jmeno)
             continue
@@ -494,7 +505,7 @@ def main():
         if os.path.isdir(src):
             copy_tree(src, os.path.join(dst, "kniha", "podklady"))
     zaloha = os.path.join(dst, "pracovni", "zaloha_" + time.strftime("%Y%m%d-%H%M%S"))
-    vysl = {k: [] for k in ("prepsano", "zalohovano", "slouceno", "ponechano", "smazano", "odstraneno", "konflikt")}
+    vysl = {k: [] for k in ("prepsano", "zalohovano", "slouceno", "ponechano", "smazano", "odstraneno", "vyrazeno", "konflikt")}
     stary = not os.path.isdir(os.path.join(dst, SABLONA))   # projekt ze starší verze (nebo nový)
     cek = nacti_cekajici(dst)
     sablona_webu = os.path.join(SKILL, "template", "web")
@@ -562,6 +573,7 @@ def main():
                      ("slouceno", "Sloučeno (vlastní úpravy i změny šablony)"),
                      ("ponechano", "Ponecháno (vlastní úpravy, šablona beze změny)"),
                      ("smazano", "Smazáno v projektu, ponecháno smazané (šablona beze změny)"),
+                     ("vyrazeno", "Smazané stránky, které šablona už nemá (byly beze změny)"),
                      ("odstraneno", "Šablona už nemá – zkontrolujte, případně smažte ručně a spusťte --vyreseno"),
                      ("konflikt", "Ke kontrole (soubor zůstal beze změny, nová verze je v "
                       + os.path.join(zaloha, "nova_sablona") + "; u konfliktu sloučení s gitem vedle i návrh se"

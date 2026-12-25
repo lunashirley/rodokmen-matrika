@@ -46,6 +46,7 @@ def falesny_skill(koren):
     zapis(os.path.join(s, "tools", "stary.py"), "print('zrusim')\n")
     for n in ("index.astro", "uvod.astro", "zrus.astro", "mapa.astro", os.path.join("slozka", "x.astro")):
         zapis(os.path.join(s, "template", "web", "src", n), text(RADKY))
+    zapis(os.path.join(s, "template", "web", "src", "pages", "en", "stara.astro"), text(RADKY))
     zapis(os.path.join(s, "template", "web", "node_modules", "x.js"), "nekopirovat\n")
     zapis(os.path.join(s, "template", "data", "STAV.md"), "# Stav\n")
     for n in ("CLAUDE.md", "AGENTS.md", ".gitignore", ".gitattributes", "poznamky_pro_skill.md", os.path.join(".claude", "launch.json")):
@@ -197,10 +198,12 @@ def pripady(koren):
     assert nova and cti(nova[-1]) == text(zmen(RADKY, 0, "radek 1 po smazani")), out
     yield "smazaný soubor se nevrátí"
 
-    # 10. šablona soubor odstranila: nic nemazat ani nepřesouvat, jen hlásit (neupravený i upravený)
+    # 10. šablona soubor odstranila: nic nemazat ani nepřesouvat, jen hlásit (neupravený i upravený);
+    # jen neupravená stránka v src/pages se smaže, jinak by z ní Astro dál stavěl web
     zapis(proj("web", "src", "zrus.astro"), text(zmen(RADKY, 4, "radek 5 vlastni")))
     os.remove(os.path.join(s, "tools", "stary.py"))
     os.remove(sab("src", "zrus.astro"))
+    os.remove(sab("src", "pages", "en", "stara.astro"))
     for _ in range(2):
         out = spust(s, p)
         assert cti(proj("tools", "stary.py")) == "print('zrusim')\n", out
@@ -208,6 +211,7 @@ def pripady(koren):
         assert cti(proj("web", "src", "zrus.astro")) == text(zmen(RADKY, 4, "radek 5 vlastni")), out
         assert {"tools/stary.py", "web/src/zrus.astro"} <= set(sekce(out, "Šablona už nemá")), out
     assert not zalohy(p, "odstraneno"), out
+    assert not os.path.exists(proj("web", "src", "pages")) and not os.path.exists(proj(".skill_sablona", "web", "src", "pages")), out
     yield "soubor odstraněný ze šablony zůstane a hlásí se"
 
     # 10b. --vyreseno u souboru, který šablona už nemá, smaže jen základ; bez záznamu konfliktu uloží aktuální šablonu

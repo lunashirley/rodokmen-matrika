@@ -5,6 +5,7 @@
 // Angles run over the half circle, father's side left: a = -PI/2 + PI * t, t in [0, 1]; 0 is straight up.
 
 import { openPageHtml } from './open-page.ts';
+import type { Lang } from '../i18n/langs.ts';
 
 export type Status = 'doc' | 'prob' | 'fam' | 'mh';
 export interface FanPerson {
@@ -12,7 +13,7 @@ export interface FanPerson {
   line: number | null; yrs: string; fu?: 1; mu?: 1; liv?: 1;
 }
 export interface FanData {
-  lang: 'cs' | 'en';
+  lang: Lang;
   people: FanPerson[];
   also?: [number, number][];             // repeated ancestors: [second number, main number] (repeats.ts)
   lines: { k: number; name: string; root: string | null }[];
@@ -398,7 +399,7 @@ export function createFan(data: FanData) {
     const key = `${it.kind === 'closed' ? 'closed' : 'unk'}_${it.father ? 'f' : 'm'}`;
     return fill(s[key], { name: full(it.child) });
   }
-  const nf = new Intl.NumberFormat(data.lang === 'cs' ? 'cs-CZ' : 'en-GB');
+  const nf = new Intl.NumberFormat({ cs: 'cs-CZ', sk: 'sk-SK', en: 'en-GB' }[data.lang]);
   function listMarkup(k: number, o: { unk?: boolean; goto?: boolean } = {}) {
     const p = byK.get(k)!;
     const items = itemsFor({ k } as Frame, 64).filter((d) => d.rel >= 1);
