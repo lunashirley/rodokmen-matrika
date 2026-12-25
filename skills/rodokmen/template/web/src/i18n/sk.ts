@@ -247,6 +247,8 @@ export default {
   'strom.us_short': 'My {n}',
   'strom.us_rel': 'Tu začíname',
   'strom.us_life': 'narodenie {years}',
+  'strom.us_life_m': 'narodený {years}',
+  'strom.us_life_f': 'narodená {years}',
   'strom.us_stats': 'Poznáme {ancestors} v {generations}, {documented} z nich dokladá zápis v matrike.',
   'strom.open': 'Otvoriť stránku',
   'strom.tip_focus': 'Dať do stredu',

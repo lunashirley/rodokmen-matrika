@@ -257,9 +257,14 @@ def login_files(cfg):
         hint = (f'Neznáte odpověď? Napište {html.escape(contact.get("jmeno", ""))} na '
                 f'<a href="mailto:{html.escape(contact["email"])}">{html.escape(contact["email"])}</a>.')
     if "{{STYL}}" in tpl:   # vzhled mají obě přihlašovací stránky společný (web/brana/dvere.js)
-        dvere = open(os.path.join(WEB, "brana", "dvere.js"), encoding="utf-8").read()
+        soubor = os.path.join(WEB, "brana", "dvere.js")
+        dvere = open(soubor, encoding="utf-8").read() if os.path.exists(soubor) else ""
         for znacka, jmeno in (("{{STYL}}", "STYLE"), ("{{OBALKA}}", "COVER")):
-            tpl = tpl.replace(znacka, re.search(rf"export const {jmeno} = `([^`]*)`", dvere).group(1))
+            cast = re.search(rf"export const {jmeno} = `([^`]*)`", dvere)
+            if not cast:
+                sys.exit(f"CHYBA: ve web/brana/dvere.js chybí vzhled přihlášení ({jmeno}). Vraťte tam řádek „export const {jmeno} = `…`“, "
+                         "nebo soubor obnovte ze skillu (template/web/brana/dvere.js).")
+            tpl = tpl.replace(znacka, cast.group(1))
     page = (tpl.replace("{{NAZEV}}", html.escape(cfg.get("nazev", "Rodokmen")))
                .replace("{{UVOD}}", html.escape(login.get("uvod", "Tenhle web je jen pro rodinu a příbuzné.")))
                .replace("{{OTAZKA}}", html.escape(login.get("otazka", "Odpověď na rodinnou otázku")))

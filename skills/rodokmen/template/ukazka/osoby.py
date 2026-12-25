@@ -296,7 +296,6 @@ HYPOTEZY = [
 
 # Žijící příbuzní pro „Naše rodina dnes“ a „Kdo jsi?“ (jen tato pole; nezletilí jen křestní jméno). Ukázka.
 ZIJICI = [
- dict(id="eva", n="Eva Nováková", y=1983, sex="F", rodice=[2, 3]),
  dict(id="ema", n="Ema", sex="F", minor=True, rodice=[1]),
 ]
 

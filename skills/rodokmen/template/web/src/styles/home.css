@@ -2,7 +2,7 @@
 .home .h-hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--sp-8); align-items: center; padding-block: var(--sp-8) var(--sp-7); }
 .home .h-copy h1 { font-size: var(--fs-hero); line-height: var(--lh-title); width: fit-content; margin-bottom: var(--sp-5); font-weight: 450; letter-spacing: -.02em; }
 .home .h-copy .lead { margin-bottom: var(--sp-5); }
-.home .h-trust { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; font-size: var(--fs-small); color: var(--ink-3); margin: 0; }
+.home .h-trust { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; font-size: var(--fs-small); color: var(--ink-3); margin: var(--sp-6) 0 0; }
 .home [data-path-for][hidden] { display: none; }   /* per-viewer blocks (ftApplyViewer); beats display set on their classes */
 .home .h-cold { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-3); margin: var(--sp-4) 0 0; font-size: var(--fs-small); color: var(--ink-3); }
 .home .h-cold .btn { min-height: 36px; padding-inline: var(--sp-4); }

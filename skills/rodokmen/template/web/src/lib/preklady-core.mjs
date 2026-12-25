@@ -34,7 +34,7 @@ export function fingerprint(value) {
 const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o?.[k] != null && o[k] !== '').map((k) => [k, o[k]]));
 
 /** An event has no id of its own: its date and title, "1855-08-cholera-v-holicich". */
-export const eventKey = (e) => `${e.d ?? ''}-${e.nadpis.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+export const eventKey = (e) => `${e.d ?? ''}-${(e.nadpis ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
 /** Every Czech text that should have a version in `lang`: { id, file, path, src }. "path" is where its
  *  translation sits inside the file (a key list for JSON, [] for a story file). */

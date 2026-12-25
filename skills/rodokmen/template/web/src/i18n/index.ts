@@ -15,12 +15,12 @@ export type Key = keyof typeof cs;
 const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, sk, en };
 
 /* Build guard. Every page imports this module, so a
-   mismatch stops `astro build` with the list of problems: a key only in one file, a key that is text in one and
+   mismatch between the languages the site uses stops `astro build` with the list of problems: a key only in one file, a key that is text in one and
    plural in the other, or a plural without every form the language needs (Czech: one, few, many, other). */
 (function checkCatalogues() {
   const problems: string[] = [];
-  const keys = new Set<string>([...Object.keys(cs), ...Object.keys(sk), ...Object.keys(en)]);
-  for (const lang of LANGS) {
+  const keys = new Set<string>(SITE_LANGS.flatMap((l) => Object.keys(CATALOGUES[l])));
+  for (const lang of SITE_LANGS) {
     const cat = CATALOGUES[lang] as Record<string, Entry | undefined>;
     const czech = cs as Record<string, Entry | undefined>;
     const forms = new Intl.PluralRules(lang).resolvedOptions().pluralCategories;
@@ -39,7 +39,7 @@ const CATALOGUES: Record<Lang, Record<Key, Entry>> = { cs, sk, en };
     }
   }
   if (problems.length) {
-    throw new Error(`UI catalogues src/i18n/cs.ts, sk.ts and en.ts do not match:\n  - ${problems.join('\n  - ')}`);
+    throw new Error(`UI catalogues in src/i18n (${SITE_LANGS.map((l) => `${l}.ts`).join(', ')}) do not match:\n  - ${problems.join('\n  - ')}`);
   }
 })();
 

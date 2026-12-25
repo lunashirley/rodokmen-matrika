@@ -7,7 +7,6 @@
 // Viewer-dependent parts: relation chips and the hero (one block per viewer, shown by ftApplyViewer through
 // data-path-for, like PathNav), the viewer's own lines first in Osm rodů (CSS keyed on html[data-viewer]).
 import Base from '../layouts/Base.astro';
-import Badge from '../components/person/Badge.astro';
 import Pencil from '../components/person/Pencil.astro';
 import Monogram from '../components/Monogram.astro';
 import '../styles/mista.css';
@@ -221,7 +220,7 @@ const relJson = JSON.stringify(addMemRel(relationMap([...lines.map((l) => l.p.sl
                 year: String(r.o.year), place: esc(inPlace(r.place, lang)), when: t(r.o.approx ? 'home.when_approx' : 'home.when_exact', { year: String(r.o.year) }),
               })} /></Fragment>}
             </p>}
-            {r.h.n > 0 && <p class="h-trust"><Badge kind="doc" lang={lang} /><span>{t('home.trust', { d: t.num(r.h.documented), n: t.num(r.h.n) })}</span></p>}
+            {r.h.n > 0 && <p class="h-trust"><span>{t('home.trust', { d: t.num(r.h.documented), n: t.num(r.h.n) })}</span></p>}
           </div>
         ))}
         <NewsSince lang={lang} />

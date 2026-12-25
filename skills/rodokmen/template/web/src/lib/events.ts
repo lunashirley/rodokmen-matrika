@@ -49,7 +49,8 @@ function partnerHtml(e: LifeEvent, lang: Lang): string {
 
 /** An occupation in the page's language, as HTML; `cz` when it had to stay Czech. */
 export function jobIn(e: LifeEvent, lang: Lang): { html: string; cz: boolean } {
-  const sk = lang === 'sk' ? tradeSk(e.text, inPlace(placeName(e.place, e.placeName), lang)) : null;
+  const place = placeName(e.place, e.placeName);
+  const sk = lang === 'sk' ? tradeSk(e.text, inPlace(place, lang), place) : null;
   return sk ? { html: esc(sk), cz: false } : { html: plainHtml(e.text, lang), cz: lang !== 'cs' };
 }
 

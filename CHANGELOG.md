@@ -17,6 +17,12 @@ Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to 
 - Vypadá jako obálka rodinné kroniky: zlatý vějíř předků na vínové, na něm obrázek obce (`web/public/dvere/pohlednice.webp`),
   otázka velkým písmem a výběr jazyka. Na Netlify a vlastním serveru je stejná, jen bez obrázku.
 
+**Změny a opravy**
+- Ukázka začíná jedním člověkem (Petr), ne dvěma sourozenci. Společný strom sourozenců (`sourozenci` v `data/web.json`) funguje dál.
+- Kořen stromu s jedním člověkem se ohlásí „narozen 1980“ nebo „narozena 1980“, ne „narození 1980“.
+- Domů: věta, kolik předků dokládá zápis, je bez štítku „Z matriky“.
+- Název webu v záhlaví se na užší obrazovce počítače nezkracuje; dřív ustoupí vyhledávací pole.
+
 ## 1.11.0 – 25. 12. 2026
 
 **Nové: předci ze Slovenska** (aktualizuj projekt)

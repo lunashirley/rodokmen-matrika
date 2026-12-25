@@ -249,6 +249,8 @@ export default {
   'strom.us_short': 'The {n} of us',
   'strom.us_rel': 'Where we start',
   'strom.us_life': 'born {years}',
+  'strom.us_life_m': 'born {years}',
+  'strom.us_life_f': 'born {years}',
   'strom.us_stats': 'We know {ancestors} across {generations}; {documented} of them are confirmed by a parish record.',
   'strom.open': 'Open page',
   'strom.tip_focus': 'Move to the centre',

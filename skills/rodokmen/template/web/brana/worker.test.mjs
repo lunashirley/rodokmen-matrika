@@ -69,8 +69,9 @@ test('Slovak login only when the site has a Slovak version', async () => {
   const on = await (await worker.fetch(get('/sk/strom/'), await withSlovak())).text();
   assert.match(on, /<html lang="sk">/);
   assert.match(on, />Vstúpiť</);
-  assert.match(on, /<a href="\/" lang="cs"[^>]*>Česky<\/a><span aria-current="true">Slovensky<\/span><a href="\/en\/"/);
+  assert.match(on, /<a href="\/\?jazyk=cs" lang="cs"[^>]*>Česky<\/a><span aria-current="true">Slovensky<\/span><a href="\/en\/"/);
   assert.match(await (await worker.fetch(get('/', { 'accept-language': 'sk-SK,sk;q=0.9' }), await withSlovak())).text(), /<html lang="sk">/);
+  assert.match(await (await worker.fetch(get('/?jazyk=cs', { 'accept-language': 'sk-SK' }), await withSlovak())).text(), /<html lang="cs">/);
   _reset();
 });
 

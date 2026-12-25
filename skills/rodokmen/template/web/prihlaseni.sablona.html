@@ -25,11 +25,13 @@
   </main>
   <script>
     // Rodina píše otázku a úvod česky; tlačítko a hlášky mluví jazykem stránky, na kterou návštěvník míří.
+    var jazyk = (location.pathname.match(/^\/(sk|en)(\/|$)/) || [0, 'cs'])[1];
     var T = {
       cs: { b: 'Vstoupit', ne: 'To není ono, zkuste to znovu.', https: 'Přihlášení funguje jen přes zabezpečené spojení (https).' },
       sk: { b: 'Vstúpiť', ne: 'To nie je ono, skúste to znova.', https: 'Prihlásenie funguje len cez zabezpečené spojenie (https).' },
       en: { b: 'Enter', ne: 'That is not it, please try again.', https: 'Logging in works only over a secure connection (https).' }
-    }[(location.pathname.match(/^\/(sk|en)(\/|$)/) || [0, 'cs'])[1]];
+    }[jazyk];
+    document.getElementById('b').lang = document.getElementById('err').lang = jazyk;
     document.getElementById('b').textContent = T.b;
     function chyba(text) {
       document.getElementById('err').textContent = text;

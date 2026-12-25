@@ -84,8 +84,9 @@ async function rightAnswer(env, answer) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const slowDown = () => new Promise((r) => setTimeout(r, 600));
 
-/** Where each language's home is, and its name in the switch. Which ones the family uses: `langs` in the redirect table. */
-const LANG = { cs: ['Česky', '/'], sk: ['Slovensky', '/sk/'], en: ['English', '/en/'] };
+/** Where each language's home is, and its name in the switch. Which ones the family uses: `langs` in the redirect table.
+ *  ?jazyk=cs: at the bare / a Slovak or English browser would get its own language again. */
+const LANG = { cs: ['Česky', '/?jazyk=cs'], sk: ['Slovensky', '/sk/'], en: ['English', '/en/'] };
 const TEXT = {
   cs: { title: 'Příběh naší rodiny', lead: 'Rodinný web, jen pro rodinu.', enter: 'Vstoupit', wrong: 'To není ono, zkuste to znovu.',
     help: 'Nevíte? Zeptejte se toho, kdo vám odkaz poslal.', langs: 'Jazyk', back: 'Zpět', notSent: 'Neodesláno', nothingSaved: 'Nic se neuložilo.',
@@ -136,11 +137,13 @@ function refused(lang, reason, status, back = '/') {
 <a class="b" href="${esc(back)}" onclick="history.back();return false">${esc(t.back)}</a></main>`, status);
 }
 
-function langOf(path, request) {
+/** `address` is the path, with the query when there is one. */
+function langOf(address, request) {
+  const [path, query] = address.split('?');
   const langs = siteLangs();
   const inPath = path.match(/^\/(sk|en)(?:\/|$)/)?.[1];
   if (inPath && langs.includes(inPath)) return inPath;
-  const wants = path === '/' && (request.headers.get('accept-language') || '').match(/^(sk|en)\b/i)?.[1].toLowerCase();
+  const wants = path === '/' && !/(^|&)jazyk=/.test(query ?? '') && (request.headers.get('accept-language') || '').match(/^(sk|en)\b/i)?.[1].toLowerCase();
   return wants && langs.includes(wants) ? wants : 'cs';
 }
 
@@ -309,7 +312,7 @@ export default {
     }
     // A cookie from before 29 Nov 2026 gets a new one on the next page, so later answer changes do not log it out.
     if (who) return serve(request, env, who === 'v1' && /text\/html/.test(request.headers.get('accept') || ''));
-    return loginPage(env, langOf(path, request), safeBack(path + url.search), false);
+    return loginPage(env, langOf(path + url.search, request), safeBack(path + url.search), false);
   },
 };
 

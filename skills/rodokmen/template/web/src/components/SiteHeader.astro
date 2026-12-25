@@ -130,8 +130,9 @@ const addHref = link.add(lang, path);
     .nav-mark { left: var(--sp-2); right: var(--sp-2); }
   }
   /* Narrow: the chip keeps only its initial; the name stays for screen readers */
+  @media (max-width: 1279.98px) { .search-btn { min-width: 9rem; } }
   @media (max-width: 1199.98px) { .search-btn { min-width: 0; } }
-  @media (max-width: 1023.98px) { .search-btn { padding: 0 11px; border-color: transparent; } .sb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+  @media (max-width: 1139.98px) { .search-btn { padding: 0 11px; border-color: transparent; } .sb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
   @media (max-width: 919.98px) {
     .viewer-chip { padding: 0 7px; gap: 0; }
     .viewer-chip .vc-dot { margin: 0; }

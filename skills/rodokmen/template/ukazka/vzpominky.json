@@ -33,7 +33,7 @@
    "osoby": [
     6
    ],
-   "vypravi": "eva",
+   "vypravi": 1,
    "kdy": "2026-11-09",
    "doslova": true,
    "text": "Děda Karel měl hodinky po svém otci strojvedoucím a ještě v důchodu je každé ráno porovnával s nádražními hodinami (?).",
@@ -81,7 +81,7 @@
     12,
     24
    ],
-   "vypravi": "eva",
+   "vypravi": 1,
    "kdy": "2026-11-09",
    "doslova": true,
    "text": "Děda Antonín jezdil s lokomotivou do Hlinska a zpátky. Když projížděl kolem domu, vždycky dvakrát zapískal, aby babička věděla, že je v pořádku.",
@@ -93,7 +93,7 @@
     13,
     26
    ],
-   "vypravi": "eva",
+   "vypravi": 1,
    "kdy": "2026-11-09",
    "doslova": true,
    "text": "Babička Františka vyprávěla, že u mlýna nikdy nebylo ticho. Když se kolo jednou v noci zastavilo, vzbudila se celá rodina.",
@@ -105,7 +105,7 @@
     14,
     28
    ],
-   "vypravi": "eva",
+   "vypravi": 1,
    "kdy": "2026-11-09",
    "doslova": true,
    "text": "Kuchyňský stůl, u kterého jíme dodnes, udělal děda Josef Šimek. Na spodní straně desky je tužkou napsaný rok 1931.",
@@ -117,7 +117,7 @@
     15,
     30
    ],
-   "vypravi": "eva",
+   "vypravi": 1,
    "kdy": "2026-11-09",
    "doslova": false,
    "text": "Po babičce Marii zůstal v rodině hnědý džbán z dílny jejího táty v Luži. Stojí na kredenci a nikdo z něj nikdy nepil.",

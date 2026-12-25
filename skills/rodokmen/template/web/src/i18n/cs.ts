@@ -251,6 +251,8 @@ export default {
   'strom.us_short': 'My {n}',
   'strom.us_rel': 'Tady začínáme',
   'strom.us_life': 'narození {years}',
+  'strom.us_life_m': 'narozen {years}',
+  'strom.us_life_f': 'narozena {years}',
   'strom.us_stats': 'Známe {ancestors} v {generations}, {documented} z nich doložil zápis v matrice.',
   'strom.open': 'Otevřít stránku',
   'strom.tip_focus': 'Dát do středu',

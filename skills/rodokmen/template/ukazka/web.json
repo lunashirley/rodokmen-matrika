@@ -42,14 +42,6 @@
    "text": "Babička Marie Králová se narodila 114 dní po svatbě rodičů."
   }
  ],
- "sourozenci": {
-  "nadpis": "Petr a Eva",
-  "text": "Rodokmen dvou sourozenců.",
-  "osoby": [
-   1,
-   "eva"
-  ]
- },
  "hosting": "cloudflare",
  "jazyky": [
   "cs",

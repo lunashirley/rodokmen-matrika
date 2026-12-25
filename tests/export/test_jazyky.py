@@ -29,3 +29,7 @@ def test_prihlaseni_mimo_cloudflare_ma_stejnou_obalku(tmp_path):
     html = (projekt / "web" / "public" / "prihlaseni.html").read_text(encoding="utf-8")
     assert 'class="cover"' in html and 'class="fan"' in html and "@font-face" in html
     assert "{{" not in html and "kovář)" in html
+
+    (projekt / "web" / "brana" / "dvere.js").write_text("export const STYLE = 1;", encoding="utf-8")
+    r = py(projekt / "tools" / "export_web.py")
+    assert r.returncode != 0 and "CHYBA: ve web/brana/dvere.js" in r.stderr, r.stdout + r.stderr
