@@ -169,6 +169,10 @@ if (vystup.kod !== 0) {
   } else if (/workers\/onboarding/.test(vystup.text)) {
     console.error("\nSubdoménu workers.dev se nepodařilo založit. Zvol ji jednou ručně na odkazu výše (Workers → onboarding)",
       "a spusť nasazení znovu – nebo dej do data/web.json jiný cloudflare.nazev.");
+  // wrangler vypisuje i tabulku vazeb („env.POKUSY … Rate Limit“), ta chybou není
+  } else if (/rate.?limit/i.test(vystup.text.replace(/^.*env\.\w+.*$/gm, ""))) {
+    console.error("\nCloudflare možná odmítl počítadlo pokusů o přihlášení. Smaž ve web/wrangler.jsonc blok „ratelimits“ a spusť nasazení znovu:",
+      "brána bude fungovat, jen špatné odpovědi nebude počítat.");
   }
   process.exit(vystup.kod ?? 1);
 }

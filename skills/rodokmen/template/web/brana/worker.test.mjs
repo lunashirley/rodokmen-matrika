@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { _reset } from './worker.js';
-import { LIMITS, OPEN_FILES, ROBOTS, answerHash, fingerprints, normalise, safeBack, sniff } from './spolecne.js';
+import { LIMITS, OPEN_FILES, ROBOTS, answerHash, fingerprints, network, normalise, safeBack, sniff } from './spolecne.js';
 
 const FILES = {
   '/': '<h1>Domů</h1>',
@@ -121,14 +121,54 @@ test('after login it never sends anyone to another site', async () => {
   assert.equal(res.headers.get('location'), '/');
 });
 
-test('old addresses redirect before the gate; the table itself is not served', async () => {
+test('without the login an old address gives away nothing about where it leads', async () => {
+  _reset();
+  const e = await withSlovak();
+  for (const p of ['/rodina/a-b/', '/dnes/petr-novak-1976/', '/dnes']) {
+    const res = await worker.fetch(get(p), e);
+    assert.equal(res.status, 401, p);
+    assert.equal(res.headers.get('location'), null);
+    assert.doesNotMatch(await res.text(), /\/osoba\/|\/strom\//);
+  }
+  _reset();
+  assert.match(await (await worker.fetch(get('/sk/strom/'), e)).text(), /<html lang="sk">/);
+  _reset();
+});
+
+test('answers are counted per network: over the limit even the right one waits', async () => {
+  _reset();
+  const seen = {};
+  const POKUSY = { limit: async ({ key }) => ({ success: (seen[key] = (seen[key] ?? 0) + 1) <= 2 }) };
+  const e = { ...(await env()), POKUSY };
+  const from = (ip, answer) => { const r = post(answer); r.headers.set('cf-connecting-ip', ip); return worker.fetch(r, e); };
+  assert.equal((await from('192.0.2.1', 'pes')).status, 401);
+  assert.equal((await from('192.0.2.1', 'pes')).status, 401);
+  const over = await from('192.0.2.1', 'alik');
+  assert.equal(over.status, 429);
+  assert.equal(over.headers.get('set-cookie'), null);
+  assert.match(await over.text(), /Moc pokusů/);
+  assert.equal((await from('192.0.2.2', 'alik')).status, 303);
+  const broken = { ...e, POKUSY: { limit: async () => { throw new Error('down'); } } };
+  assert.equal((await worker.fetch(post('alik'), broken)).status, 303);
+});
+
+test('one IPv6 connection is one network however its address is written', () => {
+  assert.equal(network('192.0.2.1'), '192.0.2.1');
+  assert.equal(network('2001:db8:1:2:3:4:5:6'), '2001:db8:1:2');
+  assert.equal(network('2001:db8:1:2::9'), '2001:db8:1:2');
+  assert.equal(network('2001:db8::1'), '2001:db8:0:0');
+  assert.equal(network('2001:db8::2:3'), network('2001:db8::1'));
+});
+
+test('old addresses redirect after the login; the table itself is not served', async () => {
   _reset();
   const e = await env();
-  const r1 = await worker.fetch(get('/dnes/petr-novak-1976/'), e);
+  const c = { cookie: await loginCookie(e) };
+  const r1 = await worker.fetch(get('/dnes/petr-novak-1976/', c), e);
   assert.equal(r1.status, 301);
   assert.equal(r1.headers.get('location'), 'https://rodokmen.example/osoba/petr-novak-1976/');
-  assert.equal((await worker.fetch(get('/dnes'), e)).headers.get('location'), 'https://rodokmen.example/strom/');
-  assert.equal((await worker.fetch(get('/rodina/a-b/'), e)).headers.get('location'), 'https://rodokmen.example/osoba/a/');
+  assert.equal((await worker.fetch(get('/dnes', c), e)).headers.get('location'), 'https://rodokmen.example/strom/');
+  assert.equal((await worker.fetch(get('/rodina/a-b/', c), e)).headers.get('location'), 'https://rodokmen.example/osoba/a/');
   assert.equal((await worker.fetch(get('/presmerovani.json'), e)).status, 404);
 });
 

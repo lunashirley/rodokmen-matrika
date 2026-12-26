@@ -8,7 +8,9 @@
 //   RODINA_VSTUP   optional: the code of the family link /vstup/<code> (scripts/brana-odkaz.mjs makes one)
 // wrangler.jsonc has run_worker_first: true, so every file of the site passes through here. Without the first three
 // secrets the gate stays shut (503), it never opens by default.
-// Before the gate: old addresses from the first site are redirected (dist/presmerovani.json, made by the build).
+// Old addresses from the first site are redirected (dist/presmerovani.json, made by the build) only after the login: the
+// new address can name an ancestor.
+// Answers are counted per network (POKUSY in wrangler.jsonc); without that binding the gate only slows wrong ones down.
 // Behind the gate: the "Doplnit" form (/doplnit/, the (+) in the header) posts here; submissions go to the KV namespace
 // DOPLNENI. The worker never reads a submission back: next to each one it writes a small "cek:<id>" key whose metadata
 // holds only who sent it, about whom and how many files, and /doplnit/cekaji.json lists those (titles of what still
@@ -16,7 +18,7 @@
 // "cek:" keys once they are sorted.
 
 import { COVER, STYLE } from './dvere.js';
-import { LIMITS, ROBOTS, answerHash, fingerprints, hex, normalise, safeBack, sniff, OPEN_FILES } from './spolecne.js';
+import { LIMITS, ROBOTS, answerHash, fingerprints, hex, network, normalise, safeBack, sniff, OPEN_FILES } from './spolecne.js';
 
 const COOKIE = 'rodokmen';
 const YEAR = 60 * 60 * 24 * 365;
@@ -84,11 +86,18 @@ async function rightAnswer(env, answer) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const slowDown = () => new Promise((r) => setTimeout(r, 600));
 
+/** Too many answers from one network. A failing counter lets the answer through: the question still guards the door. */
+async function tooMany(request, env) {
+  if (!env.POKUSY) return false;
+  const key = network(request.headers.get('cf-connecting-ip') || 'unknown');
+  return !(await env.POKUSY.limit({ key }).catch(() => ({ success: true }))).success;
+}
+
 /** Where each language's home is, and its name in the switch. Which ones the family uses: `langs` in the redirect table.
  *  ?jazyk=cs: at the bare / a Slovak or English browser would get its own language again. */
 const LANG = { cs: ['Česky', '/?jazyk=cs'], sk: ['Slovensky', '/sk/'], en: ['English', '/en/'] };
 const TEXT = {
-  cs: { title: 'Příběh naší rodiny', lead: 'Rodinný web, jen pro rodinu.', enter: 'Vstoupit', wrong: 'To není ono, zkuste to znovu.',
+  cs: { title: 'Příběh naší rodiny', lead: 'Rodinný web, jen pro rodinu.', enter: 'Vstoupit', wrong: 'To není ono, zkuste to znovu.', many: 'Moc pokusů najednou. Zkuste to znovu za minutu.',
     help: 'Nevíte? Zeptejte se toho, kdo vám odkaz poslal.', langs: 'Jazyk', back: 'Zpět', notSent: 'Neodesláno', nothingSaved: 'Nic se neuložilo.',
     off: 'Posílání doplnění zatím není zapnuté.', missing: 'Chybí text.',
     too_long: 'Text je moc dlouhý. Nejvýš 10 000 znaků.',
@@ -96,7 +105,7 @@ const TEXT = {
     too_big: 'Soubory jsou moc velké. Každý může mít nejvýš 10 MB, všechny dohromady 25 MB.',
     bad_type: 'Tenhle druh souboru neumíme přijmout. Pošli JPG, PNG, HEIC nebo PDF.',
     too_often: 'Teď toho přišlo moc najednou. Zkus to prosím znovu za hodinu.' },
-  sk: { title: 'Príbeh našej rodiny', lead: 'Rodinný web, len pre rodinu.', enter: 'Vstúpiť', wrong: 'To nie je ono, skúste to znova.',
+  sk: { title: 'Príbeh našej rodiny', lead: 'Rodinný web, len pre rodinu.', enter: 'Vstúpiť', wrong: 'To nie je ono, skúste to znova.', many: 'Priveľa pokusov naraz. Skúste to znova o minútu.',
     help: 'Neviete? Opýtajte sa toho, kto vám odkaz poslal.', langs: 'Jazyk', back: 'Späť', notSent: 'Neodoslané', nothingSaved: 'Nič sa neuložilo.',
     off: 'Posielanie doplnení zatiaľ nie je zapnuté.', missing: 'Chýba text.',
     too_long: 'Text je príliš dlhý. Najviac 10 000 znakov.',
@@ -104,7 +113,7 @@ const TEXT = {
     too_big: 'Súbory sú príliš veľké. Každý môže mať najviac 10 MB, všetky spolu 25 MB.',
     bad_type: 'Tento druh súboru nevieme prijať. Pošli JPG, PNG, HEIC alebo PDF.',
     too_often: 'Teraz toho prišlo priveľa naraz. Skús to, prosím, znova o hodinu.' },
-  en: { title: 'Příběh naší rodiny', lead: 'A family website, for the family only.', enter: 'Enter', wrong: 'That is not it, please try again.',
+  en: { title: 'Příběh naší rodiny', lead: 'A family website, for the family only.', enter: 'Enter', wrong: 'That is not it, please try again.', many: 'Too many tries at once. Please try again in a minute.',
     help: 'Not sure? Ask whoever sent you the link.', langs: 'Language', back: 'Back', notSent: 'Not sent', nothingSaved: 'Nothing was saved.',
     off: 'Sending additions is not switched on yet.', missing: 'The text is missing.',
     too_long: 'The text is too long. 10,000 characters at most.',
@@ -120,14 +129,15 @@ function page(lang, title, body, status) {
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': ROBOTS } });
 }
 
-function loginPage(env, lang, back, wrong) {
+/** `problem`: null, 'wrong' or 'many' (a key of TEXT). */
+function loginPage(env, lang, back, problem = null) {
   const t = TEXT[lang];
   const langs = siteLangs().map((l) => (l === lang ? `<span aria-current="true">${LANG[l][0]}</span>` : `<a href="${LANG[l][1]}" lang="${l}" hreflang="${l}">${LANG[l][0]}</a>`)).join('');
   return page(lang, t.title, `<main class="door"><header class="cover"><h1>${esc(t.title)}</h1>${COVER}</header>
 <div class="in"><p class="lead">${esc(t.lead)}</p><form method="post" action="/prihlaseni"><input type="hidden" name="zpet" value="${esc(back)}">
-<label class="q" for="a">${esc(env.RODINA_OTAZKA)}</label><input id="a" name="odpoved" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus${wrong ? ' aria-invalid="true" aria-describedby="err"' : ''}>
-<button type="submit">${esc(t.enter)}</button><p class="err" id="err" role="alert">${wrong ? esc(t.wrong) : ''}</p></form>
-<p class="help">${esc(t.help)}</p><nav class="lang" aria-label="${esc(t.langs)}">${langs}</nav></div></main>`, 401);
+<label class="q" for="a">${esc(env.RODINA_OTAZKA)}</label><input id="a" name="odpoved" autocomplete="off" autocapitalize="off" spellcheck="false" required autofocus${problem ? ' aria-invalid="true" aria-describedby="err"' : ''}>
+<button type="submit">${esc(t.enter)}</button><p class="err" id="err" role="alert">${problem ? esc(t[problem]) : ''}</p></form>
+<p class="help">${esc(t.help)}</p><nav class="lang" aria-label="${esc(t.langs)}">${langs}</nav></div></main>`, problem === 'many' ? 429 : 401);
 }
 
 /** A Doplnit submission that was refused: the reason, "nothing was saved" and a way back to the filled-in form. */
@@ -270,8 +280,8 @@ export default {
       return out;
     }
 
+    // Read before the login (the table also holds the languages of the login page), followed only after it.
     const to = await redirectFor(env, url, path);
-    if (to) return Response.redirect(new URL(to, url).toString(), 301);
 
     if (!env.RODINA_OTAZKA || !fingerprints(env).length || !env.RODINA_KLIC) {
       return new Response('Rodinné přihlášení ještě není nastavené (web/RUNBOOK.md, Rodinné přihlášení).', { status: 503, headers: { 'x-robots-tag': ROBOTS } });
@@ -291,28 +301,30 @@ export default {
       if (typeof code === 'string' && code.length >= 24 && same(link[1], code)) return home({ 'set-cookie': await newCookie(env) });
       if (who) return home({});
       await slowDown();
-      return loginPage(env, langOf('/', request), '/', false);
+      return loginPage(env, langOf('/', request), '/');
     }
     if (path === '/prihlaseni' && request.method === 'POST') {
       const form = await request.formData().catch(() => null);
       const back = safeBack(form?.get('zpet'));
+      if (await tooMany(request, env)) return loginPage(env, langOf(back, request), back, 'many');
       if (form && await rightAnswer(env, form.get('odpoved'))) {
         return new Response(null, { status: 303, headers: { location: back, 'cache-control': 'no-store', 'set-cookie': await newCookie(env) } });
       }
       await slowDown();
-      return loginPage(env, langOf(back, request), back, true);
+      return loginPage(env, langOf(back, request), back, 'wrong');
     }
     if (path === '/doplnit/cekaji.json') {
-      if (!who) return loginPage(env, 'cs', '/doplnit/', false);
+      if (!who) return loginPage(env, 'cs', '/doplnit/');
       return waitingList(env);
     }
     if (/^\/(?:(?:sk|en)\/)?doplnit\/$/.test(path) && request.method === 'POST') {
-      if (!who) return loginPage(env, langOf(path, request), '/', false);
+      if (!who) return loginPage(env, langOf(path, request), '/');
       return contribute(request, env, url, langOf(path, request), who);
     }
+    if (who && to) return Response.redirect(new URL(to, url).toString(), 301);
     // A cookie from before 29 Nov 2026 gets a new one on the next page, so later answer changes do not log it out.
     if (who) return serve(request, env, who === 'v1' && /text\/html/.test(request.headers.get('accept') || ''));
-    return loginPage(env, langOf(path + url.search, request), safeBack(path + url.search), false);
+    return loginPage(env, langOf(path + url.search, request), safeBack(path + url.search));
   },
 };
 

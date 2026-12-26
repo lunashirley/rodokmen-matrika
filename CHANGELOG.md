@@ -6,6 +6,20 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 1.12.1 – 26. 12. 2026
+
+**Bezpečnost webu** (aktualizuj projekt a web znovu nasaď)
+- Staré adresy (`/rod/…`, `/rodina/…`) se přesměrují až po přihlášení. Dřív i cizí člověk, který uhodl příjmení, zjistil
+  z přesměrování jméno nejstaršího předka rodu, někdy i rok narození.
+- Cloudflare: brána pustí z jedné sítě jen asi 10 odpovědí na rodinnou otázku za minutu. Dosavadní rada nastavit pravidlo WAF
+  na adrese `workers.dev` nefungovala.
+- Vlastní server (nginx): i obrázky a skripty mají hlavičku proti indexování.
+
+**Opravy**
+- README říká, že to, co Claude při práci čte, zpracovává Anthropic, včetně údajů o žijících.
+- Docker instaluje přesně verze balíků ze zámku (`npm ci`). Popisek projekce reliéfu mapy odpovídá skutečnosti.
+- Z repozitáře zmizely tři nepoužívané obrázky (2,5 MB).
+
 ## 1.12.0 – 25. 12. 2026
 
 **Nové: rodinný web slovensky** (aktualizuj projekt)

@@ -1,13 +1,17 @@
 // Cloudflare settings for the family site: the login gate (brana/worker.js) in front of the built site (dist/).
 // No secrets here: the question, the answers' fingerprints, the cookie key and the family link code are Cloudflare
 // secrets (RUNBOOK "Rodinné přihlášení"). DOPLNENI is the private KV namespace the Doplnit form writes to; the worker never
-// serves a submission, only the waiting-list titles (RUNBOOK "Schránka Doplnit"). Nothing is deployed until the owner says so; the command is in the RUNBOOK.
+// serves a submission, only the waiting-list titles (RUNBOOK "Schránka Doplnit"). POKUSY counts login answers: 10 a minute from one
+// network (RUNBOOK "Hádání odpovědi"). Nothing is deployed until the owner says so; the command is in the RUNBOOK.
 {
   "name": "rodokmen",
   "main": "brana/worker.js",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
   "preview_urls": false,
+  "ratelimits": [
+    { "name": "POKUSY", "namespace_id": "4340", "simple": { "limit": 10, "period": 60 } }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

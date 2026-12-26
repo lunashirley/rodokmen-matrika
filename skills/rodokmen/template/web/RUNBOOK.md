@@ -160,7 +160,7 @@ Na webu jsou žijící příbuzní, proto je na Cloudflare za rodinným přihlá
 (`run_worker_first` ve `wrangler.jsonc`): bez správné cookie ukáže každá adresa přihlašovací stránku (česky, pod `/sk/`
 slovensky a pod `/en/` anglicky). Dovnitř vedou dvě cesty, obě dají stejnou podepsanou cookie (prohlížeč ji nepřečte, platí rok): rodinná otázka,
 nebo rodinný odkaz. `/odhlasit/` odhlásí, odkaz je v patičce (`components/SiteFooter.astro`). Staré adresy prvního webu se
-přesměrují ještě před bránou.
+přesměrují až po přihlášení (nová adresa může prozradit jméno předka).
 
 Bez cookie vydá brána jen `OPEN_FILES` (`brana/spolecne.js`): písmo nadpisu a obrázek přihlašovací stránky v `public/dvere/`,
 ikonu webu, ikony na plochu a `site.webmanifest`, které telefony stahují bez cookie. Nový soubor, který přihlašovací
@@ -208,8 +208,9 @@ Skutečnou bránu si na počítači vyzkoušíš takto: sestav web, do `web/.dev
 hodnoty (`JMENO=hodnota` na řádek, otisk z `npm run brana-otisk`) a spusť `npx wrangler@4 dev --port 4342`.
 
 **Hádání odpovědi.** Rodinná otázka je slabý zámek: kdo odpověď zná nebo uhodne, dostane se dovnitř. Vyber odpověď, kterou
-si cizí člověk nikde nenajde. Brána špatné odpovědi zpomaluje, ale nepočítá, proto na Cloudflare přidej omezení počtu
-pokusů pro `POST /prihlaseni` (Security → WAF → Rate limiting rules, zdarma jedno pravidlo), třeba 10 za minutu z jedné IP.
+si cizí člověk nikde nenajde. Brána z jedné sítě pustí asi 10 odpovědí za minutu
+(`ratelimits` ve `wrangler.jsonc`, vazba `POKUSY`), pak chce chvíli počkat. Cloudflare počítá přibližně a v každém svém
+datovém centru zvlášť, takže to hádání jen zdrží. Pravidla WAF na adresu `workers.dev` neplatí, jen na vlastní doménu.
 
 ## Schránka Doplnit
 

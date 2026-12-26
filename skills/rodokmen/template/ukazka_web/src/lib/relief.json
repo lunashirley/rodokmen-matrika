@@ -7,7 +7,7 @@
  },
  "width": 3119,
  "height": 1763,
- "projection": "equirectangular, x = lon * cos(49.4 deg), y = lat",
+ "projection": "equirectangular, x = lon * cos(49.8 deg), y = lat",
  "latC": 49.8,
  "kmPerPxX": 0.07235384879516536,
  "kmPerPxY": 0.07234928218944991,

@@ -159,7 +159,7 @@ def main():
     Image.fromarray(day.astype(np.uint8), "RGB").save(p, "WEBP", quality=74, method=6)
     meta = {
         "bounds": {"west": LON0, "east": LON1, "south": LAT0, "north": LAT1},
-        "width": out_w, "height": out_h, "projection": "equirectangular, x = lon * cos(49.4 deg), y = lat",
+        "width": out_w, "height": out_h, "projection": f"equirectangular, x = lon * cos({LAT_C} deg), y = lat",
         "latC": LAT_C, "kmPerPxX": (LON1 - LON0) * k * 111.195 / out_w, "kmPerPxY": (LAT1 - LAT0) * 111.195 / out_h,
         "covers": True, "file": "/mista/relief.webp", "bytes": os.path.getsize(p),
         "source": f"AWS Terrain Tiles (Terrarium), z{Z}; hillshade az 315, alt 42, exaggeration 1.8",

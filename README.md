@@ -221,7 +221,7 @@ Co čekat:
 
 </details>
 
-**Aktuální verze: 1.12.0 (25. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
+**Aktuální verze: 1.12.1 (26. 12. 2026).** Opravy z původního skillu jsou převzaté po verzi 0.12.5 včetně. Změny
 po verzích jsou v [CHANGELOG.md](CHANGELOG.md).
 
 ## Jak to probíhá
@@ -257,7 +257,9 @@ Nastavovat nic nemusíte. Co změnit jde (třeba velikost mezipaměti snímků),
 stačí o to říct Claudovi.
 
 ## Soukromí
-Projekt obsahuje osobní údaje vaší rodiny a zůstává na vašem počítači. Web je za rodinnou otázkou a není indexovaný
+Projekt obsahuje osobní údaje vaší rodiny a ukládá se na vašem počítači. Claude ho ale při práci čte a to, co čte,
+se posílá ke zpracování společnosti Anthropic, i údaje o žijících příbuzných. V jiném programu (Codex, Antigravity) je
+dostane jeho provozovatel. Web je za rodinnou otázkou a není indexovaný
 vyhledávači; bez nastavené otázky ho nástroj nenasadí. Je to ochrana proti náhodným návštěvníkům, ne trezor: kdo zná
 odpověď, vidí všechno, co na web dáte. Žijící příbuzní (`ZIJICI`) mají v datech jen jméno, rok narození a vazby, jiná pole `kontrola.py`
 odmítne; co dalšího na web půjde, rozhodujete vy. Kniha je soukromý dárek a na web nepatří. Zálohujete-li projekt

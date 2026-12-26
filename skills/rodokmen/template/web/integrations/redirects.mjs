@@ -1,6 +1,6 @@
 // Old addresses of the first site (web/, before the redesign) to their new places (ia_ux.md section 2), written
-// after every build as dist/presmerovani.json and applied by the login gate (brana/worker.js) before anything
-// else, so a bookmark from the old site lands on the right page. A JSON file read by the gate rather than
+// after every build as dist/presmerovani.json and applied by the login gate (brana/worker.js) once the visitor
+// is logged in, so a bookmark from the old site lands on the right page. A JSON file read by the gate rather than
 // Cloudflare's own _redirects, because the gate runs first for every request (run_worker_first) and must work
 // the same in the local test (brana/worker.test.mjs).
 // exact: old path -> new path. prefix: [old prefix, new prefix], the rest of the path is kept (/dnes/x/ -> /osoba/x/).
